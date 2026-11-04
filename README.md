@@ -30,8 +30,8 @@ Repositori pada branch **`frontend`** ini berisi antarmuka pengguna (UI) lengkap
 ## 3. Desain & Aset Pendukung
 
 * **CSS Utama:** `assets/css/custom.css` & `style.css` (Menerapkan sistem desain taktil, animasi interaktif maskot piksel meja kerja, tabel spreadsheet border tajam, badge status semantik).
-* **JavaScript Engine:** `assets/js/app.js` (Simulasi state reaktif di browser, CRUD data lokal, validasi form, pencarian instan NISN, paginasi spreadsheet, dan pengalih role simulasi).
-* **Skema Basis Data:** `database/prespor.sql` (Skema MySQL resmi untuk relasi `users`, `prestasi`, `portofolio`, dan `berita` dilengkapi `ON DELETE CASCADE`).
+* **JavaScript Engine:** `assets/js/app.js` (Simulasi state reaktif di browser, manipulasi DOM, validasi form, pencarian instan NISN, paginasi spreadsheet, dan pengalih role simulasi).
+* **Pemisahan Backend & Database:** Pengelolaan server PHP Native, pemrosesan kueri, dan basis data MySQL dikerjakan secara independen oleh Backend Developer pada branch `backend`.
 
 ---
 
@@ -45,3 +45,4 @@ Isi dokumen meliputi:
 2. **Matriks Pengujian CRUD & Relasi Antar Tabel** (`users`, `prestasi`, `portofolio`).
 3. **Panduan Spesifikasi Integrasi Frontend-Backend (`$_POST` & `$_FILES`)** untuk setiap ID form, atribut `name`, method, dan target kolom database.
 4. **Cheatsheet Penilaian Wawancara Guru Penguji** (Ringkasan ERD, PK, FK, CASCADE, dan kueri `INNER JOIN`).
+

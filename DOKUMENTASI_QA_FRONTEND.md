@@ -16,7 +16,7 @@ Dokumen ini disusun sebagai wujud pertanggungjawaban kompetensi dan pemenuhan ru
 1. **Frontend Developer, Integrasi, & QA (Penyusun Dokumen):**
    - Merancang dan membangun seluruh antarmuka pengguna (UI) berbasis arsitektur PHP Native terpadu dengan desain taktil (*Funimated Tactile Design System*).
    - Mengembangkan komponen interaktif, manipulasi DOM, simulasi state demo client-side, paginasi spreadsheet Excel, dan animasi maskot piksel interaktif.
-   - Mensinkronkan seluruh atribut formulir HTML (`name`, `method`, `action`, `enctype`) agar 100% presisi dengan skema basis data MySQL `database/prespor.sql`.
+   - Mensinkronkan seluruh atribut formulir HTML (`name`, `method`, `action`, `enctype`) agar 100% presisi dengan skema basis data MySQL yang dikembangkan oleh Backend Developer.
    - Menyiapkan blok kode template integrasi dinamis (`<!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL JOIN) -->`) pada seluruh halaman utama.
    - Melaksanakan pengujian *Blackbox Testing* pada seluruh alur kerja sistem.
 2. **Database & Backend Developer (Rekan Tim):**
@@ -196,7 +196,7 @@ ORDER BY p.id_prestasi DESC;
 **Pertanyaan 3 Guru:**  
 *"Apa yang terjadi kalau ada siswa yang pindah sekolah lalu datanya dihapus oleh admin?"*  
 **Jawaban yang Harus Kamu Ucapkan:**  
-> *"Pada skema basis data `database/prespor.sql`, relasi Foreign Key kami lengkapi dengan klausul `ON DELETE CASCADE`. Artinya, saat admin mengeksekusi `DELETE FROM users WHERE id_user = ...`, sistem database MySQL secara otomatis akan menghapus seluruh data anak di tabel `prestasi` dan `portofolio` yang memiliki `id_user` yang sama. Hasilnya, UI tidak akan mengalami eror tampilan data kosong atau crash."*
+> *"Pada skema basis data relasional MySQL, relasi Foreign Key kami lengkapi dengan klausul `ON DELETE CASCADE`. Artinya, saat admin mengeksekusi `DELETE FROM users WHERE id_user = ...`, sistem database MySQL secara otomatis akan menghapus seluruh data anak di tabel `prestasi` dan `portofolio` yang memiliki `id_user` yang sama. Hasilnya, UI tidak akan mengalami eror tampilan data kosong atau crash."*
 
 ---
 
