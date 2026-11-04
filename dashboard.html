@@ -5,16 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Siswa : PresPor</title>
     
-    <!-- Meta Identity -->
     <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
     <meta name="theme-color" content="#1E3A8A">
     
-    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -49,7 +46,6 @@
         }
     </script>
     
-    <!-- Custom Corporate Stylesheet -->
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="dashboard">
@@ -58,7 +54,6 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
-            <!-- Left: Brand Logo & Title -->
             <div class="flex items-center gap-3">
                 <a href="index.html" class="flex items-center gap-2.5 group">
                     <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
@@ -71,7 +66,6 @@
                 </a>
             </div>
 
-            <!-- Center: Simple Navigation Links -->
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Home
@@ -86,9 +80,7 @@
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
             </nav>
 
-            <!-- Right: Minimal Testing Switcher + Auth Button -->
             <div class="flex items-center gap-3">
-                <!-- Compact Testing Switcher -->
                 <div class="hidden sm:inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
                     <button type="button" onclick="PresPorApp.switchRole('guest')" id="role-btn-guest" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Tamu</button>
                     <button type="button" onclick="PresPorApp.switchRole('user')" id="role-btn-user" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Siswa</button>
@@ -101,7 +93,6 @@
                     </a>
                 </div>
 
-                <!-- Mobile Hamburger Button -->
                 <button 
                     type="button" 
                     onclick="PresPorApp.toggleMobileMenu()" 
@@ -116,7 +107,6 @@
         </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
@@ -131,7 +121,6 @@
             <div id="mobile-role-links"></div>
         </div>
 
-        <!-- Mobile Simulation Switcher -->
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600">
             <span>Simulasi:</span>
             <div class="inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
@@ -152,14 +141,11 @@
 <main class="flex-1 py-6 sm:py-8" data-page="dashboard">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         
-        <!-- Student Dashboard Layout -->
         <section class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
             
-            <!-- Left Sidebar Column: Student Identity Profile Card -->
             <div class="md:col-span-4 lg:col-span-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 md:p-0 md:bg-transparent md:border-0 shadow-xs md:shadow-none space-y-4">
                     
-                    <!-- Avatar & Primary Info -->
                     <div class="flex flex-row md:flex-col items-center md:items-start gap-4">
                         <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 md:w-52 md:h-52">
                             <img 
@@ -182,7 +168,6 @@
                         </div>
                     </div>
 
-                    <!-- Edit Button -->
                     <button 
                         type="button" 
                         onclick="PresPorApp.showToast('Profil disinkronisasi langsung dengan pangkalan data sekolah.', 'info')" 
@@ -191,7 +176,6 @@
                         Edit Profil Siswa
                     </button>
 
-                    <!-- Metadata List -->
                     <div class="space-y-2.5 text-xs text-slate-600 font-medium pt-3 border-t border-slate-200">
                         <div class="hidden md:flex items-center gap-2">
                             <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -217,14 +201,11 @@
                 </div>
             </div>
 
-            <!-- Right Main Column: Unified Workspace Window with Header Tabs -->
             <div class="md:col-span-8 lg:col-span-9">
                 <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                     
-                    <!-- Header Bar: Integrated Workspace Tabs -->
                     <div class="bg-slate-100 px-3 sm:px-4 py-2 border-b-2 border-slate-300 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <!-- Tab 1: README.md -->
                             <button 
                                 type="button" 
                                 id="btn-tab-readme"
@@ -235,7 +216,6 @@
                                 <span id="student-card-readme-title">siswa / README.md</span>
                             </button>
 
-                            <!-- Tab 2: Pengajuan & Riwayat Prestasi -->
                             <button 
                                 type="button" 
                                 id="btn-tab-prestasi"
@@ -246,7 +226,6 @@
                                 <span>Pengajuan &amp; Riwayat Prestasi</span>
                             </button>
 
-                            <!-- Tab 3: Kelola Portofolio Mandiri -->
                             <button 
                                 type="button" 
                                 id="btn-tab-portofolio"
@@ -257,7 +236,6 @@
                                 <span>Kelola Portofolio Mandiri</span>
                             </button>
 
-                            <!-- Tab 4: Pusat Inspirasi Karya -->
                             <button 
                                 type="button" 
                                 id="btn-tab-browse"
@@ -275,12 +253,9 @@
                         </div>
                     </div>
 
-                    <!-- Window Body: Dynamic Tab Panes -->
                     <div class="p-5 sm:p-7">
                         
-                        <!-- TAB 1: README.MD (PROFILE BIO & FEATURED WORKS) -->
                         <div id="tab-content-readme" class="space-y-5">
-                            <!-- Bio Heading -->
                             <div class="space-y-1.5">
                                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="student-card-readme-heading">@Ahmad Fauzan</h2>
                                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="student-card-bio">
@@ -291,7 +266,6 @@
                                 </div>
                             </div>
 
-                            <!-- Featured Works Section -->
                             <div class="pt-4 border-t border-slate-200 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <div>
@@ -304,7 +278,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Table of Featured Works (Excel/GitHub Style) -->
                                 <div class="overflow-x-auto rounded-xl border border-slate-200">
                                     <table class="table-excel text-xs">
                                         <thead>
@@ -315,16 +288,13 @@
                                             </tr>
                                         </thead>
                                         <tbody id="student-featured-works-rows">
-                                            <!-- Injected by app.js -->
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- TAB 2: FORM PENGAJUAN PRESTASI & RIWAYAT KURASI -->
                         <div id="tab-content-prestasi" class="grid grid-cols-1 xl:grid-cols-12 gap-6 hidden">
-                            <!-- Left: Form Pengajuan Input Prestasi -->
                             <div class="xl:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
                                 <div class="border-b border-slate-200 pb-3">
                                     <h2 class="text-sm font-bold text-slate-900">Form Pengajuan Prestasi</h2>
@@ -425,7 +395,6 @@
                                 </form>
                             </div>
 
-                            <!-- Right: Status Tracker & Riwayat Pengajuan -->
                             <div class="xl:col-span-7 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
                                 <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                                     <div>
@@ -435,14 +404,11 @@
                                 </div>
 
                                 <div class="space-y-3" id="student-prestasi-list">
-                                    <!-- Injected by app.js (Client-side simulation) -->
                                 </div>
                             </div>
                         </div>
 
-                        <!-- TAB 3: KELOLA PORTOFOLIO MANDIRI -->
                         <div id="tab-content-portofolio" class="grid grid-cols-1 xl:grid-cols-12 gap-6 hidden">
-                            <!-- Left: Form Upload Portofolio -->
                             <div class="xl:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
                                 <div class="border-b border-slate-200 pb-3">
                                     <h2 class="text-sm font-bold text-slate-900">Unggah Karya Portofolio</h2>
@@ -519,7 +485,6 @@
                                 </form>
                             </div>
 
-                            <!-- Right: Daftar Portofolio Saya -->
                             <div class="xl:col-span-7 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
                                 <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                                     <div>
@@ -529,12 +494,10 @@
                                 </div>
 
                                 <div class="space-y-3" id="student-portofolio-list">
-                                    <!-- Injected by app.js (Client-side simulation) -->
                                 </div>
                             </div>
                         </div>
 
-                        <!-- TAB 4: PUSAT INSPIRASI KARYA & PRESTASI -->
                         <div id="tab-content-browse" class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-6 hidden">
                             <div>
                                 <h2 class="text-sm font-bold text-slate-900">Pusat Inspirasi Karya Rekan Siswa</h2>
@@ -585,7 +548,6 @@
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
-        <!-- Brand & Info -->
         <div class="flex items-center gap-2.5">
             <div class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-xs">
                 P
@@ -594,7 +556,6 @@
             <span>&copy; 2026 &bull; Portal Prestasi &amp; Portofolio Siswa</span>
         </div>
 
-        <!-- Clean Links -->
         <div class="flex items-center gap-4 font-bold text-slate-600">
             <a href="index.html" class="hover:text-slate-900 transition">Home</a>
             <a href="prestasi.html" class="hover:text-slate-900 transition">Prestasi</a>
@@ -604,15 +565,11 @@
     </div>
 </footer>
 
-<!-- Include NISN & Evidence Modals across all pages -->
-<!-- Modal Backdrop & Dialog -->
 <div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
-    <!-- Backdrop Blur with dark overlay -->
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
 
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
         <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
-            <!-- Modal Header (Hardware Style) -->
             <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-sm">
@@ -635,7 +592,6 @@
                 </button>
             </div>
 
-            <!-- Modal Content (Dynamically filled by app.js) -->
             <div id="modal-nisn-body" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
                 <div class="py-8 text-center text-slate-500 text-sm font-medium">
                     Memuat data siswa...
@@ -645,7 +601,6 @@
     </div>
 </div>
 
-<!-- Modal Universal Bukti Sertifikat / Dokumen -->
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
@@ -657,16 +612,13 @@
                 </button>
             </div>
             <div id="modal-evidence-body" class="p-6 max-h-[82vh] overflow-y-auto">
-                <!-- Content injected via JS -->
             </div>
         </div>
     </div>
 </div>
 
-<!-- Toast Notification Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-<!-- Core Client-Side Logic & State Store -->
 <script src="assets/js/app.js"></script>
 </body>
 </html>

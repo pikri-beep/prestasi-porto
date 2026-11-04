@@ -5,16 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PresPor : Portal Prestasi &amp; Portofolio Siswa</title>
     
-    <!-- Meta Identity -->
     <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
     <meta name="theme-color" content="#1E3A8A">
     
-    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -49,7 +46,6 @@
         }
     </script>
     
-    <!-- Custom Corporate Stylesheet -->
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="home">
@@ -58,7 +54,6 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
-            <!-- Left: Brand Logo & Title -->
             <div class="flex items-center gap-3">
                 <a href="index.html" class="flex items-center gap-2.5 group">
                     <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
@@ -71,7 +66,6 @@
                 </a>
             </div>
 
-            <!-- Center: Simple Navigation Links -->
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.html" class="px-3.5 py-2 rounded-full transition text-blue-900 bg-blue-100 border border-blue-200">
                     Home
@@ -86,9 +80,7 @@
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
             </nav>
 
-            <!-- Right: Minimal Testing Switcher + Auth Button -->
             <div class="flex items-center gap-3">
-                <!-- Compact Testing Switcher -->
                 <div class="hidden sm:inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
                     <button type="button" onclick="PresPorApp.switchRole('guest')" id="role-btn-guest" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Tamu</button>
                     <button type="button" onclick="PresPorApp.switchRole('user')" id="role-btn-user" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Siswa</button>
@@ -101,7 +93,6 @@
                     </a>
                 </div>
 
-                <!-- Mobile Hamburger Button -->
                 <button 
                     type="button" 
                     onclick="PresPorApp.toggleMobileMenu()" 
@@ -116,7 +107,6 @@
         </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-100">
@@ -131,7 +121,6 @@
             <div id="mobile-role-links"></div>
         </div>
 
-        <!-- Mobile Simulation Switcher -->
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600">
             <span>Simulasi:</span>
             <div class="inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
@@ -152,14 +141,11 @@
 <main class="flex-1 py-8 sm:py-12 space-y-8 overflow-x-hidden" data-page="home">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        <!-- HERO: Asymmetrical Funimated Hero (Pixel Admin Mascot on Left + Clean Search on Right) -->
         <section class="max-w-4xl mx-auto py-2 sm:py-6">
             <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-10">
                 
-                <!-- Left: Pixel Admin Mascot Sekolah -->
                 <div class="shrink-0 flex justify-center">
                     <div class="relative inline-flex flex-col items-center select-none" id="pixel-mascot-wrapper">
-    <!-- Animated Speech Bubble with Pointer -->
     <div 
         id="mascot-speech-bubble"
         onclick="PresPorApp.pokeMascot()"
@@ -170,7 +156,6 @@
         <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b-2 border-r-2 border-slate-900 rotate-45"></span>
     </div>
 
-    <!-- Tactile Mascot Frame with Interactive Click & Hover Reaction -->
     <div 
         onclick="PresPorApp.pokeMascot()" 
         class="mascot-frame w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-[#EEF2F6] border-2 border-slate-300 p-3.5 flex items-center justify-center shadow-xs cursor-pointer transition-all duration-150 transform hover:border-blue-500 hover:shadow-md active:translate-y-1 active:border-b-2"
@@ -180,13 +165,11 @@
         onkeydown="if(event.key==='Enter'||event.key===' ') PresPorApp.pokeMascot()"
     >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="w-full h-full drop-shadow-xs overflow-visible" style="image-rendering: pixelated; shape-rendering: crispEdges;">
-            <!-- 1. Ambient Floor Shadow Under Desk -->
             <g fill="#CBD5E1">
                 <rect x="2" y="30" width="28" height="1"/>
                 <rect x="4" y="31" width="24" height="1"/>
             </g>
 
-            <!-- 2. Ergonomic Office Chair Back -->
             <g fill="#1E293B">
                 <rect x="10" y="7" width="12" height="1"/>
                 <rect x="9" y="8" width="14" height="7"/>
@@ -198,10 +181,8 @@
                 <rect x="22" y="9" width="1" height="6"/>
             </g>
 
-            <!-- 3. Character Behind Desk (Bobbing / Focused Nodding) -->
             <g id="pixel-mascot-figure" class="anim-admin-busy-body">
                 
-                <!-- Graduation Toga Cap -->
                 <g fill="#0F172A">
                     <rect x="14" y="2" width="4" height="1"/>
                     <rect x="11" y="3" width="10" height="1"/>
@@ -209,17 +190,14 @@
                     <rect x="10" y="5" width="12" height="1"/>
                     <rect x="11" y="6" width="10" height="1"/>
                 </g>
-                <!-- Cap Highlight -->
                 <g fill="#334155">
                     <rect x="13" y="3" width="6" height="1"/>
                     <rect x="10" y="4" width="12" height="1"/>
                 </g>
-                <!-- Center Gold Button -->
                 <g fill="#F59E0B">
                     <rect x="15" y="3" width="2" height="1"/>
                 </g>
 
-                <!-- Animated Cap Tassel Sway -->
                 <g class="anim-mascot-tassel">
                     <g fill="#F59E0B">
                         <rect x="7" y="4" width="2" height="1"/>
@@ -230,20 +208,17 @@
                     </g>
                 </g>
 
-                <!-- Face Skin -->
                 <g fill="#FED7AA">
                     <rect x="11" y="7" width="10" height="1"/>
                     <rect x="10" y="8" width="12" height="6"/>
                     <rect x="11" y="14" width="10" height="1"/>
                 </g>
 
-                <!-- Hair Sides -->
                 <g fill="#0F172A">
                     <rect x="9" y="7" width="2" height="4"/>
                     <rect x="21" y="7" width="2" height="4"/>
                 </g>
 
-                <!-- Glasses Frame -->
                 <g fill="#0F172A">
                     <rect x="11" y="8" width="3" height="1"/>
                     <rect x="18" y="8" width="3" height="1"/>
@@ -256,63 +231,51 @@
                     <rect x="17" y="12" width="5" height="1"/>
                 </g>
 
-                <!-- Animated Blinking Eyes & Glasses Lens -->
                 <g class="anim-mascot-eyes">
                     <g fill="#A5F3FC">
                         <rect x="11" y="10" width="3" height="2"/>
                         <rect x="18" y="10" width="3" height="2"/>
                     </g>
-                    <!-- Focused pupils looking down toward laptop -->
                     <g fill="#0F172A">
                         <rect x="12" y="11" width="2" height="1"/>
                         <rect x="19" y="11" width="2" height="1"/>
                     </g>
-                    <!-- Lens Glint -->
                     <g fill="#FFFFFF">
                         <rect x="11" y="10" width="1" height="1"/>
                         <rect x="18" y="10" width="1" height="1"/>
                     </g>
                 </g>
 
-                <!-- Cheeks Blush -->
                 <g fill="#FB7185">
                     <rect x="10" y="13" width="2" height="1"/>
                     <rect x="20" y="13" width="2" height="1"/>
                 </g>
 
-                <!-- Focused Smirk Mouth -->
                 <g fill="#0F172A">
                     <rect x="15" y="13" width="2" height="1"/>
                 </g>
 
-                <!-- Upper Torso: Royal Blue Blazer -->
                 <g fill="#1D4ED8">
                     <rect x="8" y="15" width="16" height="6"/>
                 </g>
-                <!-- Blazer Shadow & Lapels -->
                 <g fill="#1E3A8A">
                     <rect x="8" y="15" width="2" height="6"/>
                     <rect x="22" y="15" width="2" height="6"/>
                     <rect x="11" y="17" width="2" height="4"/>
                     <rect x="19" y="17" width="2" height="4"/>
                 </g>
-                <!-- White Collared Shirt -->
                 <g fill="#FFFFFF">
                     <rect x="13" y="15" width="6" height="2"/>
                     <rect x="14" y="17" width="4" height="4"/>
                 </g>
-                <!-- Red School Tie -->
                 <g fill="#E11D48">
                     <rect x="15" y="16" width="2" height="5"/>
                 </g>
             </g>
 
-            <!-- 4. Desk Base & Drawers -->
-            <!-- Under-desk Shadow -->
             <g fill="#0F172A">
                 <rect x="10" y="24" width="12" height="6"/>
             </g>
-            <!-- Left Drawer Cabinet -->
             <g fill="#92400E">
                 <rect x="3" y="24" width="7" height="6"/>
             </g>
@@ -320,12 +283,10 @@
                 <rect x="4" y="24" width="5" height="2"/>
                 <rect x="4" y="27" width="5" height="2"/>
             </g>
-            <!-- Brass Drawer Handles -->
             <g fill="#FCD34D">
                 <rect x="5" y="25" width="3" height="1"/>
                 <rect x="5" y="28" width="3" height="1"/>
             </g>
-            <!-- Right Desk Leg -->
             <g fill="#92400E">
                 <rect x="24" y="24" width="4" height="6"/>
             </g>
@@ -333,7 +294,6 @@
                 <rect x="25" y="24" width="2" height="6"/>
             </g>
 
-            <!-- 5. Tabletop (Warm Tactile Oak Desk) -->
             <g fill="#F59E0B">
                 <rect x="2" y="21" width="28" height="1"/>
             </g>
@@ -347,8 +307,6 @@
                 <rect x="3" y="24" width="26" height="1"/>
             </g>
 
-            <!-- 6. Desk Items (Stack of Papers, Pen Holder, Hot Coffee) -->
-            <!-- Stack of Student Certificates (Left) -->
             <g fill="#E2E8F0">
                 <rect x="4" y="18" width="5" height="3"/>
             </g>
@@ -356,12 +314,10 @@
                 <rect x="4" y="17" width="5" height="1"/>
                 <rect x="4" y="19" width="4" height="1"/>
             </g>
-            <!-- Validated Green Stamp / Checkmark -->
             <g fill="#16A34A">
                 <rect x="7" y="17" width="2" height="1"/>
                 <rect x="6" y="18" width="1" height="1"/>
             </g>
-            <!-- Pen Holder -->
             <g fill="#3B82F6">
                 <rect x="9" y="19" width="2" height="2"/>
             </g>
@@ -372,7 +328,6 @@
                 <rect x="10" y="18" width="1" height="1"/>
             </g>
 
-            <!-- Ceramic Hot Coffee Mug (Right) -->
             <g fill="#EA580C">
                 <rect x="24" y="18" width="3" height="3"/>
                 <rect x="27" y="19" width="1" height="2"/>
@@ -380,27 +335,22 @@
             <g fill="#451A03">
                 <rect x="24" y="18" width="3" height="1"/>
             </g>
-            <!-- Animated Coffee Steam -->
             <g class="anim-coffee-steam" fill="#94A3B8">
                 <rect x="24" y="15" width="1" height="2"/>
                 <rect x="26" y="14" width="1" height="2"/>
             </g>
 
-            <!-- 7. Centerpiece: Laptop & Back Lid with Glowing Logo -->
             <g id="pixel-mascot-laptop">
-                <!-- Laptop Base / Keyboard Ridge -->
                 <g fill="#334155">
                     <rect x="12" y="20" width="8" height="1"/>
                     <rect x="11" y="21" width="10" height="1"/>
                 </g>
-                <!-- Laptop Back Lid (Facing User) -->
                 <g fill="#0F172A">
                     <rect x="12" y="16" width="8" height="4"/>
                 </g>
                 <g fill="#1E293B">
                     <rect x="13" y="17" width="6" height="3"/>
                 </g>
-                <!-- Glowing School Emblem / PresPor Logo -->
                 <g class="anim-laptop-glow" fill="#38BDF8">
                     <rect x="15" y="18" width="2" height="1"/>
                     <rect x="15" y="19" width="1" height="1"/>
@@ -410,9 +360,7 @@
                 </g>
             </g>
 
-            <!-- 8. Animated Cartoon Typing Hands (Alternating Rapid Clatter) -->
             <g id="pixel-mascot-hands">
-                <!-- Left Hand -->
                 <g class="anim-typing-left">
                     <g fill="#1D4ED8">
                         <rect x="8" y="19" width="2" height="1"/>
@@ -424,7 +372,6 @@
                         <rect x="11" y="20" width="1" height="1"/>
                     </g>
                 </g>
-                <!-- Right Hand -->
                 <g class="anim-typing-right">
                     <g fill="#1D4ED8">
                         <rect x="22" y="19" width="2" height="1"/>
@@ -440,7 +387,6 @@
         </svg>
     </div>
 
-    <!-- Pedestal Caption -->
     <div class="mt-2 text-center select-none">
         <span class="font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Admin Sibuk</span>
         <span class="text-xs font-black text-slate-800 block">Kurasi Prestasi</span>
@@ -448,7 +394,6 @@
 </div>
                 </div>
 
-                <!-- Right: Title, Subtitle, & Hardware Verifier (No Unneeded Pills) -->
                 <div class="flex-1 min-w-0 space-y-4 text-center md:text-left">
                     <div class="space-y-1.5">
                         <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
@@ -459,7 +404,6 @@
                         </p>
                     </div>
 
-                    <!-- Clean Hardware Search -->
                     <form onsubmit="event.preventDefault(); PresPorApp.searchNISN(document.getElementById('home-nisn-input').value.trim());" class="space-y-2 pt-1 max-w-xl">
                         <div class="hardware-slot flex flex-col sm:flex-row items-center p-2 sm:pl-5 sm:pr-2 gap-2 bg-white border-2 border-slate-300 shadow-xs">
                             <div class="flex items-center gap-2.5 w-full flex-1 min-w-0">
@@ -483,7 +427,6 @@
                             </button>
                         </div>
 
-                        <!-- Clean Minimal Inline Examples (No Bulky Pills) -->
                         <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-xs text-slate-500 font-medium">
                             <span class="font-bold text-slate-400">Contoh:</span>
                             <button 
@@ -508,7 +451,6 @@
             </div>
         </section>
 
-        <!-- DAFTAR PRESTASI SISWA: Clean Spreadsheet Table with Pagination -->
         <section class="space-y-4 pt-4 border-t-2 border-slate-200/80">
             <div class="flex items-center justify-between pb-1">
                 <div>
@@ -522,14 +464,10 @@
                 </div>
             </div>
 
-            <!-- List Spreadsheet Table (Excel Style: Tanggal, Nama, Kelas, Bidang, Prestasi, Detail) -->
             <div id="home-prestasi-list" class="w-full">
-                <!-- Injected dynamically by app.js (Client-side demo) -->
             </div>
 
-            <!-- Pagination ke bawah -->
             <div id="home-prestasi-pagination" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-                <!-- Injected dynamically by app.js -->
             </div>
         </section>
 
@@ -538,7 +476,6 @@
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
-        <!-- Brand & Info -->
         <div class="flex items-center gap-2.5">
             <div class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-xs">
                 P
@@ -547,7 +484,6 @@
             <span>&copy; 2026 &bull; Portal Prestasi &amp; Portofolio Siswa</span>
         </div>
 
-        <!-- Clean Links -->
         <div class="flex items-center gap-4 font-bold text-slate-600">
             <a href="index.html" class="hover:text-slate-900 transition">Home</a>
             <a href="prestasi.html" class="hover:text-slate-900 transition">Prestasi</a>
@@ -557,15 +493,11 @@
     </div>
 </footer>
 
-<!-- Include NISN & Evidence Modals across all pages -->
-<!-- Modal Backdrop & Dialog -->
 <div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
-    <!-- Backdrop Blur with dark overlay -->
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
 
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
         <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
-            <!-- Modal Header (Hardware Style) -->
             <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-sm">
@@ -588,7 +520,6 @@
                 </button>
             </div>
 
-            <!-- Modal Content (Dynamically filled by app.js) -->
             <div id="modal-nisn-body" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
                 <div class="py-8 text-center text-slate-500 text-sm font-medium">
                     Memuat data siswa...
@@ -598,7 +529,6 @@
     </div>
 </div>
 
-<!-- Modal Universal Bukti Sertifikat / Dokumen -->
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
@@ -610,16 +540,13 @@
                 </button>
             </div>
             <div id="modal-evidence-body" class="p-6 max-h-[82vh] overflow-y-auto">
-                <!-- Content injected via JS -->
             </div>
         </div>
     </div>
 </div>
 
-<!-- Toast Notification Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-<!-- Core Client-Side Logic & State Store -->
 <script src="assets/js/app.js"></script>
 </body>
 </html>
