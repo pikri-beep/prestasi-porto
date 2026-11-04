@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Siswa : PresPor</title>
+    
+    <!-- Meta Identity -->
+    <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
+    <meta name="theme-color" content="#1E3A8A">
+    
+    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        corporate: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            300: '#CBD5E1',
+                            400: '#94A3B8',
+                            500: '#64748B',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        },
+                        navy: {
+                            800: '#1E3A8A',
+                            900: '#172554',
+                            primary: '#1E3A8A',
+                            accent: '#1D4ED8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Corporate Stylesheet -->
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="dashboard">
+
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-4">
+            
+            <!-- Left: Brand Logo & Title -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                        P
+                    </div>
+                    <div>
+                        <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Center: Simple Navigation Links -->
+            <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                <a href="index.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Home
+                </a>
+                <a href="prestasi.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Prestasi
+                </a>
+                <a href="portofolio.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Portfolio
+                </a>
+                
+                <span id="nav-role-links" class="flex items-center gap-1"></span>
+            </nav>
+
+            <!-- Right: Minimal Testing Switcher + Auth Button -->
+            <div class="flex items-center gap-3">
+                <!-- Compact Testing Switcher -->
+                <div class="hidden sm:inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
+                    <button type="button" onclick="PresPorApp.switchRole('guest')" id="role-btn-guest" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Tamu</button>
+                    <button type="button" onclick="PresPorApp.switchRole('user')" id="role-btn-user" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Siswa</button>
+                    <button type="button" onclick="PresPorApp.switchRole('admin')" id="role-btn-admin" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Admin</button>
+                </div>
+
+                <div id="nav-auth-container" class="hidden md:flex items-center">
+                    <a href="login.html" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs">
+                        Masuk
+                    </a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button 
+                    type="button" 
+                    onclick="PresPorApp.toggleMobileMenu()" 
+                    aria-label="Buka Menu Navigasi"
+                    class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+        <div class="space-y-1 text-sm font-bold">
+            <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Home
+            </a>
+            <a href="prestasi.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Prestasi
+            </a>
+            <a href="portofolio.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Portfolio
+            </a>
+            <div id="mobile-role-links"></div>
+        </div>
+
+        <!-- Mobile Simulation Switcher -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Simulasi:</span>
+            <div class="inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
+                <button type="button" onclick="PresPorApp.switchRole('guest')" class="px-2 py-0.5 rounded-full">Tamu</button>
+                <button type="button" onclick="PresPorApp.switchRole('user')" class="px-2 py-0.5 rounded-full">Siswa</button>
+                <button type="button" onclick="PresPorApp.switchRole('admin')" class="px-2 py-0.5 rounded-full">Admin</button>
+            </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100" id="mobile-auth-container">
+            <a href="login.html" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                Masuk / Registrasi Akun
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1 py-6 sm:py-8" data-page="dashboard">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        
+        <!-- Student Dashboard Layout -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
+            
+            <!-- Left Sidebar Column: Student Identity Profile Card -->
+            <div class="md:col-span-4 lg:col-span-3">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 md:p-0 md:bg-transparent md:border-0 shadow-xs md:shadow-none space-y-4">
+                    
+                    <!-- Avatar & Primary Info -->
+                    <div class="flex flex-row md:flex-col items-center md:items-start gap-4">
+                        <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 md:w-52 md:h-52">
+                            <img 
+                                id="student-card-avatar"
+                                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces" 
+                                alt="Foto Profil Siswa" 
+                                class="w-full h-full rounded-full object-cover border-2 md:border-4 border-slate-300 shadow-xs"
+                            >
+                            <div class="absolute bottom-0 right-0 md:bottom-2 md:right-2 w-7 h-7 md:w-9 md:h-9 rounded-full bg-slate-900 border-2 border-white flex items-center justify-center text-xs md:text-sm shadow-xs" title="Status Akun Terdaftar">
+                                🎓
+                            </div>
+                        </div>
+
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <h1 class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight truncate" id="student-card-name">Ahmad Fauzan</h1>
+                            <div class="text-xs sm:text-sm font-mono text-slate-500 font-bold truncate" id="student-card-handle">@fauzan-pplg</div>
+                            <div class="md:hidden pt-1">
+                                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-900 border border-blue-200" id="student-card-stats-mobile">Prestasi &amp; Portofolio</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Button -->
+                    <button 
+                        type="button" 
+                        onclick="PresPorApp.showToast('Profil disinkronisasi langsung dengan pangkalan data sekolah.', 'info')" 
+                        class="btn-tactile btn-tactile-white w-full py-2.5 text-xs font-bold min-touch-target"
+                    >
+                        Edit Profil Siswa
+                    </button>
+
+                    <!-- Metadata List -->
+                    <div class="space-y-2.5 text-xs text-slate-600 font-medium pt-3 border-t border-slate-200">
+                        <div class="hidden md:flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                            <span id="student-card-stats">Prestasi &amp; Portofolio Terdaftar</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" /></svg>
+                            <span class="truncate">NISN: <strong class="text-slate-900" id="student-card-nisn">0067823411</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                            <span id="student-card-kelas-jurusan" class="truncate">XII - PPLG</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                            <span id="student-card-gmail" class="truncate break-all">fauzan.siswa@gmail.com</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <span id="student-card-alamat" class="truncate">Bandung, Jawa Barat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Main Column: Unified Workspace Window with Header Tabs -->
+            <div class="md:col-span-8 lg:col-span-9">
+                <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
+                    
+                    <!-- Header Bar: Integrated Workspace Tabs -->
+                    <div class="bg-slate-100 px-3 sm:px-4 py-2 border-b-2 border-slate-300 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <!-- Tab 1: README.md -->
+                            <button 
+                                type="button" 
+                                id="btn-tab-readme"
+                                onclick="PresPorApp.switchDashboardTab('readme')" 
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs shrink-0 whitespace-nowrap"
+                            >
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                                <span id="student-card-readme-title">siswa / README.md</span>
+                            </button>
+
+                            <!-- Tab 2: Pengajuan & Riwayat Prestasi -->
+                            <button 
+                                type="button" 
+                                id="btn-tab-prestasi"
+                                onclick="PresPorApp.switchDashboardTab('prestasi')" 
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                            >
+                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Pengajuan &amp; Riwayat Prestasi</span>
+                            </button>
+
+                            <!-- Tab 3: Kelola Portofolio Mandiri -->
+                            <button 
+                                type="button" 
+                                id="btn-tab-portofolio"
+                                onclick="PresPorApp.switchDashboardTab('portofolio')" 
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                            >
+                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                <span>Kelola Portofolio Mandiri</span>
+                            </button>
+
+                            <!-- Tab 4: Pusat Inspirasi Karya -->
+                            <button 
+                                type="button" 
+                                id="btn-tab-browse"
+                                onclick="PresPorApp.switchDashboardTab('browse')" 
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                            >
+                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                <span>Pusat Inspirasi Karya</span>
+                            </button>
+                        </div>
+
+                        <div class="hidden xl:flex items-center gap-2 text-slate-400 text-[11px] shrink-0 font-mono">
+                            <span>WORKSPACE AKTIF</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                        </div>
+                    </div>
+
+                    <!-- Window Body: Dynamic Tab Panes -->
+                    <div class="p-5 sm:p-7">
+                        
+                        <!-- TAB 1: README.MD (PROFILE BIO & FEATURED WORKS) -->
+                        <div id="tab-content-readme" class="space-y-5">
+                            <!-- Bio Heading -->
+                            <div class="space-y-1.5">
+                                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="student-card-readme-heading">@Ahmad Fauzan</h2>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="student-card-bio">
+                                    Siswa aktif kejuruan. Membangun portofolio karya nyata dan mengikuti kejuaraan kompetensi dari utilitas desktop hingga antarmuka taktil modern.
+                                </p>
+                                <div class="pt-1 text-xs font-mono text-slate-500 font-bold uppercase tracking-wider" id="student-card-flagship">
+                                    BIDANG UTAMA | Web Technologies &bull; Rekayasa Perangkat Lunak &bull; Desain UI/UX
+                                </div>
+                            </div>
+
+                            <!-- Featured Works Section -->
+                            <div class="pt-4 border-t border-slate-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">Featured Works</h3>
+                                        <p class="text-[11px] text-slate-500">Daftar capaian prestasi &amp; karya portofolio pilihan:</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <a href="prestasi.html" class="btn-tactile btn-tactile-white px-3 py-1 text-[11px]">Prestasi Publik &rarr;</a>
+                                        <a href="portofolio.html" class="btn-tactile btn-tactile-white px-3 py-1 text-[11px]">Portofolio &rarr;</a>
+                                    </div>
+                                </div>
+
+                                <!-- Table of Featured Works (Excel/GitHub Style) -->
+                                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                    <table class="table-excel text-xs">
+                                        <thead>
+                                            <tr>
+                                                <th>Prestasi / Proyek</th>
+                                                <th>Deskripsi / Tingkat</th>
+                                                <th>Bidang &amp; Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="student-featured-works-rows">
+                                            <!-- Injected by app.js -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: FORM PENGAJUAN PRESTASI & RIWAYAT KURASI -->
+                        <div id="tab-content-prestasi" class="grid grid-cols-1 xl:grid-cols-12 gap-6 hidden">
+                            <!-- Left: Form Pengajuan Input Prestasi -->
+                            <div class="xl:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                                <div class="border-b border-slate-200 pb-3">
+                                    <h2 class="text-sm font-bold text-slate-900">Form Pengajuan Prestasi</h2>
+                                    <p class="text-[11px] text-slate-500">Ajukan sertifikat capaian untuk kurasi tim kesiswaan</p>
+                                </div>
+
+                                <form id="form-student-prestasi" method="POST" action="" enctype="multipart/form-data" onsubmit="PresPorApp.handleStudentPrestasiSubmit(event)" class="space-y-3.5">
+                                    <div>
+                                        <label for="input-prestasi-title" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Nama Kejuaraan / Capaian Prestasi
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            id="input-prestasi-title" 
+                                            name="prestasi" 
+                                            required 
+                                            placeholder="Contoh: Juara 1 LKS Tingkat Kota Bidang Web Design" 
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                        >
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="input-prestasi-bidang" class="block text-xs font-semibold text-slate-700 mb-1">
+                                                Bidang Prestasi (Kolom `bidang`)
+                                            </label>
+                                            <select 
+                                                id="input-prestasi-bidang" 
+                                                name="bidang" 
+                                                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                            >
+                                                <option value="Teknologi">Teknologi / IT</option>
+                                                <option value="Seni">Seni &amp; Budaya</option>
+                                                <option value="Olahraga">Olahraga</option>
+                                                <option value="Akademik">Akademik</option>
+                                                <option value="Non-Akademik">Non-Akademik</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label for="input-prestasi-tingkat" class="block text-xs font-semibold text-slate-700 mb-1">
+                                                Tingkat Kejuaraan (Kolom `tingkat`)
+                                            </label>
+                                            <select 
+                                                id="input-prestasi-tingkat" 
+                                                name="tingkat" 
+                                                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                            >
+                                                <option value="Sekolah">Tingkat Sekolah</option>
+                                                <option value="Kota/Kabupaten">Kota / Kabupaten</option>
+                                                <option value="Provinsi">Tingkat Provinsi</option>
+                                                <option value="Nasional">Tingkat Nasional</option>
+                                                <option value="Internasional">Tingkat Internasional</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="input-prestasi-tahun" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Tahun Perolehan (Kolom `tahun`)
+                                        </label>
+                                        <input 
+                                            type="number" 
+                                            id="input-prestasi-tahun" 
+                                            name="tahun" 
+                                            required 
+                                            min="2018" 
+                                            max="2030" 
+                                            value="2026"
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label for="input-prestasi-bukti" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Berkas Piagam / Sertifikat (Kolom `bukti_prestasi`)
+                                        </label>
+                                        <input 
+                                            type="file" 
+                                            id="input-prestasi-bukti" 
+                                            name="bukti_prestasi" 
+                                            accept="image/*,.pdf"
+                                            class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition file:mr-3 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                        >
+                                        <p class="text-[10px] text-slate-400 mt-1">Mendukung format gambar (JPG/PNG) atau PDF (maks. 5MB).</p>
+                                    </div>
+
+                                    <div class="p-3 rounded-lg bg-blue-50 border border-blue-100 text-[11px] text-blue-900 leading-relaxed">
+                                        <strong>Catatan Kurasi:</strong> Setiap pengajuan baru otomatis berstatus <em>Pending</em> hingga tim kurator menyetujui dokumen sertifikat Anda.
+                                    </div>
+
+                                    <button 
+                                        type="submit" 
+                                        class="w-full py-2.5 px-4 text-xs font-bold text-white bg-blue-900 rounded-lg hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shadow-sm transition min-touch-target"
+                                    >
+                                        Kirim Pengajuan Prestasi
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Right: Status Tracker & Riwayat Pengajuan -->
+                            <div class="xl:col-span-7 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                                    <div>
+                                        <h2 class="text-sm font-bold text-slate-900">Riwayat &amp; Status Pengajuan Saya</h2>
+                                        <p class="text-[11px] text-slate-500">Pantau proses kurasi sertifikat oleh kurator kesiswaan</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3" id="student-prestasi-list">
+                                    <!-- Injected by app.js (Client-side simulation) -->
+                                    
+                                    <!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL JOIN):
+                                                                        -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: KELOLA PORTOFOLIO MANDIRI -->
+                        <div id="tab-content-portofolio" class="grid grid-cols-1 xl:grid-cols-12 gap-6 hidden">
+                            <!-- Left: Form Upload Portofolio -->
+                            <div class="xl:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                                <div class="border-b border-slate-200 pb-3">
+                                    <h2 class="text-sm font-bold text-slate-900">Unggah Karya Portofolio</h2>
+                                    <p class="text-[11px] text-slate-500">Daftarkan artefak karya (gambar, link, dokumen, tangkapan layar)</p>
+                                </div>
+
+                                <form id="form-student-portofolio" method="POST" action="" enctype="multipart/form-data" onsubmit="PresPorApp.handleStudentPortofolioSubmit(event)" class="space-y-3.5">
+                                    <div>
+                                        <label for="input-porto-title" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Judul Proyek / Artefak Karya (Kolom `portofolio`)
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            id="input-porto-title" 
+                                            name="portofolio" 
+                                            required 
+                                            placeholder="Contoh: Sistem Presensi Siswa Berbasis QR Code" 
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label for="input-porto-kategori" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Kategori Karya (Kolom `kategori`)
+                                        </label>
+                                        <select 
+                                            id="input-porto-kategori" 
+                                            name="kategori" 
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                        >
+                                            <option value="Teknologi &amp; Aplikasi">Teknologi &amp; Aplikasi Web/Mobile</option>
+                                            <option value="Desain Grafis &amp; Multimedia">Desain Grafis &amp; Multimedia</option>
+                                            <option value="Jaringan &amp; Keamanan Sistem">Jaringan &amp; Keamanan Sistem</option>
+                                            <option value="Riset &amp; Inovasi Kejuruan">Riset &amp; Inovasi Kejuruan</option>
+                                            <option value="Bisnis &amp; Keuangan">Bisnis &amp; Keuangan Lembaga</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="input-porto-tipe" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Format Bukti Portofolio (Kolom `tipe_bukti`)
+                                        </label>
+                                        <select 
+                                            id="input-porto-tipe" 
+                                            name="tipe_bukti" 
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition min-touch-target"
+                                        >
+                                            <option value="link">Tautan Web / Repositori GitHub (link)</option>
+                                            <option value="gambar">Berkas Gambar / Foto Mockup (gambar)</option>
+                                            <option value="teks">Dokumen Laporan / Ringkasan Teks (teks)</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="input-porto-bukti" class="block text-xs font-semibold text-slate-700 mb-1">
+                                            Tautan URL atau Dokumen Teks (Kolom `bukti_portofolio`)
+                                        </label>
+                                        <textarea 
+                                            id="input-porto-bukti" 
+                                            name="bukti_portofolio" 
+                                            required 
+                                            rows="3" 
+                                            placeholder="Masukkan URL repositori https://... atau ketikkan ringkasan laporan..." 
+                                            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                                        ></textarea>
+                                    </div>
+
+                                    <button 
+                                        type="submit" 
+                                        class="w-full py-2.5 px-4 text-xs font-bold text-white bg-blue-900 rounded-lg hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shadow-sm transition min-touch-target"
+                                    >
+                                        Terbitkan ke Direktori Portofolio
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Right: Daftar Portofolio Saya -->
+                            <div class="xl:col-span-7 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                                    <div>
+                                        <h2 class="text-sm font-bold text-slate-900">Daftar Portofolio yang Saya Publikasikan</h2>
+                                        <p class="text-[11px] text-slate-500">Portofolio aktif ini dapat dilihat oleh publik di portal sekolah</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3" id="student-portofolio-list">
+                                    <!-- Injected by app.js (Client-side simulation) -->
+                                    
+                                    <!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL JOIN):
+                                                                        -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: PUSAT INSPIRASI KARYA & PRESTASI -->
+                        <div id="tab-content-browse" class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-6 hidden">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">Pusat Inspirasi Karya Rekan Siswa</h2>
+                                <p class="text-[11px] text-slate-500">Telusuri capaian dan inovasi portofolio dari berbagai jurusan sekolah</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-5 rounded-xl bg-white border border-slate-200 flex items-start gap-4 shadow-2xs">
+                                    <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <h3 class="text-xs font-bold text-slate-900">Direktori Portofolio Publik</h3>
+                                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                                            Akses ratusan karya teknologi, desain grafis, arsitektur jaringan, dan akuntansi yang telah dibuat oleh siswa.
+                                        </p>
+                                        <a href="portofolio.html" class="inline-block pt-1 text-xs font-bold text-blue-900 hover:underline">
+                                            Buka Galeri Portofolio &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="p-5 rounded-xl bg-white border border-slate-200 flex items-start gap-4 shadow-2xs">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <h3 class="text-xs font-bold text-slate-900">Papan Juara &amp; Prestasi Terkini</h3>
+                                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                                            Lihat rekam jejak medali LKS, FLS2N, O2SN, dan olimpiade akademik yang sukses diraih oleh perwakilan sekolah.
+                                        </p>
+                                        <a href="prestasi.html" class="inline-block pt-1 text-xs font-bold text-blue-900 hover:underline">
+                                            Buka Papan Prestasi &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
+        <!-- Brand & Info -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-xs">
+                P
+            </div>
+            <span class="font-bold text-slate-900">PresPor</span>
+            <span>&copy; 2026 &bull; Portal Prestasi &amp; Portofolio Siswa</span>
+        </div>
+
+        <!-- Clean Links -->
+        <div class="flex items-center gap-4 font-bold text-slate-600">
+            <a href="index.html" class="hover:text-slate-900 transition">Home</a>
+            <a href="prestasi.html" class="hover:text-slate-900 transition">Prestasi</a>
+            <a href="portofolio.html" class="hover:text-slate-900 transition">Portofolio</a>
+            <a href="login.html" class="hover:text-slate-900 transition">Masuk Akun</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Include NISN & Evidence Modals across all pages -->
+<!-- Modal Backdrop & Dialog -->
+<div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
+    <!-- Backdrop Blur with dark overlay -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+            <!-- Modal Header (Hardware Style) -->
+            <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-sm">
+                        ID
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black leading-tight" id="modal-nisn-title">Kartu Profil &amp; Direktori Siswa</h3>
+                        <p class="text-[11px] text-slate-400 font-mono">Verifikasi Resmi Database Sekolah</p>
+                    </div>
+                </div>
+                <button 
+                    type="button" 
+                    onclick="PresPorApp.closeNISNModal()" 
+                    class="rounded-full p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                    aria-label="Tutup Jendela"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Content (Dynamically filled by app.js) -->
+            <div id="modal-nisn-body" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                <div class="py-8 text-center text-slate-500 text-sm font-medium">
+                    Memuat data siswa...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Universal Bukti Sertifikat / Dokumen -->
+<div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
+    <div class="flex min-h-full items-center justify-center p-4 text-center">
+        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+            <div class="bg-slate-900 px-6 py-3.5 flex items-center justify-between text-white border-b-2 border-slate-800">
+                <h3 class="text-sm font-black" id="modal-evidence-title">Verifikasi Dokumen Bukti &amp; Capaian Siswa</h3>
+                <button type="button" onclick="PresPorApp.closeEvidenceModal()" class="rounded-full p-1.5 text-slate-400 hover:text-white transition" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-evidence-body" class="p-6 max-h-[82vh] overflow-y-auto">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+<!-- Core Client-Side Logic & State Store -->
+<script src="assets/js/app.js"></script>
+</body>
+</html>

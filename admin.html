@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrator Kesiswaan : PresPor</title>
+    
+    <!-- Meta Identity -->
+    <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
+    <meta name="theme-color" content="#1E3A8A">
+    
+    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        corporate: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            300: '#CBD5E1',
+                            400: '#94A3B8',
+                            500: '#64748B',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        },
+                        navy: {
+                            800: '#1E3A8A',
+                            900: '#172554',
+                            primary: '#1E3A8A',
+                            accent: '#1D4ED8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Corporate Stylesheet -->
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="admin">
+
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-4">
+            
+            <!-- Left: Brand Logo & Title -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                        P
+                    </div>
+                    <div>
+                        <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Center: Simple Navigation Links -->
+            <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                <a href="index.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Home
+                </a>
+                <a href="prestasi.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Prestasi
+                </a>
+                <a href="portofolio.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Portfolio
+                </a>
+                
+                <span id="nav-role-links" class="flex items-center gap-1"></span>
+            </nav>
+
+            <!-- Right: Minimal Testing Switcher + Auth Button -->
+            <div class="flex items-center gap-3">
+                <!-- Compact Testing Switcher -->
+                <div class="hidden sm:inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
+                    <button type="button" onclick="PresPorApp.switchRole('guest')" id="role-btn-guest" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Tamu</button>
+                    <button type="button" onclick="PresPorApp.switchRole('user')" id="role-btn-user" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Siswa</button>
+                    <button type="button" onclick="PresPorApp.switchRole('admin')" id="role-btn-admin" class="role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition">Admin</button>
+                </div>
+
+                <div id="nav-auth-container" class="hidden md:flex items-center">
+                    <a href="login.html" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs">
+                        Masuk
+                    </a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button 
+                    type="button" 
+                    onclick="PresPorApp.toggleMobileMenu()" 
+                    aria-label="Buka Menu Navigasi"
+                    class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+        <div class="space-y-1 text-sm font-bold">
+            <a href="index.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Home
+            </a>
+            <a href="prestasi.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Prestasi
+            </a>
+            <a href="portofolio.html" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Portfolio
+            </a>
+            <div id="mobile-role-links"></div>
+        </div>
+
+        <!-- Mobile Simulation Switcher -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Simulasi:</span>
+            <div class="inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200 text-[11px]">
+                <button type="button" onclick="PresPorApp.switchRole('guest')" class="px-2 py-0.5 rounded-full">Tamu</button>
+                <button type="button" onclick="PresPorApp.switchRole('user')" class="px-2 py-0.5 rounded-full">Siswa</button>
+                <button type="button" onclick="PresPorApp.switchRole('admin')" class="px-2 py-0.5 rounded-full">Admin</button>
+            </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100" id="mobile-auth-container">
+            <a href="login.html" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                Masuk / Registrasi Akun
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1 py-8" data-page="admin">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Admin Header & Authority Status -->
+        <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-xl bg-blue-700 flex items-center justify-center font-bold text-xl shrink-0">
+                    ADM
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-800 text-blue-200 text-xs font-semibold mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Otoritas Pengelola Kesiswaan</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Panel Kurasi & Administrasi PresPor</h1>
+                    <p class="text-xs text-slate-300">Pengelolaan master data siswa, kurasi berkas sertifikat, dan penerbitan buletin resmi.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400 font-mono">Status Server: Aktif</span>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Menunggu Kurasi</span>
+                    <span class="text-2xl font-extrabold text-amber-600 font-identifier" id="admin-kpi-pending">0</span>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Akun Siswa</span>
+                    <span class="text-2xl font-extrabold text-slate-900 font-identifier" id="admin-kpi-siswa">0</span>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-900 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Prestasi</span>
+                    <span class="text-2xl font-extrabold text-slate-900 font-identifier" id="admin-kpi-prestasi">0</span>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Warta / Pengumuman</span>
+                    <span class="text-2xl font-extrabold text-slate-900 font-identifier" id="admin-kpi-berita">0</span>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+            <button 
+                type="button" 
+                id="btn-admin-kurasi"
+                onclick="PresPorApp.switchAdminTab('kurasi')" 
+                class="px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-900 text-white shadow-xs transition"
+            >
+                1. Kurasi & Validasi Prestasi
+            </button>
+            <button 
+                type="button" 
+                id="btn-admin-siswa"
+                onclick="PresPorApp.switchAdminTab('siswa')" 
+                class="px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition"
+            >
+                2. Master Data Siswa (CRUD)
+            </button>
+            <button 
+                type="button" 
+                id="btn-admin-berita"
+                onclick="PresPorApp.switchAdminTab('berita')" 
+                class="px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition"
+            >
+                3. Manajemen Berita & Pengumuman
+            </button>
+        </div>
+
+        <!-- TAB 1: KURASI & VALIDASI PRESTASI -->
+        <div id="admin-tab-kurasi" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Kurasi Pengajuan Prestasi Siswa</h2>
+                    <p class="text-xs text-slate-500">Periksa bukti fisik sertifikat lalu setujui (ACC) agar tayang di direktori publik</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="admin-filter-status" class="text-xs font-semibold text-slate-700">Filter Status:</label>
+                    <select 
+                        id="admin-filter-status" 
+                        onchange="PresPorApp.renderAdminPrestasiTable()"
+                        class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600"
+                    >
+                        <option value="semua">Semua Status</option>
+                        <option value="pending" selected>Menunggu Validasi (Pending)</option>
+                        <option value="validated">Sudah Tervalidasi (Approved)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table of Achievements -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="table-corporate">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data Siswa</th>
+                            <th>Capaian Prestasi</th>
+                            <th>Bukti Fisik</th>
+                            <th>Status Kurasi</th>
+                            <th class="text-right">Tindakan Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-prestasi-tbody">
+                        <!-- Populated by app.js (Client-side simulation) -->
+
+                        <!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL JOIN):
+                                                -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: MASTER DATA SISWA (CRUD) -->
+        <div id="admin-tab-siswa" class="space-y-6 hidden">
+            <!-- Add New Student Form -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Tambah Data Siswa Baru (Create)</h2>
+                    <p class="text-xs text-slate-500">Registrasi akun dan identitas resmi siswa ke dalam database sekolah</p>
+                </div>
+
+                <form id="form-admin-add-siswa" method="POST" action="" enctype="multipart/form-data" onsubmit="PresPorApp.handleAdminAddSiswa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                        <label for="admin-add-nisn" class="block text-xs font-semibold text-slate-700 mb-1">Nomor NISN (Kolom `nisn`)</label>
+                        <input 
+                            type="text" 
+                            id="admin-add-nisn" 
+                            name="nisn" 
+                            required 
+                            pattern="[0-9]{10}"
+                            placeholder="10 digit angka..."
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none font-mono"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-add-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Siswa (Kolom `nama`)</label>
+                        <input 
+                            type="text" 
+                            id="admin-add-nama" 
+                            name="nama" 
+                            required 
+                            placeholder="Nama lengkap siswa..."
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-add-kelas" class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Kelas (Kolom `kelas`)</label>
+                        <select 
+                            id="admin-add-kelas" 
+                            name="kelas" 
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="admin-add-jurusan" class="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
+                        <select 
+                            id="admin-add-jurusan" 
+                            name="jurusan" 
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                            <option value="PPLG">PPLG</option>
+                            <option value="TJKT">TJKT</option>
+                            <option value="DKV">DKV</option>
+                            <option value="AKL">AKL</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="admin-add-gmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Siswa (Kolom `gmail`)</label>
+                        <input 
+                            type="email" 
+                            id="admin-add-gmail" 
+                            name="gmail" 
+                            required 
+                            placeholder="siswa@gmail.com"
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-add-alamat" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Domisili (Kolom `alamat`)</label>
+                        <input 
+                            type="text" 
+                            id="admin-add-alamat" 
+                            name="alamat" 
+                            required 
+                            placeholder="Kota/kabupaten..."
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-add-foto" class="block text-xs font-semibold text-slate-700 mb-1">Pas Foto (Kolom `pas_foto`)</label>
+                        <input 
+                            type="file" 
+                            id="admin-add-foto" 
+                            name="pas_foto" 
+                            accept="image/*"
+                            class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-blue-50 file:text-blue-700"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-add-password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi Awal (Kolom `password`)</label>
+                        <input 
+                            type="password" 
+                            id="admin-add-password" 
+                            name="password" 
+                            value="siswa123" 
+                            placeholder="Default: siswa123"
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none font-mono"
+                        >
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4 pt-1">
+                        <button 
+                            type="submit" 
+                            class="w-full py-2.5 px-4 text-xs font-bold text-white bg-blue-900 rounded-lg hover:bg-blue-800 transition shadow-sm min-touch-target"
+                        >
+                            + Simpan Master Data Siswa Baru (INSERT INTO users)
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- List of Students Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Daftar Rekam Master Data Siswa</h2>
+                    <p class="text-xs text-slate-500">Tabel akun siswa terdaftar dalam sistem PresPor</p>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="table-corporate">
+                        <thead>
+                            <tr>
+                                <th>Nama Lengkap</th>
+                                <th>NISN</th>
+                                <th>Kelas &amp; Jurusan</th>
+                                <th>Email</th>
+                                <th>Domisili</th>
+                                <th class="text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-siswa-tbody">
+                            <!-- Populated by app.js (Client-side simulation) -->
+
+                            <!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL):
+                                                        -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MANAJEMEN BERITA & PENGUMUMAN -->
+        <div id="admin-tab-berita" class="grid grid-cols-1 lg:grid-cols-12 gap-8 hidden">
+            <!-- Form Buat Berita -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Publikasi Warta / Buletin Sekolah</h2>
+                    <p class="text-xs text-slate-500">Kabar pencapaian prestasi dan pengumuman kesiswaan</p>
+                </div>
+
+                <form id="form-admin-add-berita" method="POST" action="" enctype="multipart/form-data" onsubmit="PresPorApp.handleAdminAddBerita(event)" class="space-y-4">
+                    <div>
+                        <label for="admin-berita-judul" class="block text-xs font-semibold text-slate-700 mb-1">Judul Berita (Kolom `judul`)</label>
+                        <input 
+                            type="text" 
+                            id="admin-berita-judul" 
+                            name="judul" 
+                            required 
+                            placeholder="Contoh: Tim Robotik Raih Juara 2 Tingkat Nasional"
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-berita-kategori" class="block text-xs font-semibold text-slate-700 mb-1">Kategori Buletin (Kolom `kategori`)</label>
+                        <select 
+                            id="admin-berita-kategori" 
+                            name="kategori" 
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        >
+                            <option value="Prestasi Siswa">Prestasi Siswa</option>
+                            <option value="Pengumuman Resmi">Pengumuman Resmi</option>
+                            <option value="Akademik">Akademik</option>
+                            <option value="Kemitraan Industri">Kemitraan Industri</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="admin-berita-foto" class="block text-xs font-semibold text-slate-700 mb-1">Gambar Banner / Thumbnail (Kolom `thumbnail`)</label>
+                        <input 
+                            type="file" 
+                            id="admin-berita-foto" 
+                            name="thumbnail" 
+                            accept="image/*"
+                            class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-blue-50 file:text-blue-700"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="admin-berita-isi" class="block text-xs font-semibold text-slate-700 mb-1">Isi / Uraian Warta Lengkap (Kolom `isi`)</label>
+                        <textarea 
+                            id="admin-berita-isi" 
+                            name="isi" 
+                            required 
+                            rows="4" 
+                            placeholder="Tuliskan intisari rilis berita secara padat dan informatif..."
+                            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none"
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="admin-berita-trending" name="trending" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600">
+                        <label for="admin-berita-trending" class="text-xs font-semibold text-slate-700">Tampilkan sebagai Berita Trending di Beranda Utama</label>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        class="w-full py-2.5 px-4 text-xs font-bold text-white bg-blue-900 rounded-lg hover:bg-blue-800 transition min-touch-target"
+                    >
+                        Terbitkan Berita (INSERT INTO berita)
+                    </button>
+                </form>
+            </div>
+
+            <!-- List Berita Terbit -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Daftar Berita &amp; Pengumuman Aktif</h2>
+                    <p class="text-xs text-slate-500">Berita yang saat ini tampil di halaman depan portal PresPor</p>
+                </div>
+
+                <div class="space-y-3" id="admin-berita-list">
+                    <!-- Populated by app.js (Client-side simulation) -->
+
+                    <!-- CONTOH INTEGRASI PHP BACKEND (LOOPING SQL):
+                                        -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
+        <!-- Brand & Info -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-xs">
+                P
+            </div>
+            <span class="font-bold text-slate-900">PresPor</span>
+            <span>&copy; 2026 &bull; Portal Prestasi &amp; Portofolio Siswa</span>
+        </div>
+
+        <!-- Clean Links -->
+        <div class="flex items-center gap-4 font-bold text-slate-600">
+            <a href="index.html" class="hover:text-slate-900 transition">Home</a>
+            <a href="prestasi.html" class="hover:text-slate-900 transition">Prestasi</a>
+            <a href="portofolio.html" class="hover:text-slate-900 transition">Portofolio</a>
+            <a href="login.html" class="hover:text-slate-900 transition">Masuk Akun</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Include NISN & Evidence Modals across all pages -->
+<!-- Modal Backdrop & Dialog -->
+<div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
+    <!-- Backdrop Blur with dark overlay -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+            <!-- Modal Header (Hardware Style) -->
+            <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-sm">
+                        ID
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black leading-tight" id="modal-nisn-title">Kartu Profil &amp; Direktori Siswa</h3>
+                        <p class="text-[11px] text-slate-400 font-mono">Verifikasi Resmi Database Sekolah</p>
+                    </div>
+                </div>
+                <button 
+                    type="button" 
+                    onclick="PresPorApp.closeNISNModal()" 
+                    class="rounded-full p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                    aria-label="Tutup Jendela"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Content (Dynamically filled by app.js) -->
+            <div id="modal-nisn-body" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                <div class="py-8 text-center text-slate-500 text-sm font-medium">
+                    Memuat data siswa...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Universal Bukti Sertifikat / Dokumen -->
+<div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
+    <div class="flex min-h-full items-center justify-center p-4 text-center">
+        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+            <div class="bg-slate-900 px-6 py-3.5 flex items-center justify-between text-white border-b-2 border-slate-800">
+                <h3 class="text-sm font-black" id="modal-evidence-title">Verifikasi Dokumen Bukti &amp; Capaian Siswa</h3>
+                <button type="button" onclick="PresPorApp.closeEvidenceModal()" class="rounded-full p-1.5 text-slate-400 hover:text-white transition" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-evidence-body" class="p-6 max-h-[82vh] overflow-y-auto">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+<!-- Core Client-Side Logic & State Store -->
+<script src="assets/js/app.js"></script>
+</body>
+</html>
+
