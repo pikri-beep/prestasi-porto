@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi Siswa - PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="min-h-full flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 selection:bg-blue-100 selection:text-blue-900">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <a href="../index.html" class="inline-flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-base shadow-xs">
+                P
+            </div>
+            <span class="text-2xl font-black text-slate-900 tracking-tight">PresPor</span>
+        </a>
+        <h1 class="text-xl font-bold text-slate-900">Registrasi Akun Siswa</h1>
+        <p class="text-xs text-slate-500">Daftarkan akun portofolio dan capaian prestasi resmi sekolah</p>
+    </div>
+
+    <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-xl">
+        <div class="bg-white py-8 px-6 sm:px-10 rounded-3xl border-2 border-slate-200 shadow-xl space-y-6">
+            <form id="form-register" action="../proses/proses_register.php" method="POST" enctype="multipart/form-data" onsubmit="handleStaticRegister(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-nisn" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NISN (10 Digit)</label>
+                        <input type="text" id="reg-nisn" name="nisn" maxlength="10" pattern="[0-9]{10}" placeholder="0067823411" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-mono text-sm focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="reg-nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" id="reg-nama" name="nama" placeholder="Contoh: Muhammad Rafli" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-kelas" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tingkat Kelas</label>
+                        <select id="reg-kelas" name="kelas" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm bg-white focus:border-blue-600 focus:outline-none transition">
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII" selected>Kelas XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reg-jurusan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kompetensi Keahlian</label>
+                        <select id="reg-jurusan" name="jurusan" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm bg-white focus:border-blue-600 focus:outline-none transition">
+                            <option value="PPLG">PPLG (Rekayasa Perangkat Lunak)</option>
+                            <option value="TJKT">TJKT (Jaringan Komputer)</option>
+                            <option value="DKV">DKV (Desain Komunikasi Visual)</option>
+                            <option value="AKL">AKL (Akuntansi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-gmail" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Email (Gmail)</label>
+                    <input type="email" id="reg-gmail" name="gmail" placeholder="nama.siswa@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                </div>
+
+                <div>
+                    <label for="reg-alamat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Domisili</label>
+                    <textarea id="reg-alamat" name="alamat" rows="2" placeholder="Jl. Raya Pendidikan No. 45, Bandung" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition"></textarea>
+                </div>
+
+                <div>
+                    <label for="reg-foto" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pas Foto Formal</label>
+                    <input type="file" id="reg-foto" name="pas_foto" accept="image/jpeg,image/png,image/webp" required class="w-full px-3 py-2 text-xs text-slate-600 border-2 border-slate-300 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer">
+                    <p class="text-[11px] text-slate-400 mt-1">Format: JPG, PNG, atau WEBP. Maksimal 2MB.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-pass" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
+                        <input type="password" id="reg-pass" name="password" placeholder="Minimal 6 karakter" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="reg-pass-conf" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Konfirmasi Sandi</label>
+                        <input type="password" id="reg-pass-conf" name="konfirmasi_password" placeholder="Ulangi kata sandi" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="btn-tactile btn-tactile-dark w-full py-3 text-sm tracking-wide">
+                        Daftar Akun Siswa Baru
+                    </button>
+                </div>
+            </form>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                <span>Sudah memiliki akun terdaftar?</span>
+                <a href="login.html" class="font-bold text-blue-700 hover:text-blue-900 transition underline underline-offset-2">Masuk di Sini</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function handleStaticRegister(e) {
+            e.preventDefault();
+            const pass = document.getElementById('reg-pass').value;
+            const passConf = document.getElementById('reg-pass-conf').value;
+            if (pass !== passConf) {
+                showToast('Konfirmasi kata sandi tidak cocok!', 'error');
+                return;
+            }
+            showToast('Registrasi berhasil! Mengalihkan ke dashboard...', 'success');
+            setTimeout(() => {
+                window.location.href = '../siswa/dashboard.html';
+            }, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 transform translate-y-2 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+    </script>
+</body>
+</html>

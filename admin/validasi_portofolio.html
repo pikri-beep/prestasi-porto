@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Portofolio - Admin PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-slate-900 text-white border-b-2 border-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-white tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Admin Kurator</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Dashboard
+                    </a>
+                    <a href="validasi_prestasi.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Prestasi
+                    </a>
+                    <a href="validasi_portofolio.html" class="px-3.5 py-2 rounded-full text-white bg-slate-800 border border-slate-700 transition">
+                        Validasi Portofolio
+                    </a>
+                    <a href="data_siswa.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Master Data Siswa
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold text-slate-900">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Kurasi Karya Portofolio Siswa</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Tinjau artefak inovasi kejuruan, tautan repositori proyek, dan publikasikan karya terpilih</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-300 text-blue-900 text-xs font-bold">
+                        Menunggu Kurasi: 2 Karya
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="overflow-x-auto">
+                    <table class="table-excel">
+                        <thead>
+                            <tr>
+                                <th>Pengunggah (Siswa)</th>
+                                <th>Kategori</th>
+                                <th>Judul Proyek / Karya</th>
+                                <th>Tipe &amp; Tautan Bukti</th>
+                                <th>Status</th>
+                                <th class="text-center">Aksi Kurasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-porto-tbody">
+                            <tr id="row-porto-1">
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Muhammad Rafli</span>
+                                    <span class="text-slate-500 text-xs">XII PPLG 1</span>
+                                </td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Teknologi</span>
+                                </td>
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Aplikasi Monitoring Kehadiran Siswa</span>
+                                    <span class="text-xs text-slate-500">Sistem presensi QR Code berbasis Progressive Web App</span>
+                                </td>
+                                <td>
+                                    <a href="https://github.com/pikri-beep/prestasi-porto" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 font-bold text-xs">
+                                        Buka GitHub Repo &rarr;
+                                    </a>
+                                </td>
+                                <td>
+                                    <span id="badge-porto-1" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
+                                </td>
+                                <td class="text-center">
+                                    <div id="actions-porto-1" class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="setujuPorto('row-porto-1', 'badge-porto-1', 'actions-porto-1')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                            Setujui
+                                        </button>
+                                        <button type="button" onclick="tolakPorto('row-porto-1', 'badge-porto-1', 'actions-porto-1')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row-porto-2">
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Siti Nurhaliza</span>
+                                    <span class="text-slate-500 text-xs">XI DKV 2</span>
+                                </td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Desain</span>
+                                </td>
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Branding Identitas Visual UMKM Kopi</span>
+                                    <span class="text-xs text-slate-500">Kemasan produk, logo, dan pedoman warna brand</span>
+                                </td>
+                                <td>
+                                    <button type="button" onclick="alert('Pratinjau berkas desain branding');" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                        Lihat Mockup
+                                    </button>
+                                </td>
+                                <td>
+                                    <span id="badge-porto-2" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
+                                </td>
+                                <td class="text-center">
+                                    <div id="actions-porto-2" class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="setujuPorto('row-porto-2', 'badge-porto-2', 'actions-porto-2')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                            Setujui
+                                        </button>
+                                        <button type="button" onclick="tolakPorto('row-porto-2', 'badge-porto-2', 'actions-porto-2')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function setujuPorto(rowId, badgeId, actionsId) {
+            document.getElementById(badgeId).className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            document.getElementById(badgeId).textContent = 'Disetujui';
+            document.getElementById(actionsId).innerHTML = '<span class="text-xs font-bold text-emerald-700">&check; Terbit</span>';
+            showToast('Portofolio berhasil divalidasi dan dipublikasikan!', 'success');
+        }
+
+        function tolakPorto(rowId, badgeId, actionsId) {
+            const alasan = prompt('Masukkan alasan penolakan karya:', 'Tautan karya tidak dapat diakses publik.');
+            if (alasan) {
+                document.getElementById(badgeId).className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300';
+                document.getElementById(badgeId).textContent = 'Ditolak';
+                document.getElementById(actionsId).innerHTML = '<span class="text-xs font-bold text-red-700">&times; Ditolak</span>';
+                showToast('Karya ditolak dengan catatan evaluasi.', 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+    </script>
+</body>
+</html>

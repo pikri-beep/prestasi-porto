@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data Siswa - Admin PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-slate-900 text-white border-b-2 border-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-white tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Admin Kurator</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Dashboard
+                    </a>
+                    <a href="validasi_prestasi.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Prestasi
+                    </a>
+                    <a href="validasi_portofolio.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Portofolio
+                    </a>
+                    <a href="data_siswa.html" class="px-3.5 py-2 rounded-full text-white bg-slate-800 border border-slate-700 transition">
+                        Master Data Siswa
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold text-slate-900">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Master Data Siswa</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Kelola akun, nomor induk siswa nasional (NISN), dan integrasi data kelas</p>
+                </div>
+                <button type="button" onclick="toggleFormTambah()" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
+                    + Tambah Siswa Baru
+                </button>
+            </div>
+
+            <div id="box-form-siswa" class="hidden bg-white rounded-3xl border-2 border-slate-300 p-6 shadow-md space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-sm font-black text-slate-900">Form Entri Siswa Baru (CRUD Create)</h2>
+                    <button type="button" onclick="toggleFormTambah()" class="text-slate-400 hover:text-slate-700 text-lg font-black">&times;</button>
+                </div>
+
+                <form id="form-tambah-siswa" action="#" onsubmit="handleTambahSiswa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">NISN (10 Digit)</label>
+                        <input type="text" id="add-nisn" maxlength="10" placeholder="0067823415" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-mono focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" id="add-nama" placeholder="Contoh: Dimas Aditya" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kelas</label>
+                        <select id="add-kelas" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII" selected>Kelas XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Jurusan</label>
+                        <select id="add-jurusan" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                            <option value="PPLG" selected>PPLG</option>
+                            <option value="TJKT">TJKT</option>
+                            <option value="DKV">DKV</option>
+                            <option value="AKL">AKL</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Email</label>
+                        <input type="email" id="add-email" placeholder="siswa@gmail.com" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat</label>
+                        <input type="text" id="add-alamat" placeholder="Kota Bandung" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition">
+                    </div>
+                    <div class="sm:col-span-4 flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="toggleFormTambah()" class="btn-tactile btn-tactile-white px-4 py-2 text-xs font-bold">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn-tactile btn-tactile-dark px-5 py-2 text-xs font-bold">
+                            Simpan Data Siswa
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Rekam Master Akun Siswa</span>
+                    <input type="text" onkeyup="filterSiswaTable(event)" placeholder="Cari NISN atau Nama Siswa..." class="px-3.5 py-1.5 rounded-xl border-2 border-slate-300 text-xs w-full sm:w-64 focus:border-blue-600 focus:outline-none transition">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="table-excel">
+                        <thead>
+                            <tr>
+                                <th>NISN</th>
+                                <th>Nama Lengkap</th>
+                                <th>Kelas</th>
+                                <th>Jurusan</th>
+                                <th>Email</th>
+                                <th class="text-center">Aksi (CRUD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-siswa-tbody">
+                            <tr id="siswa-row-1">
+                                <td class="font-mono font-bold text-slate-700">0067823411</td>
+                                <td class="font-bold text-slate-900">Muhammad Rafli</td>
+                                <td>XII</td>
+                                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">PPLG</span></td>
+                                <td class="font-mono text-xs text-slate-600">rafli@gmail.com</td>
+                                <td class="text-center">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="editSiswa('0067823411', 'Muhammad Rafli')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Edit</button>
+                                        <button type="button" onclick="hapusSiswa('siswa-row-1', 'Muhammad Rafli')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700">Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="siswa-row-2">
+                                <td class="font-mono font-bold text-slate-700">0067823412</td>
+                                <td class="font-bold text-slate-900">Siti Nurhaliza</td>
+                                <td>XI</td>
+                                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">DKV</span></td>
+                                <td class="font-mono text-xs text-slate-600">siti@gmail.com</td>
+                                <td class="text-center">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="editSiswa('0067823412', 'Siti Nurhaliza')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Edit</button>
+                                        <button type="button" onclick="hapusSiswa('siswa-row-2', 'Siti Nurhaliza')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700">Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="siswa-row-3">
+                                <td class="font-mono font-bold text-slate-700">0067823413</td>
+                                <td class="font-bold text-slate-900">Ahmad Fauzi</td>
+                                <td>XII</td>
+                                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">TJKT</span></td>
+                                <td class="font-mono text-xs text-slate-600">fauzi@gmail.com</td>
+                                <td class="text-center">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="editSiswa('0067823413', 'Ahmad Fauzi')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Edit</button>
+                                        <button type="button" onclick="hapusSiswa('siswa-row-3', 'Ahmad Fauzi')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700">Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function toggleFormTambah() {
+            const box = document.getElementById('box-form-siswa');
+            box.classList.toggle('hidden');
+        }
+
+        function handleTambahSiswa(e) {
+            e.preventDefault();
+            const nisn = document.getElementById('add-nisn').value.trim();
+            const nama = document.getElementById('add-nama').value.trim();
+            const kelas = document.getElementById('add-kelas').value;
+            const jurusan = document.getElementById('add-jurusan').value;
+            const email = document.getElementById('add-email').value.trim();
+
+            const tbody = document.getElementById('table-siswa-tbody');
+            const rowId = 'siswa-row-' + Date.now();
+            const tr = document.createElement('tr');
+            tr.id = rowId;
+            tr.innerHTML = `
+                <td class="font-mono font-bold text-slate-700">${nisn}</td>
+                <td class="font-bold text-slate-900">${nama}</td>
+                <td>${kelas}</td>
+                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">${jurusan}</span></td>
+                <td class="font-mono text-xs text-slate-600">${email}</td>
+                <td class="text-center">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="editSiswa('${nisn}', '${nama}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Edit</button>
+                        <button type="button" onclick="hapusSiswa('${rowId}', '${nama}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700">Hapus</button>
+                    </div>
+                </td>
+            `;
+            tbody.prepend(tr);
+            document.getElementById('form-tambah-siswa').reset();
+            toggleFormTambah();
+            showToast(`Siswa ${nama} berhasil didaftarkan ke master database!`, 'success');
+        }
+
+        function editSiswa(nisn, nama) {
+            const newName = prompt('Edit nama siswa:', nama);
+            if (newName && newName.trim()) {
+                showToast(`Data siswa ${nisn} berhasil diperbarui!`, 'success');
+            }
+        }
+
+        function hapusSiswa(rowId, nama) {
+            if (confirm(`Apakah Anda yakin ingin menghapus data siswa ${nama}? Seluruh relasi prestasi dan portofolio miliknya akan ikut terhapus (Cascade Delete).`)) {
+                document.getElementById(rowId).remove();
+                showToast(`Siswa ${nama} berhasil dihapus dari sistem.`, 'error');
+            }
+        }
+
+        function filterSiswaTable(e) {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#table-siswa-tbody tr');
+            rows.forEach(r => {
+                const text = r.textContent.toLowerCase();
+                r.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+    </script>
+</body>
+</html>

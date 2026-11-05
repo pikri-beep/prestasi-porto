@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Prestasi - Admin PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-slate-900 text-white border-b-2 border-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-white tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Admin Kurator</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Dashboard
+                    </a>
+                    <a href="validasi_prestasi.html" class="px-3.5 py-2 rounded-full text-white bg-slate-800 border border-slate-700 transition">
+                        Validasi Prestasi
+                    </a>
+                    <a href="validasi_portofolio.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Portofolio
+                    </a>
+                    <a href="data_siswa.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Master Data Siswa
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold text-slate-900">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Kurasi &amp; Validasi Prestasi Siswa</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Tinjau kesesuaian berkas piagam penghargaan dan setujui penerbitan ke direktori publik</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
+                        Menunggu Kurasi: 2 Berkas
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="overflow-x-auto">
+                    <table class="table-excel">
+                        <thead>
+                            <tr>
+                                <th>NISN / Siswa</th>
+                                <th>Kelas</th>
+                                <th>Nama Kejuaraan</th>
+                                <th>Bidang &amp; Tingkat</th>
+                                <th>Bukti Sertifikat</th>
+                                <th>Status</th>
+                                <th class="text-center">Aksi Kurasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-kurasi-tbody">
+                            <tr id="row-pres-1">
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Muhammad Rafli</span>
+                                    <span class="font-mono text-[11px] text-slate-400">0067823411</span>
+                                </td>
+                                <td>XII PPLG 1</td>
+                                <td class="font-bold text-slate-900">Juara 2 Hackathon Mobile App Se-Jawa Barat</td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Teknologi</span>
+                                    <span class="text-slate-500 text-xs block mt-0.5">Provinsi &bull; 2026</span>
+                                </td>
+                                <td>
+                                    <button type="button" onclick="previewEvidence('Hackathon Mobile App Jabar 2026', 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=900&fit=crop')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+                                        Periksa Berkas &rarr;
+                                    </button>
+                                </td>
+                                <td>
+                                    <span id="badge-pres-1" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
+                                </td>
+                                <td class="text-center">
+                                    <div id="actions-pres-1" class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="setujuPrestasi('row-pres-1', 'badge-pres-1', 'actions-pres-1')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                            Setujui (ACC)
+                                        </button>
+                                        <button type="button" onclick="tolakPrestasi('row-pres-1', 'badge-pres-1', 'actions-pres-1')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row-pres-2">
+                                <td>
+                                    <span class="font-bold text-slate-900 block">Siti Nurhaliza</span>
+                                    <span class="font-mono text-[11px] text-slate-400">0067823412</span>
+                                </td>
+                                <td>XI DKV 2</td>
+                                <td class="font-bold text-slate-900">Juara 1 Lomba Desain Poster Lingkungan Hidup</td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Seni/Desain</span>
+                                    <span class="text-slate-500 text-xs block mt-0.5">Kota &bull; 2026</span>
+                                </td>
+                                <td>
+                                    <button type="button" onclick="previewEvidence('Desain Poster Lingkungan Hidup', 'https://images.unsplash.com/photo-1579548122080-c35fd6820ecb?w=900&fit=crop')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+                                        Periksa Berkas &rarr;
+                                    </button>
+                                </td>
+                                <td>
+                                    <span id="badge-pres-2" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
+                                </td>
+                                <td class="text-center">
+                                    <div id="actions-pres-2" class="flex items-center justify-center gap-1.5">
+                                        <button type="button" onclick="setujuPrestasi('row-pres-2', 'badge-pres-2', 'actions-pres-2')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                            Setujui (ACC)
+                                        </button>
+                                        <button type="button" onclick="tolakPrestasi('row-pres-2', 'badge-pres-2', 'actions-pres-2')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-slate-300 p-6 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h3 id="modal-title" class="text-sm font-black text-slate-900">Verifikasi Dokumen Piagam</h3>
+                    <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg font-black">&times;</button>
+                </div>
+                <div id="modal-body" class="max-h-[70vh] overflow-y-auto">
+                    <img id="modal-img" src="" alt="Bukti Piagam" class="w-full rounded-2xl border border-slate-200 object-cover">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function previewEvidence(title, url) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-img').src = url;
+            document.getElementById('modal-evidence').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-evidence').classList.add('hidden');
+        }
+
+        function setujuPrestasi(rowId, badgeId, actionsId) {
+            document.getElementById(badgeId).className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            document.getElementById(badgeId).textContent = 'Disetujui';
+            document.getElementById(actionsId).innerHTML = '<span class="text-xs font-bold text-emerald-700">&check; Disahkan</span>';
+            showToast('Prestasi berhasil divalidasi dan langsung terbit di direktori publik!', 'success');
+        }
+
+        function tolakPrestasi(rowId, badgeId, actionsId) {
+            const alasan = prompt('Masukkan catatan penolakan:', 'Bukti sertifikat tidak jelas atau nama tidak cocok.');
+            if (alasan) {
+                document.getElementById(badgeId).className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300';
+                document.getElementById(badgeId).textContent = 'Ditolak';
+                document.getElementById(actionsId).innerHTML = '<span class="text-xs font-bold text-red-700">&times; Ditolak</span>';
+                showToast('Pengajuan ditolak dengan catatan evaluasi.', 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio Saya - PresPor Siswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Portal Siswa</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Dashboard
+                    </a>
+                    <a href="prestasi.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Prestasi Saya
+                    </a>
+                    <a href="portofolio.html" class="px-3.5 py-2 rounded-full text-blue-900 bg-blue-100 border border-blue-200 transition">
+                        Portofolio Saya
+                    </a>
+                    <a href="profil.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Profil Akun
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Koleksi Portofolio &amp; Karya</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Pamerkan proyek perangkat lunak, desain UI/UX, dan inovasi kejuruan Anda</p>
+                </div>
+                <button type="button" onclick="document.getElementById('form-section').scrollIntoView({behavior: 'smooth'})" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
+                    + Unggah Karya Baru
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div id="form-section" class="lg:col-span-1">
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-sm font-black text-slate-900">Form Unggah Portofolio</h2>
+                            <p class="text-xs text-slate-500">Simpan informasi artefak dan tautan demo karya</p>
+                        </div>
+
+                        <form id="form-portofolio" action="../proses/proses_portofolio.php" method="POST" enctype="multipart/form-data" onsubmit="handlePortoSubmit(event)" class="space-y-3.5 text-xs">
+                            <div>
+                                <label for="input-porto-judul" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Judul Karya / Proyek</label>
+                                <input type="text" id="input-porto-judul" name="portofolio" placeholder="Aplikasi POS Kasir Berbasis Web" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="input-porto-kat" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
+                                    <select id="input-porto-kat" name="kategori" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                                        <option value="Teknologi" selected>Teknologi</option>
+                                        <option value="Desain">Desain Grafis</option>
+                                        <option value="Jaringan">Infrastruktur IT</option>
+                                        <option value="Bisnis">Bisnis Digital</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-porto-tipe" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tipe Bukti</label>
+                                    <select id="input-porto-tipe" name="tipe_bukti" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                                        <option value="link" selected>Tautan Web/Repo</option>
+                                        <option value="gambar">Tangkapan Layar</option>
+                                        <option value="teks">Dokumen Teknis</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="input-porto-bukti" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tautan Bukti / Dokumentasi (URL / Deskripsi)</label>
+                                <textarea id="input-porto-bukti" name="bukti_portofolio" rows="3" placeholder="https://github.com/username/project atau ringkasan teknis karya..." required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition"></textarea>
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="btn-tactile btn-tactile-dark w-full py-2.5 text-xs font-bold">
+                                    Simpan Portofolio
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
+                    <div id="porto-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-xs space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Teknologi</span>
+                                    <span class="font-mono text-[10px] text-slate-400">Tautan GitHub</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm leading-snug">PresPor - Core Engine UI System</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2">Sistem antarmuka taktil modern berbasis HTML, CSS, dan JavaScript tanpa dependensi framework berat.</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Terbit</span>
+                                <a href="https://github.com/pikri-beep/prestasi-porto" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:text-blue-900">Buka Karya &rarr;</a>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-xs space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Desain</span>
+                                    <span class="font-mono text-[10px] text-slate-400">UI/UX Figma</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm leading-snug">Design System PresPor Mobile &amp; Desktop</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2">Komponen antarmuka skeuomorphic-lite dengan token warna pastel kontras tinggi untuk sekolah.</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Terbit</span>
+                                <a href="#" onclick="alert('Membuka artefak desain UI/UX'); return false;" class="text-xs font-bold text-blue-700 hover:text-blue-900">Buka Karya &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function handlePortoSubmit(e) {
+            e.preventDefault();
+            const judul = document.getElementById('input-porto-judul').value.trim();
+            const kat = document.getElementById('input-porto-kat').value;
+            const tipe = document.getElementById('input-porto-tipe').value;
+            const bukti = document.getElementById('input-porto-bukti').value.trim();
+
+            const container = document.getElementById('porto-container');
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-xs space-y-3 flex flex-col justify-between';
+            card.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">${kat}</span>
+                        <span class="font-mono text-[10px] text-slate-400">Tipe: ${tipe}</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm leading-snug">${judul}</h3>
+                    <p class="text-xs text-slate-500 line-clamp-2">${bukti}</p>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Terbit</span>
+                    <a href="${bukti.startsWith('http') ? bukti : '#'}" target="_blank" class="text-xs font-bold text-blue-700 hover:text-blue-900">Buka Karya &rarr;</a>
+                </div>
+            `;
+            container.prepend(card);
+            document.getElementById('form-portofolio').reset();
+            showToast('Portofolio karya berhasil disimpan!', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

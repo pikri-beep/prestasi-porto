@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Siswa - PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Portal Siswa</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Dashboard
+                    </a>
+                    <a href="prestasi.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Prestasi Saya
+                    </a>
+                    <a href="portofolio.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Portofolio Saya
+                    </a>
+                    <a href="profil.html" class="px-3.5 py-2 rounded-full text-blue-900 bg-blue-100 border border-blue-200 transition">
+                        Profil Akun
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="border-b border-slate-200 pb-4">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Pengaturan Profil Siswa</h1>
+                <p class="text-xs sm:text-sm text-slate-500">Perbarui identitas pribadi, kontak surat elektronik, dan pas foto formal</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 sm:p-8 shadow-sm">
+                <form id="form-profil" action="../proses/proses_profil.php" method="POST" enctype="multipart/form-data" onsubmit="handleProfilSubmit(event)" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100">
+                        <img id="avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces" alt="Pas Foto" class="w-24 h-24 rounded-2xl object-cover border-2 border-slate-300 shadow-xs">
+                        <div class="space-y-1.5 text-center sm:text-left">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Perbarui Pas Foto</label>
+                            <input type="file" name="pas_foto" accept="image/jpeg,image/png,image/webp" onchange="previewAvatar(event)" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer">
+                            <p class="text-[11px] text-slate-400">Gunakan pas foto formal seragam sekolah latar polos.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label for="prof-nisn" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">NISN (Permanen)</label>
+                            <input type="text" id="prof-nisn" name="nisn" value="0067823411" disabled class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-500 font-mono font-bold cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label for="prof-nama" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                            <input type="text" id="prof-nama" name="nama" value="Muhammad Rafli" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-medium focus:border-blue-600 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label for="prof-kelas" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kelas</label>
+                            <input type="text" id="prof-kelas" name="kelas" value="XII PPLG 1" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-medium focus:border-blue-600 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label for="prof-gmail" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Email (Gmail)</label>
+                            <input type="email" id="prof-gmail" name="gmail" value="rafli@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-medium focus:border-blue-600 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div class="text-xs">
+                        <label for="prof-alamat" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Domisili</label>
+                        <textarea id="prof-alamat" name="alamat" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-medium focus:border-blue-600 focus:outline-none transition">Jl. Terusan Buah Batu No. 120, Kota Bandung</textarea>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <a href="dashboard.html" class="btn-tactile btn-tactile-white px-5 py-2.5 text-xs font-bold">
+                            Batal
+                        </a>
+                        <button type="submit" class="btn-tactile btn-tactile-dark px-6 py-2.5 text-xs font-bold">
+                            Simpan Perubahan Profil
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function previewAvatar(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('avatar-preview').src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleProfilSubmit(e) {
+            e.preventDefault();
+            showToast('Profil siswa berhasil diperbarui!', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+    </script>
+</body>
+</html>

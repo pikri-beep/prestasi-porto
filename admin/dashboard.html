@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin Kurator - PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-slate-900 text-white border-b-2 border-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-white tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Admin Kurator</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-white bg-slate-800 border border-slate-700 transition">
+                        Dashboard
+                    </a>
+                    <a href="validasi_prestasi.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Prestasi
+                    </a>
+                    <a href="validasi_portofolio.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Validasi Portofolio
+                    </a>
+                    <a href="data_siswa.html" class="px-3.5 py-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        Master Data Siswa
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono font-bold">
+                        NIP: 1987051201
+                    </span>
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold text-slate-900">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Pusat Kendali Kurator &amp; Administrator</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Verifikasi berkas sertifikat kejuaraan, validasi karya siswa, dan kelola basis data sekolah</p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="validasi_prestasi.html" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
+                        Buka Kurasi Prestasi &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs space-y-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Antrean Prestasi</span>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-amber-600">2</span>
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Pending</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Menunggu verifikasi sertifikat</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs space-y-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Antrean Portofolio</span>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-blue-600">3</span>
+                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">Karya Baru</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Menunggu kurasi artefak</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs space-y-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Prestasi Sah</span>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-emerald-600">28</span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tervalidasi</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Tayang di direktori publik</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs space-y-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Siswa Terdaftar</span>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-slate-900">142</span>
+                        <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Aktif</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">PPLG, TJKT, DKV, AKL</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-sm font-black text-slate-900">Pengajuan Prestasi Terbaru</h2>
+                            <p class="text-xs text-slate-500">Perlu tindakan persetujuan atau penolakan</p>
+                        </div>
+                        <a href="validasi_prestasi.html" class="text-xs font-bold text-blue-700 hover:text-blue-900">Kelola Semua &rarr;</a>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 transition">
+                            <div class="space-y-0.5">
+                                <span class="font-bold text-slate-900 text-xs">Juara 2 Hackathon Mobile App Jabar</span>
+                                <div class="text-[11px] text-slate-500">Oleh: Muhammad Rafli (XII PPLG 1)</div>
+                            </div>
+                            <a href="validasi_prestasi.html" class="btn-tactile btn-tactile-dark px-3 py-1.5 text-[11px] font-bold">
+                                Tinjau
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 transition">
+                            <div class="space-y-0.5">
+                                <span class="font-bold text-slate-900 text-xs">Juara 1 Lomba Desain Poster Lingkungan</span>
+                                <div class="text-[11px] text-slate-500">Oleh: Siti Nurhaliza (XI DKV 2)</div>
+                            </div>
+                            <a href="validasi_prestasi.html" class="btn-tactile btn-tactile-dark px-3 py-1.5 text-[11px] font-bold">
+                                Tinjau
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-sm font-black text-slate-900">Pengajuan Portofolio Terbaru</h2>
+                            <p class="text-xs text-slate-500">Karya inovasi yang baru diunggah siswa</p>
+                        </div>
+                        <a href="validasi_portofolio.html" class="text-xs font-bold text-blue-700 hover:text-blue-900">Kelola Semua &rarr;</a>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 transition">
+                            <div class="space-y-0.5">
+                                <span class="font-bold text-slate-900 text-xs">Aplikasi Monitoring Kehadiran Siswa</span>
+                                <div class="text-[11px] text-slate-500">Tipe: Tautan GitHub &bull; PPLG</div>
+                            </div>
+                            <a href="validasi_portofolio.html" class="btn-tactile btn-tactile-dark px-3 py-1.5 text-[11px] font-bold">
+                                Tinjau
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 transition">
+                            <div class="space-y-0.5">
+                                <span class="font-bold text-slate-900 text-xs">Branding Identitas Visual UMKM Kopi</span>
+                                <div class="text-[11px] text-slate-500">Tipe: Tangkapan Layar &bull; DKV</div>
+                            </div>
+                            <a href="validasi_portofolio.html" class="btn-tactile btn-tactile-dark px-3 py-1.5 text-[11px] font-bold">
+                                Tinjau
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-black text-slate-900">PresPor</span>
+                <span>&bull; Panel Kurator Sekolah</span>
+            </div>
+            <div class="flex gap-4 font-bold text-slate-600">
+                <a href="../index.html" class="hover:text-slate-900">Beranda Publik</a>
+                <a href="dashboard.html" class="hover:text-slate-900">Dashboard</a>
+                <a href="validasi_prestasi.html" class="hover:text-slate-900">Validasi Prestasi</a>
+                <a href="data_siswa.html" class="hover:text-slate-900">Data Siswa</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Siswa - PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Portal Siswa</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-blue-900 bg-blue-100 border border-blue-200 transition">
+                        Dashboard
+                    </a>
+                    <a href="prestasi.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Prestasi Saya
+                    </a>
+                    <a href="portofolio.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Portofolio Saya
+                    </a>
+                    <a href="profil.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Profil Akun
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Siswa Aktif
+                    </span>
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-1 space-y-4">
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 text-center space-y-4 shadow-sm">
+                        <div class="relative inline-block">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces" alt="Pas Foto Siswa" class="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-slate-200 shadow-xs">
+                            <span class="absolute -bottom-1.5 -right-1.5 bg-blue-600 text-white p-1 rounded-lg shadow-xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </span>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-black text-slate-900">Muhammad Rafli</h2>
+                            <p class="font-mono text-xs text-slate-500 mt-0.5">NISN: 0067823411</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 text-xs space-y-1.5 text-left text-slate-600">
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-400">Kelas:</span>
+                                <span class="font-bold text-slate-800">XII PPLG 1</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-400">Email:</span>
+                                <span class="font-medium text-slate-800 truncate max-w-[140px]">rafli@gmail.com</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium text-slate-400">Status:</span>
+                                <span class="font-bold text-emerald-700">Terverifikasi</span>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <a href="profil.html" class="block w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs text-center transition">
+                                Ubah Profil
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-900 text-white rounded-3xl p-5 space-y-3 shadow-md">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-blue-200">Aksi Cepat</h3>
+                        <div class="space-y-2">
+                            <a href="prestasi.html" class="flex items-center justify-between p-2.5 rounded-xl bg-blue-800/80 hover:bg-blue-800 text-xs font-bold transition">
+                                <span>+ Ajukan Prestasi Baru</span>
+                                <span>&rarr;</span>
+                            </a>
+                            <a href="portofolio.html" class="flex items-center justify-between p-2.5 rounded-xl bg-blue-800/80 hover:bg-blue-800 text-xs font-bold transition">
+                                <span>+ Unggah Portofolio</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-xl">
+                                3
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Prestasi Sah</span>
+                                <p class="text-lg font-black text-slate-900 leading-tight">Terverifikasi</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black text-xl">
+                                4
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Portofolio</span>
+                                <p class="text-lg font-black text-slate-900 leading-tight">Karya Terbit</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-xl">
+                                1
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Antrean Kurasi</span>
+                                <p class="text-lg font-black text-slate-900 leading-tight">Menunggu Validasi</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 space-y-4 shadow-xs">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">Rekam Prestasi Terkini</h3>
+                                <p class="text-xs text-slate-500">Daftar kejuaraan dan capaian yang telah diajukan ke sekolah</p>
+                            </div>
+                            <a href="prestasi.html" class="text-xs font-bold text-blue-700 hover:text-blue-900 transition">
+                                Kelola Seluruhnya &rarr;
+                            </a>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="table-excel">
+                                <thead>
+                                    <tr>
+                                        <th>Tahun</th>
+                                        <th>Prestasi / Kejuaraan</th>
+                                        <th>Bidang</th>
+                                        <th>Tingkat</th>
+                                        <th>Status Kurasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="font-mono text-center">2026</td>
+                                        <td class="font-bold text-slate-900">Juara 1 LKS Web Technologies Provinsi</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Teknologi</span></td>
+                                        <td>Provinsi</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Disetujui</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-mono text-center">2025</td>
+                                        <td class="font-bold text-slate-900">Medali Emas Olimpiade Sains Komputer</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Akademik</span></td>
+                                        <td>Nasional</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Disetujui</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-mono text-center">2026</td>
+                                        <td class="font-bold text-slate-900">Juara 2 Hackathon Mobile App Se-Jawa Barat</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Teknologi</span></td>
+                                        <td>Provinsi</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu Kurasi</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-black text-slate-900">PresPor</span>
+                <span>&bull; Portal Prestasi &amp; Portofolio Siswa</span>
+            </div>
+            <div class="flex gap-4 font-bold text-slate-600">
+                <a href="../index.html" class="hover:text-slate-900">Beranda Publik</a>
+                <a href="prestasi.html" class="hover:text-slate-900">Prestasi</a>
+                <a href="portofolio.html" class="hover:text-slate-900">Portofolio</a>
+                <a href="profil.html" class="hover:text-slate-900">Profil</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

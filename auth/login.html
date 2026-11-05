@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="min-h-full flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 selection:bg-blue-100 selection:text-blue-900">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <a href="../index.html" class="inline-flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-base shadow-xs">
+                P
+            </div>
+            <span class="text-2xl font-black text-slate-900 tracking-tight">PresPor</span>
+        </a>
+        <h1 class="text-xl font-bold text-slate-900">Portal Masuk Pengguna</h1>
+        <p class="text-xs text-slate-500">Masuk menggunakan NISN siswa atau akun kurator sekolah</p>
+    </div>
+
+    <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="bg-white py-8 px-6 sm:px-10 rounded-3xl border-2 border-slate-200 shadow-xl space-y-6">
+            <form id="form-login" action="../proses/proses_login.php" method="POST" onsubmit="handleStaticLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NISN / Email / NIP</label>
+                    <input type="text" id="login-id" name="identifier" placeholder="0067823411 atau nama@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="login-pass" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Kata Sandi</label>
+                        <a href="#" onclick="alert('Hubungi admin kurator kesiswaan untuk reset kata sandi.'); return false;" class="text-[11px] text-blue-700 hover:underline">Lupa Sandi?</a>
+                    </div>
+                    <input type="password" id="login-pass" name="password" placeholder="Masukkan kata sandi" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:border-blue-600 focus:outline-none transition">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="btn-tactile btn-tactile-dark w-full py-3 text-sm tracking-wide">
+                        Masuk ke Dashboard
+                    </button>
+                </div>
+            </form>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">Uji Coba Cepat (QA Demo)</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="autofillDemo('siswa')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition shadow-xs">
+                        Isi Akun Siswa
+                    </button>
+                    <button type="button" onclick="autofillDemo('admin')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition shadow-xs">
+                        Isi Akun Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                <span>Belum punya akun siswa?</span>
+                <a href="register.html" class="font-bold text-blue-700 hover:text-blue-900 transition underline underline-offset-2">Daftar Sekarang</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function autofillDemo(role) {
+            if (role === 'admin') {
+                document.getElementById('login-id').value = '1987051201';
+                document.getElementById('login-pass').value = 'admin123';
+            } else {
+                document.getElementById('login-id').value = '0067823411';
+                document.getElementById('login-pass').value = 'siswa123';
+            }
+        }
+
+        function handleStaticLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim();
+            const isAdmin = id === '1987051201' || id.toLowerCase().includes('admin');
+            showToast('Otentikasi berhasil! Mengalihkan...', 'success');
+            setTimeout(() => {
+                window.location.href = isAdmin ? '../admin/dashboard.html' : '../siswa/dashboard.html';
+            }, 800);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+    </script>
+</body>
+</html>

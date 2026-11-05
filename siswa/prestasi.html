@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prestasi Saya - PresPor Siswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css">
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex items-center gap-3">
+                    <a href="../index.html" class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                            P
+                        </div>
+                        <div>
+                            <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Portal Siswa</span>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="dashboard.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Dashboard
+                    </a>
+                    <a href="prestasi.html" class="px-3.5 py-2 rounded-full text-blue-900 bg-blue-100 border border-blue-200 transition">
+                        Prestasi Saya
+                    </a>
+                    <a href="portofolio.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Portofolio Saya
+                    </a>
+                    <a href="profil.html" class="px-3.5 py-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Profil Akun
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="../auth/login.html" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
+                        Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Capaian Prestasi Siswa</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Ajukan bukti kejuaraan dan pantau proses kurasi oleh tim kurator sekolah</p>
+                </div>
+                <button type="button" onclick="document.getElementById('form-section').scrollIntoView({behavior: 'smooth'})" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
+                    + Ajukan Prestasi Baru
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div id="form-section" class="lg:col-span-1">
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-sm font-black text-slate-900">Form Pengajuan Prestasi</h2>
+                            <p class="text-xs text-slate-500">Isi data capaian dan unggah piagam penghargaan</p>
+                        </div>
+
+                        <form id="form-prestasi" action="../proses/proses_prestasi.php" method="POST" enctype="multipart/form-data" onsubmit="handlePrestasiSubmit(event)" class="space-y-3.5 text-xs">
+                            <div>
+                                <label for="input-prestasi" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Prestasi / Kejuaraan</label>
+                                <input type="text" id="input-prestasi" name="prestasi" placeholder="Juara 1 LKS Web Technologies" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none transition">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="input-bidang" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Bidang</label>
+                                    <select id="input-bidang" name="bidang" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                                        <option value="Teknologi">Teknologi</option>
+                                        <option value="Akademik">Akademik</option>
+                                        <option value="Seni">Seni</option>
+                                        <option value="Olahraga">Olahraga</option>
+                                        <option value="Non-Akademik">Non-Akademik</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="input-tingkat" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tingkat</label>
+                                    <select id="input-tingkat" name="tingkat" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white focus:border-blue-600 focus:outline-none transition">
+                                        <option value="Sekolah">Sekolah</option>
+                                        <option value="Kota/Kabupaten">Kota/Kab</option>
+                                        <option value="Provinsi" selected>Provinsi</option>
+                                        <option value="Nasional">Nasional</option>
+                                        <option value="Internasional">Internasional</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="input-tahun" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tahun Perolehan</label>
+                                <input type="number" id="input-tahun" name="tahun" value="2026" min="2020" max="2030" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-mono focus:border-blue-600 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label for="input-bukti" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Bukti Sertifikat / Piagam (PDF / Gambar)</label>
+                                <input type="file" id="input-bukti" name="bukti_prestasi" accept="image/*,application/pdf" required class="w-full px-2.5 py-1.5 text-xs text-slate-600 border-2 border-slate-300 rounded-xl file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-900 file:text-white cursor-pointer">
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="btn-tactile btn-tactile-dark w-full py-2.5 text-xs font-bold">
+                                    Kirim Pengajuan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h2 class="text-sm font-black text-slate-900">Riwayat Pengajuan &amp; Status Validasi</h2>
+                            <span class="text-xs font-mono font-bold text-slate-500">Total: 3 Capaian</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="table-excel">
+                                <thead>
+                                    <tr>
+                                        <th>Tahun</th>
+                                        <th>Nama Kejuaraan</th>
+                                        <th>Bidang</th>
+                                        <th>Tingkat</th>
+                                        <th>Status Kurasi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-prestasi-tbody">
+                                    <tr>
+                                        <td class="font-mono text-center">2026</td>
+                                        <td class="font-bold text-slate-900">Juara 1 LKS Web Technologies</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Teknologi</span></td>
+                                        <td>Provinsi</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Disetujui</span></td>
+                                        <td>
+                                            <button type="button" onclick="previewEvidence('Sertifikat Juara 1 LKS Web Technologies Provinsi', 'https://images.unsplash.com/photo-1579548122080-c35fd6820ecb?w=900&fit=crop')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">
+                                                Lihat Piagam
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-mono text-center">2025</td>
+                                        <td class="font-bold text-slate-900">Medali Emas Olimpiade Sains Komputer</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Akademik</span></td>
+                                        <td>Nasional</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Disetujui</span></td>
+                                        <td>
+                                            <button type="button" onclick="previewEvidence('Medali Emas Olimpiade Sains Komputer Nasional', 'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=900&fit=crop')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">
+                                                Lihat Piagam
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-mono text-center">2026</td>
+                                        <td class="font-bold text-slate-900">Juara 2 Hackathon Mobile App Jabar</td>
+                                        <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Teknologi</span></td>
+                                        <td>Provinsi</td>
+                                        <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu Kurasi</span></td>
+                                        <td>
+                                            <button type="button" onclick="previewEvidence('Hackathon Mobile App Jabar 2026', 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=900&fit=crop')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">
+                                                Lihat Piagam
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-slate-300 p-6 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h3 id="modal-title" class="text-sm font-black text-slate-900">Pratinjau Berkas</h3>
+                    <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg font-black">&times;</button>
+                </div>
+                <div id="modal-body" class="max-h-[70vh] overflow-y-auto">
+                    <img id="modal-img" src="" alt="Bukti Sertifikat" class="w-full rounded-2xl border border-slate-200 object-cover">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        function handlePrestasiSubmit(e) {
+            e.preventDefault();
+            const judul = document.getElementById('input-prestasi').value.trim();
+            const bidang = document.getElementById('input-bidang').value;
+            const tingkat = document.getElementById('input-tingkat').value;
+            const tahun = document.getElementById('input-tahun').value;
+
+            const tbody = document.getElementById('student-prestasi-tbody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="font-mono text-center">${tahun}</td>
+                <td class="font-bold text-slate-900">${judul}</td>
+                <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">${bidang}</span></td>
+                <td>${tingkat}</td>
+                <td><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">Menunggu Kurasi</span></td>
+                <td>
+                    <span class="text-[11px] text-slate-400 italic">Baru Diajukan</span>
+                </td>
+            `;
+            tbody.prepend(tr);
+            document.getElementById('form-prestasi').reset();
+            showToast('Pengajuan prestasi berhasil disimpan dan sedang menunggu kurasi admin!', 'success');
+        }
+
+        function previewEvidence(title, url) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-img').src = url;
+            document.getElementById('modal-evidence').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-evidence').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border-2 text-xs font-bold pointer-events-auto transition duration-200 ${
+                type === 'error' ? 'bg-red-50 border-red-300 text-red-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
