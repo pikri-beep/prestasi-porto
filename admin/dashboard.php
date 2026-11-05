@@ -1,3 +1,14 @@
+<!-- IMPORTANT jangan dihapus! -->
+
+<?php
+
+require_once "../functions/auth.php";
+
+cekAdmin();
+?>
+<!--  -->
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,5 +20,6 @@
     
     <h1>Selamat datang di Dashboard Admin</h1>
     <p>Ini adalah halaman dashboard untuk admin.</p>
+    <a href="../auth/logout.php">Logout</a>
 </body>
 </html>
