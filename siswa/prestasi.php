@@ -100,7 +100,7 @@ $ekstensi = strtolower(pathinfo($prestasi["bukti_prestasi"], PATHINFO_EXTENSION)
     <hr>
         <br>
         
-<a href="prestasi.php">← Kembali ke Prestasi Saya</a>
+        
     <a href="dashboard.php">Kembali ke Dashboard</a>
 
 </body>
