@@ -10,292 +10,8 @@
     const STORAGE_KEY = 'PRESPOR_DATABASE_V1';
     const SESSION_KEY = 'PRESPOR_CURRENT_SESSION';
 
-    // Initial Seed Data mirroring exact MySQL schema
-    const INITIAL_SEED = {
-        users: [
-            {
-                id_user: 1,
-                nisn: '0067823411',
-                nama: 'Ahmad Fauzan',
-                kelas: 'XII PPLG 1',
-                alamat: 'Jl. Merdeka No. 45, Bandung',
-                gmail: 'fauzan.siswa@gmail.com',
-                pas_foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
-                password: 'password123',
-                role: 'user'
-            },
-            {
-                id_user: 2,
-                nisn: '0071928422',
-                nama: 'Siti Rahmawati',
-                kelas: 'XI DKV 2',
-                alamat: 'Jl. Surya Kencana No. 12, Bogor',
-                gmail: 'siti.rahma@gmail.com',
-                pas_foto: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&h=240&fit=crop&crop=faces',
-                password: 'password123',
-                role: 'user'
-            },
-            {
-                id_user: 3,
-                nisn: '0054391209',
-                nama: 'Budi Santoso',
-                kelas: 'XII TJKT 1',
-                alamat: 'Jl. Diponegoro No. 8, Cimahi',
-                gmail: 'budi.santoso@gmail.com',
-                pas_foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
-                password: 'password123',
-                role: 'user'
-            },
-            {
-                id_user: 4,
-                nisn: '0089123456',
-                nama: 'Dewi Lestari',
-                kelas: 'X AKL 1',
-                alamat: 'Jl. Asia Afrika No. 102, Bandung',
-                gmail: 'dewi.lestari@gmail.com',
-                pas_foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=faces',
-                password: 'password123',
-                role: 'user'
-            },
-            {
-                id_user: 99,
-                nisn: 'ADMIN001',
-                nama: 'Drs. Hendro Wibowo, M.Pd',
-                kelas: 'Pengelola Kesiswaan',
-                alamat: 'Kantor Pengelola Kesiswaan',
-                gmail: 'admin@prespor.sch.id',
-                pas_foto: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=240&h=240&fit=crop&crop=faces',
-                password: 'admin',
-                role: 'admin'
-            }
-        ],
-        prestasi: [
-            {
-                id_prestasi: 1,
-                nisn: '0067823411',
-                nama: 'Ahmad Fauzan',
-                kelas: 'XII PPLG 1',
-                tanggal: '28 Okt 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Juara 1 LKS Tingkat Provinsi Bidang Web Technologies 2024',
-                bidang_prestasi: 'Teknologi/IT',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1579548122080-c35fd6820ecb?w=900&fit=crop',
-                status: 'validated'
-            },
-            {
-                id_prestasi: 2,
-                nisn: '0071928422',
-                nama: 'Siti Rahmawati',
-                kelas: 'XI DKV 2',
-                tanggal: '15 Sep 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Medali Emas FLS2N Bidang Desain Poster Edukasi Nasional 2024',
-                bidang_prestasi: 'Seni',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=900&fit=crop',
-                status: 'validated'
-            },
-            {
-                id_prestasi: 3,
-                nisn: '0054391209',
-                nama: 'Budi Santoso',
-                kelas: 'XII TJKT 1',
-                tanggal: '12 Agu 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Juara 2 Kompetisi Jaringan Cisco NetAcad Regional Jawa Barat',
-                bidang_prestasi: 'Teknologi/IT',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=900&fit=crop',
-                status: 'validated'
-            },
-            {
-                id_prestasi: 4,
-                nisn: '0089123456',
-                nama: 'Dewi Lestari',
-                kelas: 'X AKL 1',
-                tanggal: '20 Jul 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Juara Harapan 1 Olimpiade Akuntansi Tingkat Pelajar Nasional',
-                bidang_prestasi: 'Akademik',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=900&fit=crop',
-                status: 'validated'
-            },
-            {
-                id_prestasi: 5,
-                nisn: '0067823411',
-                nama: 'Ahmad Fauzan',
-                kelas: 'XII PPLG 1',
-                tanggal: '10 Jun 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Finalis Hackathon Nasional Bidang EduTech Inovatif 2024',
-                bidang_prestasi: 'Teknologi/IT',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&fit=crop',
-                status: 'pending'
-            },
-            {
-                id_prestasi: 6,
-                nisn: '0071928422',
-                nama: 'Siti Rahmawati',
-                kelas: 'XI DKV 2',
-                tanggal: '18 Mei 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Juara 1 Lomba Ilustrasi Karakter Maskot Edukasi Jawa Barat 2024',
-                bidang_prestasi: 'Seni',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=900&fit=crop',
-                status: 'validated'
-            },
-            {
-                id_prestasi: 7,
-                nisn: '0054391209',
-                nama: 'Budi Santoso',
-                kelas: 'XII TJKT 1',
-                tanggal: '05 Apr 2024',
-                pas_foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
-                prestasi: 'Juara 3 Cyber Security CTF Competition Tingkat Siswa Nasional',
-                bidang_prestasi: 'Teknologi/IT',
-                bukti_prestasi: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=900&fit=crop',
-                status: 'validated'
-            }
-        ],
-        portofolio: [
-            {
-                id_portofolio: 1,
-                nisn: '0067823411',
-                nama: 'Ahmad Fauzan',
-                kelas: 'XII PPLG 1',
-                pas_foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'PresPor: Sistem Portal Portofolio & Prestasi Siswa Terpadu Berbasis Web',
-                kategori: 'Teknologi & Aplikasi',
-                tipe_bukti: 'link',
-                bukti_portofolio: 'https://github.com/smkn1/prespor-app',
-                thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Platform web responsif untuk pencatatan, kurasi, dan publikasi portofolio siswa kejuruan dengan verifikasi NISN.',
-                tanggal: '25 Okt 2024'
-            },
-            {
-                id_portofolio: 2,
-                nisn: '0071928422',
-                nama: 'Siti Rahmawati',
-                kelas: 'XI DKV 2',
-                pas_foto: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Identitas Visual & Maskot Resmi Pameran Seni Pelajar Jawa Barat 2024',
-                kategori: 'Desain Grafis & Multimedia',
-                tipe_bukti: 'img',
-                bukti_portofolio: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=900&fit=crop',
-                thumbnail: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Panduan identitas merek komprehensif: logo korporat, tipografi, desain merchandise, dan maskot vektor 3D bertema edukasi.',
-                tanggal: '18 Okt 2024'
-            },
-            {
-                id_portofolio: 3,
-                nisn: '0054391209',
-                nama: 'Budi Santoso',
-                kelas: 'XII TJKT 1',
-                pas_foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Perancangan Topologi Jaringan Fiber Optic Kampus Sekolah 3 Gedung',
-                kategori: 'Jaringan & Keamanan Sistem',
-                tipe_bukti: 'screenshot',
-                bukti_portofolio: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=900&fit=crop',
-                thumbnail: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Blueprint topologi jaringan terintegrasi mencakup konfigurasi VLAN, MikroTik routing core, dan link failover otomatis 10 Gbps.',
-                tanggal: '12 Okt 2024'
-            },
-            {
-                id_portofolio: 4,
-                nisn: '0089123456',
-                nama: 'Dewi Lestari',
-                kelas: 'X AKL 1',
-                pas_foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Kertas Kerja & Laporan Audit Keuangan Koperasi Siswa Terverifikasi 2024',
-                kategori: 'Bisnis & Keuangan',
-                tipe_bukti: 'text',
-                bukti_portofolio: 'Penyusunan laporan neraca lajur komprehensif, jurnal penyesuaian akhir periode, rekonsiliasi kas bank harian, dan analisis rasio rentabilitas unit usaha koperasi sekolah.',
-                thumbnail: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Audit pembukuan berkala dan penyusunan neraca lajur keuangan koperasi siswa berbasis standar akuntansi digital.',
-                tanggal: '05 Okt 2024'
-            },
-            {
-                id_portofolio: 5,
-                nisn: '0067823411',
-                nama: 'Ahmad Fauzan',
-                kelas: 'XII PPLG 1',
-                pas_foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Smart Attendance: Presensi Realtime Siswa Berbasis Geofencing GPS & QR Code',
-                kategori: 'Teknologi & Aplikasi',
-                tipe_bukti: 'link',
-                bukti_portofolio: 'https://github.com/smkn1/smart-attendance',
-                thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Sistem presensi mobile anti-titip absen dengan validasi radius lokasi GPS guru dan token QR terenkripsi yang berganti tiap 30 detik.',
-                tanggal: '29 Sep 2024'
-            },
-            {
-                id_portofolio: 6,
-                nisn: '0071928422',
-                nama: 'Siti Rahmawati',
-                kelas: 'XI DKV 2',
-                pas_foto: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Desain UI/UX Inklusif Mobile Learning App untuk Pelajar Disabilitas',
-                kategori: 'Desain Grafis & Multimedia',
-                tipe_bukti: 'img',
-                bukti_portofolio: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=900&fit=crop',
-                thumbnail: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Purwarupa UI mobile ramah aksesibilitas dengan dukungan kontras tinggi WCAG AAA, font dyslexic-friendly, dan tactile icon design.',
-                tanggal: '20 Sep 2024'
-            },
-            {
-                id_portofolio: 7,
-                nisn: '0054391209',
-                nama: 'Budi Santoso',
-                kelas: 'XII TJKT 1',
-                pas_foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Automated Network Alerting & Bandwidth Monitor via Telegram Bot',
-                kategori: 'Jaringan & Keamanan Sistem',
-                tipe_bukti: 'link',
-                bukti_portofolio: 'https://github.com/smkn1/netmon-bot',
-                thumbnail: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Bot automasi monitoring router Mikrotik yang mengirimkan alert instan saat traffic internet overload atau server sekolah offline.',
-                tanggal: '14 Sep 2024'
-            },
-            {
-                id_portofolio: 8,
-                nisn: '0089123456',
-                nama: 'Dewi Lestari',
-                kelas: 'X AKL 1',
-                pas_foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=faces',
-                portofolio: 'Dashboard Visualisasi Proyeksi Arus Kas dan BEP Unit Produksi Siswa',
-                kategori: 'Bisnis & Keuangan',
-                tipe_bukti: 'screenshot',
-                bukti_portofolio: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&fit=crop',
-                thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80',
-                deskripsi: 'Lembar kerja visual dan dashboard analisis titik impas (Break Even Point) serta simulasi laba kotor untuk produk kreatif kejuruan.',
-                tanggal: '02 Sep 2024'
-            }
-        ],
-        berita: [
-            {
-                id_berita: 1,
-                judul: 'Siswa SMK Negeri 1 Meraih Juara 1 LKS Bidang Web Technologies',
-                kategori: 'Prestasi Siswa',
-                ringkasan: 'Perwakilan siswa kelas XII PPLG 1 berhasil mengharumkan nama sekolah dengan meraih podium tertinggi pada Lomba Kompetensi Siswa tingkat Provinsi Jawa Barat.',
-                tanggal: '28 Oktober 2024',
-                trending: true
-            },
-            {
-                id_berita: 2,
-                judul: 'Sosialisasi Verifikasi Berkas Portofolio dan Prestasi Semester Ganjil',
-                kategori: 'Pengumuman Resmi',
-                ringkasan: 'Biro Kesiswaan mengumumkan jadwal kurasi karya portofolio siswa seluruh kelas sebagai prasyarat transkrip rekam jejak kompetensi.',
-                tanggal: '24 Oktober 2024',
-                trending: true
-            },
-            {
-                id_berita: 3,
-                judul: 'Sekolah Menjalin Kemitraan Strategis Pengujian Portofolio dengan Industri Mitra',
-                kategori: 'Kemitraan Industri',
-                ringkasan: 'Tiga perusahaan mitra teknologi resmi menandatangani kerja sama validasi portofolio siswa kelas XII untuk jalur rekrutmen kerja cepat.',
-                tanggal: '18 Oktober 2024',
-                trending: false
-            }
-        ]
-    };
+    // Data live diambil langsung dari backend MySQL melalui api/get_data.php
+    const INITIAL_SEED = { users: [], prestasi: [], portofolio: [], articles: [] };
 
     // State Store Helper
     const Store = {
@@ -411,8 +127,28 @@
         store: Store,
         session: Session,
 
-        init() {
-            this.ensureInitialized();
+        async init() {
+            try {
+                const res = await fetch(this.getPath("api/get_data.php"));
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.success) {
+                        Store.save({
+                            users: json.users || [],
+                            prestasi: json.prestasi || [],
+                            portofolio: json.portofolio || [],
+                            articles: json.articles || []
+                        });
+                        if (json.session) {
+                            Session.set(json.session.role, json.session);
+                        } else {
+                            Session.clear();
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn("API sync warning:", err);
+            }
             this.renderNavbarSession();
             this.setupEscapeListener();
 
@@ -460,13 +196,13 @@
             const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
             if (page === 'dashboard') {
                 if (newRole !== 'user') {
-                    window.location.href = this.getPath('auth/login.php');
+                    window.location.href = this.getPath('auth/logout.php');
                     return;
                 }
                 this.renderDashboardPage();
             } else if (page === 'admin') {
                 if (newRole !== 'admin') {
-                    window.location.href = this.getPath('auth/login.php');
+                    window.location.href = this.getPath('auth/logout.php');
                     return;
                 }
                 this.renderAdminPage();
@@ -1692,7 +1428,7 @@
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
                 this.showToast('Silakan login terlebih dahulu sebagai Siswa untuk mengajukan prestasi.', 'error');
-                setTimeout(() => { window.location.href = this.getPath('auth/login.php'); }, 1000);
+                setTimeout(() => { window.location.href = this.getPath('auth/logout.php'); }, 1000);
                 return;
             }
             window.location.href = this.getPath('siswa/dashboard.php?tab=prestasi');
@@ -1907,7 +1643,7 @@
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
                 this.showToast('Silakan login terlebih dahulu sebagai Siswa untuk mengunggah portofolio.', 'error');
-                setTimeout(() => { window.location.href = this.getPath('auth/login.php'); }, 1000);
+                setTimeout(() => { window.location.href = this.getPath('auth/logout.php'); }, 1000);
                 return;
             }
             window.location.href = this.getPath('siswa/dashboard.php?tab=portofolio');
@@ -2015,7 +1751,7 @@
             Session.clear();
             this.showToast('Anda telah keluar dari akun.', 'info');
             setTimeout(() => {
-                window.location.href = this.getPath('auth/login.php');
+                window.location.href = this.getPath('auth/logout.php');
             }, 500);
         },
 
