@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /prespor/
+
+    # Rewrite any .html request to .php if the .php file exists
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{DOCUMENT_ROOT}/prespor/$1.php -f
+    RewriteRule ^(.*)\.html$ $1.php [L,QSA]
+</IfModule>

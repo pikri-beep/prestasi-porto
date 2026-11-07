@@ -152,8 +152,8 @@ $admin = $stmt->fetch(PDO::FETCH_ASSOC);
         </div>
 
         <div class="pt-2 border-t border-slate-100" id="mobile-auth-container">
-            <a href="../auth/login.html" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
-                Masuk / Registrasi Akun
+            <a href="../auth/logout.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                Keluar (Logout)
             </a>
         </div>
     </div>

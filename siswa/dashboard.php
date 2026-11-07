@@ -18,12 +18,17 @@ $stmt_prestasi = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? ORDER B
 $stmt_prestasi->execute([$id_user]);
 $data_prestasi = $stmt_prestasi->fetchAll(PDO::FETCH_ASSOC);
 
+$stmt_portofolio = $pdo->prepare("SELECT * FROM portofolio WHERE id_user = ? ORDER BY id_portofolio DESC");
+$stmt_portofolio->execute([$id_user]);
+$data_portofolio = $stmt_portofolio->fetchAll(PDO::FETCH_ASSOC);
+
 $total_prestasi = count($data_prestasi);
+$total_portofolio = count($data_portofolio);
 $total_valid = 0;
 $total_pending = 0;
 foreach ($data_prestasi as $p) {
     $st = $p['status'] ?? 'pending';
-    if ($st === 'valid' || $st === 'validated') {
+    if ($st === 'diterima' || $st === 'valid' || $st === 'validated') {
         $total_valid++;
     } else {
         $total_pending++;
@@ -740,7 +745,7 @@ foreach ($data_prestasi as $p) {
                                     <div class="flex items-center gap-2">
                                         <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Kelola Portofolio Mandiri</h2>
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-100 text-blue-900 border border-blue-300" id="student-porto-count-badge">
-                                             0 Karya
+                                            <?= $total_portofolio ?> Karya
                                         </span>
                                     </div>
                                     <p class="text-xs text-slate-500 mt-0.5">Daftarkan dan publikasikan karya nyata Anda ke galeri portofolio publik sekolah.</p>
@@ -759,7 +764,53 @@ foreach ($data_prestasi as $p) {
 
                             <!-- Portfolio Cards Grid -->
                             <div id="student-portofolio-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <!-- Injected by app.js -->
+                                <?php if (count($data_portofolio) === 0): ?>
+                                    <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border-2 border-dashed border-slate-300 space-y-2">
+                                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center font-bold text-xs">
+                                            +P
+                                        </div>
+                                        <h4 class="text-xs font-black text-slate-800">Belum Ada Karya Portofolio</h4>
+                                        <p class="text-[11px] text-slate-500 max-w-xs mx-auto">Klik tombol '+ Tambah Karya Baru' di atas untuk mempublikasikan proyek nyata Anda.</p>
+                                    </div>
+                                <?php else: ?>
+                                    <?php foreach ($data_portofolio as $porto): 
+                                        $st = $porto["status"] ?? "pending";
+                                    ?>
+                                        <div class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition flex flex-col justify-between gap-3 shadow-xs">
+                                            <div class="space-y-1.5">
+                                                <div class="flex items-center justify-between gap-1 flex-wrap">
+                                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-800 border border-blue-200">
+                                                        Portofolio Siswa
+                                                    </span>
+                                                    <?php if ($st === 'diterima' || $st === 'valid' || $st === 'validated'): ?>
+                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                                            Terverifikasi
+                                                        </span>
+                                                    <?php else: ?>
+                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                                            Menunggu Kurasi
+                                                        </span>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <h4 class="text-xs font-black text-slate-900 leading-snug">
+                                                    <?= htmlspecialchars($porto["portofolio"]) ?>
+                                                </h4>
+                                                <?php if (!empty($porto["deskripsi"])): ?>
+                                                    <p class="text-[11px] text-slate-500 line-clamp-2">
+                                                        <?= htmlspecialchars($porto["deskripsi"]) ?>
+                                                    </p>
+                                                <?php endif; ?>
+                                            </div>
+                                            <?php if (!empty($porto["bukti_portofolio"])): ?>
+                                                <div class="pt-2 border-t border-slate-100">
+                                                    <a href="<?= htmlspecialchars($porto["bukti_portofolio"]) ?>" target="_blank" class="btn-tactile btn-tactile-white w-full py-1.5 text-center text-xs font-bold block truncate">
+                                                        Buka Tautan Karya &rarr;
+                                                    </a>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
 
@@ -898,7 +949,7 @@ foreach ($data_prestasi as $p) {
                 </button>
             </div>
             <!-- Modal Form Body -->
-            <form id="form-modal-student-porto" onsubmit="PresPorApp.handleModalPortoSubmit(event)" class="p-6 space-y-4">
+            <form id="form-modal-student-porto" action="../proses/proses_portofolio.php" method="POST" class="p-6 space-y-4">
                 <div>
                     <label for="input-modal-porto-title" class="block text-xs font-bold text-slate-700 mb-1">
                         Judul Proyek / Artefak Karya

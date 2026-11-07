@@ -460,13 +460,13 @@
             const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
             if (page === 'dashboard') {
                 if (newRole !== 'user') {
-                    window.location.href = this.getPath('auth/login.html');
+                    window.location.href = this.getPath('auth/login.php');
                     return;
                 }
                 this.renderDashboardPage();
             } else if (page === 'admin') {
                 if (newRole !== 'admin') {
-                    window.location.href = this.getPath('auth/login.html');
+                    window.location.href = this.getPath('auth/login.php');
                     return;
                 }
                 this.renderAdminPage();
@@ -504,7 +504,7 @@
             if (navRoleLinks) {
                 let roleHtml = '';
                 if (sess.role === 'admin') {
-                    roleHtml += `<a href="${this.getPath('admin/dashboard.html')}" class="px-3.5 py-2 rounded-full font-bold text-blue-900 bg-blue-100 border border-blue-200 transition">Panel Admin</a>`;
+                    roleHtml += `<a href="${this.getPath('admin/dashboard.php')}" class="px-3.5 py-2 rounded-full font-bold text-blue-900 bg-blue-100 border border-blue-200 transition">Panel Admin</a>`;
                 }
                 navRoleLinks.innerHTML = roleHtml;
             }
@@ -513,7 +513,7 @@
             if (mobileRoleLinks) {
                 let mRoleHtml = '';
                 if (sess.role === 'admin') {
-                    mRoleHtml += `<a href="${this.getPath('admin/dashboard.html')}" class="block px-3.5 py-2.5 rounded-xl font-bold text-blue-900 bg-blue-100">Panel Admin</a>`;
+                    mRoleHtml += `<a href="${this.getPath('admin/dashboard.php')}" class="block px-3.5 py-2.5 rounded-xl font-bold text-blue-900 bg-blue-100">Panel Admin</a>`;
                 }
                 mobileRoleLinks.innerHTML = mRoleHtml;
             }
@@ -522,13 +522,13 @@
             if (navAuth) {
                 if (sess.role === 'guest' || !sess.user) {
                     navAuth.innerHTML = `
-                        <a href="${this.getPath('auth/login.html')}" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs">
+                        <a href="${this.getPath('auth/login.php')}" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs">
                             Masuk
                         </a>
                     `;
                 } else {
                     const u = sess.user;
-                    const destination = u.role === 'admin' ? this.getPath('admin/dashboard.html') : this.getPath('siswa/dashboard.html');
+                    const destination = u.role === 'admin' ? this.getPath('admin/dashboard.php') : this.getPath('siswa/dashboard.php');
                     navAuth.innerHTML = `
                         <div class="flex items-center gap-2">
                             <a href="${destination}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 transition group" title="Buka Profil & Dashboard">
@@ -550,13 +550,13 @@
             if (mobileAuth) {
                 if (sess.role === 'guest' || !sess.user) {
                     mobileAuth.innerHTML = `
-                        <a href="${this.getPath('auth/login.html')}" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                        <a href="${this.getPath('auth/login.php')}" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
                             Masuk / Registrasi Akun
                         </a>
                     `;
                 } else {
                     const u = sess.user;
-                    const destination = u.role === 'admin' ? this.getPath('admin/dashboard.html') : this.getPath('siswa/dashboard.html');
+                    const destination = u.role === 'admin' ? this.getPath('admin/dashboard.php') : this.getPath('siswa/dashboard.php');
                     mobileAuth.innerHTML = `
                         <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-2">
                             <a href="${destination}" class="flex items-center justify-between group">
@@ -1692,10 +1692,10 @@
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
                 this.showToast('Silakan login terlebih dahulu sebagai Siswa untuk mengajukan prestasi.', 'error');
-                setTimeout(() => { window.location.href = this.getPath('auth/login.html'); }, 1000);
+                setTimeout(() => { window.location.href = this.getPath('auth/login.php'); }, 1000);
                 return;
             }
-            window.location.href = this.getPath('siswa/dashboard.html?tab=prestasi');
+            window.location.href = this.getPath('siswa/dashboard.php?tab=prestasi');
         },
 
         // --- PAGE 3: PORTOFOLIO PUBLIK LOGIC (FUNIMATED TACTILE) ---
@@ -1907,10 +1907,10 @@
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
                 this.showToast('Silakan login terlebih dahulu sebagai Siswa untuk mengunggah portofolio.', 'error');
-                setTimeout(() => { window.location.href = this.getPath('auth/login.html'); }, 1000);
+                setTimeout(() => { window.location.href = this.getPath('auth/login.php'); }, 1000);
                 return;
             }
-            window.location.href = this.getPath('siswa/dashboard.html?tab=portofolio');
+            window.location.href = this.getPath('siswa/dashboard.php?tab=portofolio');
         },
 
         // --- PAGE 4: LOGIN & REGISTRASI LOGIC ---
@@ -1918,10 +1918,10 @@
             // Check if already logged in
             const sess = Session.get();
             if (sess.role === 'user') {
-                window.location.href = this.getPath('siswa/dashboard.html');
+                window.location.href = this.getPath('siswa/dashboard.php');
                 return;
             } else if (sess.role === 'admin') {
-                window.location.href = this.getPath('admin/dashboard.html');
+                window.location.href = this.getPath('admin/dashboard.php');
                 return;
             }
         },
@@ -1948,9 +1948,9 @@
 
             setTimeout(() => {
                 if (matchedUser.role === 'admin') {
-                    window.location.href = this.getPath('admin/dashboard.html');
+                    window.location.href = this.getPath('admin/dashboard.php');
                 } else {
-                    window.location.href = this.getPath('siswa/dashboard.html');
+                    window.location.href = this.getPath('siswa/dashboard.php');
                 }
             }, 800);
         },
@@ -1995,7 +1995,7 @@
             this.showToast('Akun siswa berhasil didaftarkan. Mengalihkan ke Dashboard...', 'success');
 
             setTimeout(() => {
-                window.location.href = this.getPath('siswa/dashboard.html');
+                window.location.href = this.getPath('siswa/dashboard.php');
             }, 1000);
         },
 
@@ -2003,11 +2003,11 @@
             const form = document.getElementById('form-login');
             if (!form) return;
             if (role === 'siswa') {
-                form.identifier.value = '0067823411';
+                form.identifier.value = '1234567891';
                 form.password.value = 'password123';
             } else if (role === 'admin') {
-                form.identifier.value = 'admin@prespor.sch.id';
-                form.password.value = 'admin';
+                form.identifier.value = 'admin@gamil.com';
+                form.password.value = 'admin123';
             }
         },
 
@@ -2015,7 +2015,7 @@
             Session.clear();
             this.showToast('Anda telah keluar dari akun.', 'info');
             setTimeout(() => {
-                window.location.href = this.getPath('auth/login.html');
+                window.location.href = this.getPath('auth/login.php');
             }, 500);
         },
 
