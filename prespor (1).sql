@@ -67,7 +67,7 @@ CREATE TABLE `prestasi` (
 
 CREATE TABLE `users` (
   `id_user` int(11) NOT NULL,
-  `nisn` int(10) NOT NULL,
+  `nisn` Varchar(10) NOT NULL,
   `nama` varchar(50) NOT NULL,
   `kelas` varchar(25) NOT NULL,
   `alamat` varchar(100) NOT NULL,
