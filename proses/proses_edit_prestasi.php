@@ -84,19 +84,35 @@ if (isset($_FILES["bukti_prestasi"]) &&
     $bukti = "uploads/bukti_prestasi/" . $nama_file;
 }
 
-$sql = "UPDATE prestasi
-        SET prestasi = ?, tanggal = ?, bukti_prestasi = ?, status = 'pending'
-        WHERE id_prestasi = ? AND id_user = ?";
+try {
+    $sql = "UPDATE prestasi
+            SET prestasi = ?, tanggal = ?, bukti_prestasi = ?, status = 'pending'
+            WHERE id_prestasi = ? AND id_user = ?";
 
-$stmt = $pdo->prepare($sql);
+    $stmt = $pdo->prepare($sql);
 
-$stmt->execute([
-    $nama_prestasi,
-    $tanggal,
-    $bukti,
-    $id_prestasi,
-    $id_user
-]);
+    $stmt->execute([
+        $nama_prestasi,
+        $tanggal,
+        $bukti,
+        $id_prestasi,
+        $id_user
+    ]);
+} catch (PDOException $e) {
+    $sql = "UPDATE prestasi
+            SET prestasi = ?, tanggal = ?, bukti_prestasi = ?
+            WHERE id_prestasi = ? AND id_user = ?";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        $nama_prestasi,
+        $tanggal,
+        $bukti,
+        $id_prestasi,
+        $id_user
+    ]);
+}
 
 header("Location: ../siswa/prestasi.php");
 exit;

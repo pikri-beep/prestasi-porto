@@ -100,5 +100,5 @@ $stmt->execute([
     $tanggal
 ]);
 
-header("Location: ../siswa/dashboard.php");
+header("Location: ../siswa/dashboard.php?tab=prestasi");
 exit;
