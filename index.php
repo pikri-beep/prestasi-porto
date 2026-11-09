@@ -451,7 +451,7 @@ function tampilkanBukti($path, $alt) {
 
             <a href="portofolio.php">Portofolio</a>
 
-            <a href="login.php" class="login">Login</a>
+            <a href="auth/login.php" class="login">Login</a>
 
         </nav>
 

@@ -17,7 +17,6 @@ if (!$id) {
 $stmt = $pdo->prepare("
     SELECT
         p.id_prestasi,
-        p.id_user,
         p.nama,
         p.kelas,
         p.prestasi,
@@ -143,8 +142,6 @@ function tampilkanBukti($path) {
             margin-bottom: 25px;
             padding-bottom: 20px;
             border-bottom: 1px solid #eee;
-            text-decoration: none;
-            color: inherit;
         }
 
         .foto {
@@ -164,10 +161,6 @@ function tampilkanBukti($path) {
             color: #888;
             margin-top: 5px;
             font-size: 14px;
-        }
-
-        .profil:hover .nama {
-            color: #2563eb;
         }
 
         .informasi {
@@ -256,7 +249,7 @@ function tampilkanBukti($path) {
         <a href="index.php">Beranda</a>
         <a href="prestasi.php">Prestasi</a>
         <a href="portofolio.php">Portofolio</a>
-        <a href="login.php">Login</a>
+        <a href="auth/login.php">Login</a>
     </div>
 </nav>
 
@@ -272,10 +265,7 @@ function tampilkanBukti($path) {
             <?= aman($data["prestasi"]) ?>
         </h1>
 
-        <a
-            href="profil_siswa.php?id=<?= (int)$data["id_user"] ?>"
-            class="profil"
-        >
+        <div class="profil">
 
             <?php if (!empty($data["pas_foto"])): ?>
                 <img
@@ -297,7 +287,7 @@ function tampilkanBukti($path) {
                 </div>
             </div>
 
-        </a>
+        </div>
 
         <div class="informasi">
             <label>Nama Prestasi</label>
