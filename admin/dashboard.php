@@ -89,6 +89,7 @@ $pendingPortofolio = $queryPendingPortofolio->fetchColumn();
     <hr>
     <a href="data_siswa.php">Data Siswa</a>
     <a href="kelola_prestasi.php">Kelola Prestasi</a>
+    <a href="kelola_portofolio.php">Kelola Portofolio</a>
     <a href="../auth/logout.php">Logout</a>
 
 </body>
