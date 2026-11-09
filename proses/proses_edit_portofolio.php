@@ -17,12 +17,16 @@ $id_user = $_SESSION["id_user"];
 $portofolio = trim($_POST["portofolio"] ?? "");
 $deskripsi = trim($_POST["deskripsi"] ?? "");
 
-if (!ctype_digit((string) $id_portofolio)) {
+if (!ctype_digit((string) $id_portofolio) || (int)$id_portofolio < 1) {
     die("ID portofolio tidak valid.");
 }
 
 if ($portofolio === "") {
     die("Nama portofolio wajib diisi.");
+}
+
+if (mb_strlen($portofolio) > 200) {
+    die("Nama portofolio maksimal 200 karakter.");
 }
 
 if ($deskripsi === "") {
@@ -37,16 +41,12 @@ $stmt->execute([$id_portofolio, $id_user]);
 
 $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-
-if ($deskripsi === "") {
-    die("Deskripsi wajib diisi.");
-}
-
 if (!$data) {
     die("Portofolio tidak ditemukan.");
 }
 
 $bukti = $data["bukti_portofolio"];
+$file_baru = null;
 
 if (
     isset($_FILES["bukti_portofolio"]) &&
@@ -55,6 +55,13 @@ if (
 
     if ($_FILES["bukti_portofolio"]["error"] !== UPLOAD_ERR_OK) {
         die("Upload bukti portofolio gagal.");
+    }
+
+    if (
+        !is_uploaded_file($_FILES["bukti_portofolio"]["tmp_name"]) ||
+        $_FILES["bukti_portofolio"]["size"] <= 0
+    ) {
+        die("File bukti tidak valid.");
     }
 
     if ($_FILES["bukti_portofolio"]["size"] > 5 * 1024 * 1024) {
@@ -81,31 +88,64 @@ if (
         die("Folder bukti portofolio tidak ditemukan.");
     }
 
-    $nama_file = uniqid("portofolio_") . "." . $tipe_valid[$tipe];
+    $nama_file = bin2hex(random_bytes(16)) . "." . $tipe_valid[$tipe];
+
+    $lokasi_file = $folder . $nama_file;
 
     if (!move_uploaded_file(
         $_FILES["bukti_portofolio"]["tmp_name"],
-        $folder . $nama_file
+        $lokasi_file
     )) {
         die("Gagal menyimpan bukti baru.");
     }
 
+    $file_baru = $lokasi_file;
+
     $bukti = "uploads/bukti_portofolio/" . $nama_file;
 }
 
-$sql = "UPDATE portofolio
-        SET portofolio = ?, deskripsi = ?, bukti_portofolio = ?, status = 'pending'
-        WHERE id_portofolio = ? AND id_user = ?";
+try {
 
-$stmt = $pdo->prepare($sql);
+    $sql = "UPDATE portofolio
+            SET portofolio = ?, deskripsi = ?, bukti_portofolio = ?, status = 'pending'
+            WHERE id_portofolio = ? AND id_user = ?";
 
-$stmt->execute([
-    $deskripsi_nama ?? $data["portofolio"],
-    $deskripsi,
-    $bukti,
-    $id_portofolio,
-    $id_user
-]);
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        $portofolio,
+        $deskripsi,
+        $bukti,
+        $id_portofolio,
+        $id_user
+    ]);
+
+} catch (PDOException $e) {
+
+    if ($file_baru !== null && is_file($file_baru)) {
+        unlink($file_baru);
+    }
+
+    error_log($e->getMessage());
+
+    die("Gagal memperbarui portofolio. Silakan coba lagi.");
+}
+
+// Hapus bukti lama jika diganti dengan file baru
+if ($file_baru !== null) {
+
+    $folder_lama = realpath("../uploads/bukti_portofolio/");
+    $file_lama = realpath("../" . $data["bukti_portofolio"]);
+
+    if (
+        $folder_lama !== false &&
+        $file_lama !== false &&
+        strpos($file_lama, $folder_lama . DIRECTORY_SEPARATOR) === 0 &&
+        is_file($file_lama)
+    ) {
+        unlink($file_lama);
+    }
+}
 
 header("Location: ../siswa/portofolio.php");
 exit;

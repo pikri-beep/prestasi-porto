@@ -8,6 +8,10 @@ require_once "../config/database.php";
 
 $id_user = $_SESSION["id_user"];
 
+if (!isset($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
 $stmt = $pdo->prepare(
     "SELECT * FROM portofolio WHERE id_user = ? ORDER BY id_portofolio DESC"
 );
@@ -56,7 +60,9 @@ $data_portofolio = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <?php
                 $file = "../" . $item["bukti_portofolio"];
-                $ekstensi = strtolower(pathinfo($item["bukti_portofolio"], PATHINFO_EXTENSION));
+                $ekstensi = strtolower(
+                    pathinfo($item["bukti_portofolio"], PATHINFO_EXTENSION)
+                );
                 ?>
 
                 <div class="col-md-4 mb-4">
@@ -91,13 +97,48 @@ $data_portofolio = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <?= nl2br(htmlspecialchars($item["deskripsi"])) ?>
                             </p>
 
-                            <a
-                                href="<?= htmlspecialchars($file) ?>"
-                                target="_blank"
-                                class="btn btn-outline-primary btn-sm"
-                            >
-                                Lihat Bukti
-                            </a>
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <a
+                                    href="<?= htmlspecialchars($file) ?>"
+                                    target="_blank"
+                                    class="btn btn-outline-primary btn-sm"
+                                >
+                                    Lihat Bukti
+                                </a>
+
+                                <a
+                                    href="edit_portofolio.php?id=<?= (int)$item["id_portofolio"] ?>"
+                                    class="btn btn-warning btn-sm"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    action="../proses/proses_hapus_portofolio.php"
+                                    method="POST"
+                                    onsubmit="return confirm('Yakin ingin menghapus portofolio ini?')"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="id_portofolio"
+                                        value="<?= (int)$item["id_portofolio"] ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>"
+                                    >
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Hapus
+                                    </button>
+
+                                </form>
+
+                            </div>
 
                         </div>
 

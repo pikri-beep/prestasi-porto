@@ -14,8 +14,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $id_user = $_SESSION["id_user"];
 
 $portofolio = trim($_POST["portofolio"] ?? "");
+$deskripsi = trim($_POST["deskripsi"] ?? "");
 
 if ($portofolio === "") {
+    die("Nama portofolio wajib diisi.");
+}
+
+if ($deskripsi === "") {
     die("Deskripsi portofolio wajib diisi.");
 }
 
@@ -24,6 +29,13 @@ if (
     $_FILES["bukti_portofolio"]["error"] !== UPLOAD_ERR_OK
 ) {
     die("Bukti portofolio wajib diunggah.");
+}
+
+if (
+    !is_uploaded_file($_FILES["bukti_portofolio"]["tmp_name"]) ||
+    $_FILES["bukti_portofolio"]["size"] <= 0
+) {
+    die("File bukti tidak valid.");
 }
 
 if ($_FILES["bukti_portofolio"]["size"] > 5 * 1024 * 1024) {
@@ -61,39 +73,48 @@ if (!is_dir($folder)) {
     die("Folder bukti portofolio tidak ditemukan.");
 }
 
-$nama_file = uniqid("portofolio_") . "." . $tipe_valid[$tipe];
+$nama_file = bin2hex(random_bytes(16)) . "." . $tipe_valid[$tipe];
+
+$lokasi_file = $folder . $nama_file;
 
 if (!move_uploaded_file(
     $_FILES["bukti_portofolio"]["tmp_name"],
-    $folder . $nama_file
+    $lokasi_file
 )) {
     die("Gagal menyimpan bukti portofolio.");
 }
 
 $bukti_portofolio = "uploads/bukti_portofolio/" . $nama_file;
 
-$deskripsi = trim($_POST["deskripsi"] ?? "");
+try {
 
-if ($portofolio === "" || $deskripsi === "") {
-    die("Nama dan deskripsi portofolio wajib diisi.");
+    $sql = "INSERT INTO portofolio
+            (id_user, nisn, nama, kelas, pas_foto, portofolio, deskripsi, bukti_portofolio)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        $id_user,
+        $user["nisn"],
+        $user["nama"],
+        $user["kelas"],
+        $user["pas_foto"],
+        $portofolio,
+        $deskripsi,
+        $bukti_portofolio
+    ]);
+
+} catch (PDOException $e) {
+
+    if (is_file($lokasi_file)) {
+        unlink($lokasi_file);
+    }
+
+    error_log($e->getMessage());
+
+    die("Gagal menyimpan data portofolio. Silakan coba lagi.");
 }
-
-$sql = "INSERT INTO portofolio
-        (id_user, nisn, nama, kelas, pas_foto, portofolio, deskripsi, bukti_portofolio)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-$stmt = $pdo->prepare($sql);
-
-$stmt->execute([
-    $id_user,
-    $user["nisn"],
-    $user["nama"],
-    $user["kelas"],
-    $user["pas_foto"],
-    $portofolio,
-    $deskripsi,
-    $bukti_portofolio
-]);
 
 header("Location: ../siswa/portofolio.php");
 exit;

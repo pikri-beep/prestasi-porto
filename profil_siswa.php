@@ -293,7 +293,7 @@ function tampilkanBukti($path) {
         <a href="index.php">Beranda</a>
         <a href="prestasi.php">Prestasi</a>
         <a href="portofolio.php">Portofolio</a>
-        <a href="login.php">Login</a>
+        <a href="auth/login.php">Login</a>
     </div>
 </nav>
 

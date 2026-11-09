@@ -6,8 +6,11 @@ cekSiswa();
 
 require_once "../config/database.php";
 
-$id_portofolio = $_GET["id"] ?? "";
+$id_portofolio = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
+if (!$id_portofolio || $id_portofolio < 1) {
+    die("ID portofolio tidak valid.");
+}
 $stmt = $pdo->prepare(
     "SELECT * FROM portofolio WHERE id_portofolio = ? AND id_user = ?"
 );
