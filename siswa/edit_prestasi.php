@@ -5,11 +5,7 @@ cekSiswa();
 
 require_once "../config/database.php";
 
-$id_prestasi = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
-
-if (!$id_prestasi || $id_prestasi < 1) {
-    die("ID prestasi tidak valid.");
-}
+$id_prestasi = $_GET["id"] ?? "";
 
 $stmt = $pdo->prepare(
     "SELECT * FROM prestasi WHERE id_prestasi = ? AND id_user = ?"
@@ -40,28 +36,27 @@ if (!$prestasi) {
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../assets/css/custom.css">
-    <link rel="stylesheet" href="../style.css">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
 
-<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+<header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             <div class="flex items-center gap-3">
                 <a href="dashboard.php" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
                         P
                     </div>
                     <div>
                         <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
-                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Edit Prestasi Siswa</span>
+                        <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Edit Prestasi Siswa</span>
                     </div>
                 </a>
             </div>
 
             <div class="flex items-center gap-3">
                 <a href="dashboard.php?tab=prestasi" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
-                    &larr; Kembali ke Dashboard
+                    Kembali ke Dashboard
                 </a>
             </div>
         </div>
@@ -70,17 +65,14 @@ if (!$prestasi) {
 
 <main class="flex-1 py-10 flex items-center justify-center">
     <div class="max-w-lg w-full mx-auto px-4">
-        <div class="bg-white rounded-3xl border-2 border-slate-300 shadow-xl overflow-hidden">
+        <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xl overflow-hidden">
             <div class="bg-slate-900 p-6 text-white text-center border-b-2 border-slate-950">
-                <div class="w-12 h-12 rounded-2xl bg-amber-500 border-2 border-amber-300 mx-auto flex items-center justify-center font-black text-xl mb-3 shadow-sm text-slate-950">
-                    🏆
-                </div>
                 <h1 class="text-xl font-black tracking-tight">Edit Data Prestasi</h1>
                 <p class="text-xs text-slate-300 mt-1">Perbarui judul capaian, tanggal, atau perbarui lampiran bukti sertifikat</p>
             </div>
 
             <div class="p-6">
-                <form action="../proses/proses_edit_prestasi.php" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <form action="../proses/proses_edit_prestasi.php" method="POST" enctype="multipart/form-data" data-ajax-form="true" class="space-y-4">
                     <input type="hidden" name="id_prestasi" value="<?= htmlspecialchars($prestasi["id_prestasi"]) ?>">
 
                     <div>
@@ -113,7 +105,7 @@ if (!$prestasi) {
                         ?>
                         <div class="p-3 bg-slate-100 rounded-xl border border-slate-200">
                             <?php if (in_array($ekstensi, ["jpg", "jpeg", "png", "webp"])): ?>
-                                <img src="../<?= htmlspecialchars($prestasi["bukti_prestasi"]) ?>" class="max-h-40 rounded-lg border border-slate-300 mx-auto" alt="Bukti Prestasi">
+                                <img src="../<?= htmlspecialchars($prestasi["bukti_prestasi"]) ?>" width="480" height="320" class="max-h-40 w-auto rounded-lg border border-slate-300 mx-auto" alt="Bukti Prestasi">
                             <?php else: ?>
                                 <a href="../<?= htmlspecialchars($prestasi["bukti_prestasi"]) ?>" target="_blank" class="text-blue-700 font-bold text-xs underline underline-offset-2 flex items-center justify-center gap-1.5">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -138,7 +130,7 @@ if (!$prestasi) {
                             Batal
                         </a>
                         <button type="submit" class="btn-tactile btn-tactile-dark px-5 py-2 text-xs font-bold">
-                            Simpan Perubahan &rarr;
+                            Simpan Perubahan
                         </button>
                     </div>
                 </form>
@@ -148,10 +140,11 @@ if (!$prestasi) {
 </main>
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-600">
         <p>&copy; 2026 PresPor &bull; Portal Prestasi &amp; Portofolio Siswa</p>
     </div>
 </footer>
 
+<?php require_once __DIR__ . '/../includes/ui_modals.php'; ?>
 </body>
 </html>

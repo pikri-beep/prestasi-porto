@@ -5,6 +5,12 @@ if (session_status() === PHP_SESSION_NONE) {
 $isLoggedIn = isset($_SESSION['id_user']);
 $userRole   = $_SESSION['role'] ?? $_SESSION['roles'] ?? 'user';
 $userName   = $_SESSION['nama'] ?? '';
+
+function getInitialsAvatarSvg($name) {
+    $initial = strtoupper(substr(trim($name ?: 'S'), 0, 1));
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" fill="#0F172A"/><text x="50%" y="54%" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="#F8FAFC" text-anchor="middle" dominant-baseline="middle">' . htmlspecialchars($initial) . '</text></svg>';
+    return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="h-full bg-slate-50">
@@ -56,32 +62,32 @@ $userName   = $_SESSION['nama'] ?? '';
     
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
-<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="home">
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="home" data-backend="true">
 
-<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+<header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
             <div class="flex items-center gap-3">
                 <a href="index.php" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
                         P
                     </div>
                     <div>
                         <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
-                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
+                        <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
                     </div>
                 </a>
             </div>
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
-                <a href="index.php" class="px-3.5 py-2 rounded-full transition text-blue-900 bg-blue-100 border border-blue-200">
+                <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-100 border border-blue-200">
                     Home
                 </a>
-                <a href="prestasi.php" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Prestasi
                 </a>
-                <a href="portofolio.php" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Portfolio
                 </a>
                 
@@ -98,20 +104,35 @@ $userName   = $_SESSION['nama'] ?? '';
                             Daftar
                         </a>
                     <?php elseif ($userRole === "admin"): ?>
-                        <a href="admin/dashboard.php" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span>Panel Admin</span>
-                        </a>
-                        <a href="auth/logout.php" class="btn-tactile btn-tactile-white px-3 py-2 text-xs text-rose-600 hover:text-rose-700">
-                            Keluar
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="admin/dashboard.php" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 transition group" title="Panel Admin">
+                                <span class="text-xs font-bold text-slate-800">Panel Admin</span>
+                            </a>
+                            <a href="auth/logout.php" class="inline-flex items-center justify-center w-10 h-10 text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50 transition shrink-0" title="Keluar">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            </a>
+                        </div>
                     <?php else: ?>
-                        <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs flex items-center gap-2">
-                            <span>Dashboard Siswa (<?= htmlspecialchars($userName) ?>)</span>
-                        </a>
-                        <a href="auth/logout.php" class="btn-tactile btn-tactile-white px-3 py-2 text-xs text-rose-600 hover:text-rose-700">
-                            Keluar
-                        </a>
+                        <?php
+                        $userFoto = $_SESSION['pas_foto'] ?? '';
+                        $userNisn = $_SESSION['nisn'] ?? '';
+                        $defAvatar = getInitialsAvatarSvg($userName);
+                        $fotoNav = !empty($userFoto) ? 
+                            (str_starts_with($userFoto, 'http') ? $userFoto : $userFoto) 
+                            : $defAvatar;
+                        ?>
+                        <div class="flex items-center gap-2">
+                            <a href="siswa/dashboard.php" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 transition group" title="Buka Profil & Dashboard">
+                                <img src="<?= htmlspecialchars($fotoNav) ?>" onerror="this.src='<?= $defAvatar ?>'" alt="<?= htmlspecialchars($userName) ?>" width="28" height="28" class="w-7 h-7 rounded-lg object-cover border border-slate-300">
+                                <div class="text-left text-xs pr-1">
+                                    <div class="font-extrabold text-slate-900 leading-tight group-hover:text-blue-900 transition"><?= htmlspecialchars($userName) ?></div>
+                                    <div class="text-[10px] text-slate-600 font-mono"><?= $userNisn ? 'NISN: ' . htmlspecialchars($userNisn) : 'Siswa' ?></div>
+                                </div>
+                            </a>
+                            <a href="auth/logout.php" class="inline-flex items-center justify-center w-10 h-10 text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50 transition shrink-0" title="Keluar">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            </a>
+                        </div>
                     <?php endif; ?>
                 </div>
 
@@ -182,16 +203,16 @@ $userName   = $_SESSION['nama'] ?? '';
         id="mascot-speech-bubble"
         onclick="PresPorApp.pokeMascot()"
         class="anim-bubble-float absolute -top-11 left-1/2 whitespace-nowrap bg-white border-2 border-slate-900 rounded-xl px-2.5 py-1 text-[11px] font-mono font-bold text-slate-900 shadow-[2px_2px_0px_#0F172A] z-20 cursor-pointer transition transform hover:scale-105"
-        title="Klik untuk tips kesiswaan!"
+        title="Ketik NISN di sebelah kanan ya!"
     >
-        <span id="mascot-speech-bubble-text">Lagi sibuk verifikasi...</span>
+        <span id="mascot-speech-bubble-text">Ketik NISN di sebelah kanan ya!</span>
         <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b-2 border-r-2 border-slate-900 rotate-45"></span>
     </div>
 
     <div 
         onclick="PresPorApp.pokeMascot()" 
         class="mascot-frame w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-[#EEF2F6] border-2 border-slate-300 p-3.5 flex items-center justify-center shadow-xs cursor-pointer transition-all duration-150 transform hover:border-blue-500 hover:shadow-md active:translate-y-1 active:border-b-2"
-        title="Klik admin yang lagi sibuk!"
+        title="Ketik NISN di sebelah kanan ya!"
         role="button"
         tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' ') PresPorApp.pokeMascot()"
@@ -418,11 +439,6 @@ $userName   = $_SESSION['nama'] ?? '';
             </g>
         </svg>
     </div>
-
-    <div class="mt-2 text-center select-none">
-        <span class="font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Admin Sibuk</span>
-        <span class="text-xs font-black text-slate-800 block">Kurasi Prestasi</span>
-    </div>
 </div>
                 </div>
 
@@ -437,9 +453,9 @@ $userName   = $_SESSION['nama'] ?? '';
                     </div>
 
                     <form onsubmit="event.preventDefault(); PresPorApp.searchNISN(document.getElementById('home-nisn-input').value.trim());" class="space-y-2 pt-1 max-w-xl">
-                        <div class="hardware-slot flex flex-col sm:flex-row items-center p-2 sm:pl-5 sm:pr-2 gap-2 bg-white border-2 border-slate-300 shadow-xs">
+                        <div class="hardware-slot flex flex-col sm:flex-row items-center p-2 sm:pl-4 sm:pr-2 gap-2 bg-white border-2 border-slate-300 shadow-xs rounded-xl">
                             <div class="flex items-center gap-2.5 w-full flex-1 min-w-0">
-                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                                 <label for="home-nisn-input" class="sr-only">Masukkan Nomor NISN atau Nama Siswa</label>
@@ -447,7 +463,7 @@ $userName   = $_SESSION['nama'] ?? '';
                                     type="text" 
                                     id="home-nisn-input"
                                     placeholder="Ketik NISN atau nama siswa untuk verifikasi..."
-                                    class="w-full min-w-0 py-2 text-sm font-semibold bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none font-mono"
+                                    class="w-full min-w-0 py-2 text-sm font-semibold bg-transparent text-slate-900 placeholder:text-slate-500 focus:outline-none font-mono"
                                     autocomplete="off"
                                 >
                             </div>
@@ -459,24 +475,7 @@ $userName   = $_SESSION['nama'] ?? '';
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-xs text-slate-500 font-medium">
-                            <span class="font-bold text-slate-400">Contoh:</span>
-                            <button 
-                                type="button" 
-                                onclick="PresPorApp.searchNISN('0067823411')" 
-                                class="text-blue-900 font-bold hover:underline"
-                            >
-                                Ahmad Fauzan (XII PPLG 1)
-                            </button>
-                            <span>&bull;</span>
-                            <button 
-                                type="button" 
-                                onclick="PresPorApp.searchNISN('0071928422')" 
-                                class="text-blue-900 font-bold hover:underline"
-                            >
-                                Siti Rahmawati (XI DKV 2)
-                            </button>
-                        </div>
+                        
                     </form>
                 </div>
 
@@ -487,11 +486,11 @@ $userName   = $_SESSION['nama'] ?? '';
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
                 <div>
                     <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Daftar Prestasi Siswa Terverifikasi</h2>
-                    <p class="text-xs text-slate-500">Data resmi capaian kejuaraan dan kompetensi siswa.</p>
+                    <p class="text-xs text-slate-600">Data resmi capaian kejuaraan dan kompetensi siswa.</p>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">
                     <a href="prestasi.php" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs whitespace-nowrap">
-                        Direktori Lengkap &rarr;
+                        Direktori Lengkap
                     </a>
                 </div>
             </div>
@@ -507,16 +506,16 @@ $userName   = $_SESSION['nama'] ?? '';
 </main>
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-600">
         <p>&copy; 2026 PresPor &bull; Portal Prestasi &amp; Portofolio Siswa</p>
     </div>
 </footer>
 
 <div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
 
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+        <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
             <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-blue-600 border border-blue-400 flex items-center justify-center font-black text-sm">
@@ -524,13 +523,13 @@ $userName   = $_SESSION['nama'] ?? '';
                     </div>
                     <div>
                         <h3 class="text-sm font-black leading-tight" id="modal-nisn-title">Kartu Profil &amp; Direktori Siswa</h3>
-                        <p class="text-[11px] text-slate-400 font-mono">Verifikasi Resmi Database Sekolah</p>
+                        <p class="text-[11px] text-slate-300 font-mono">Verifikasi Resmi Database Sekolah</p>
                     </div>
                 </div>
                 <button 
                     type="button" 
                     onclick="PresPorApp.closeNISNModal()" 
-                    class="rounded-full p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                    class="rounded-lg p-2 text-slate-300 hover:text-white hover:bg-slate-800 transition"
                     aria-label="Tutup Jendela"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -540,7 +539,7 @@ $userName   = $_SESSION['nama'] ?? '';
             </div>
 
             <div id="modal-nisn-body" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
-                <div class="py-8 text-center text-slate-500 text-sm font-medium">
+                <div class="py-8 text-center text-slate-600 text-sm font-medium">
                     Memuat data siswa...
                 </div>
             </div>
@@ -549,12 +548,12 @@ $userName   = $_SESSION['nama'] ?? '';
 </div>
 
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
-        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
+        <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border-2 border-slate-300">
             <div class="bg-slate-900 px-6 py-3.5 flex items-center justify-between text-white border-b-2 border-slate-800">
                 <h3 class="text-sm font-black" id="modal-evidence-title">Verifikasi Dokumen Bukti &amp; Capaian Siswa</h3>
-                <button type="button" onclick="PresPorApp.closeEvidenceModal()" class="rounded-full p-1.5 text-slate-400 hover:text-white transition" aria-label="Tutup">
+                <button type="button" onclick="PresPorApp.closeEvidenceModal()" class="rounded-lg p-1.5 text-slate-300 hover:text-white transition" aria-label="Tutup">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -566,6 +565,7 @@ $userName   = $_SESSION['nama'] ?? '';
 
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-<script src="assets/js/app.js"></script>
+<?php require_once __DIR__ . '/includes/ui_modals.php'; ?>
+<script src="assets/js/app.js?v=<?= filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>
 </body>
 </html>
