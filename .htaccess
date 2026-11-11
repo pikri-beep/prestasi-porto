@@ -2,6 +2,11 @@
     RewriteEngine On
     RewriteBase /prespor/
 
+    # Redirect alias halaman rekan ke halaman terpadu
+    RewriteRule ^profil_siswa\.php$ profil.php [R=302,L,QSA]
+    RewriteRule ^detail_prestasi\.php$ prestasi.php [R=302,L,QSA]
+    RewriteRule ^detail_portofolio\.php$ portofolio.php [R=302,L,QSA]
+
     # Rewrite any .html request to .php if the .php file exists
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{DOCUMENT_ROOT}/prespor/$1.php -f

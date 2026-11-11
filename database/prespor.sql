@@ -1,4 +1,4 @@
-﻿-- phpMyAdmin SQL Dump
+-- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
@@ -33,7 +33,7 @@ CREATE TABLE `portofolio` (
   `nisn` varchar(10) DEFAULT NULL,
   `nama` varchar(50) DEFAULT NULL,
   `kelas` varchar(25) DEFAULT NULL,
-  `pas_foto` mediumblob DEFAULT NULL,
+  `pas_foto` varchar(255) DEFAULT NULL,
   `portofolio` text NOT NULL,
   `bukti_portofolio` mediumblob NOT NULL,
   `status` enum('pending','diterima','ditolak') NOT NULL DEFAULT 'pending',
@@ -52,7 +52,7 @@ CREATE TABLE `prestasi` (
   `nisn` varchar(10) DEFAULT NULL,
   `nama` varchar(50) DEFAULT NULL,
   `kelas` varchar(25) DEFAULT NULL,
-  `pas_foto` mediumblob DEFAULT NULL,
+  `pas_foto` varchar(255) DEFAULT NULL,
   `prestasi` varchar(200) NOT NULL,
   `bukti_prestasi` mediumblob NOT NULL,
   `tanggal` date NOT NULL,
@@ -67,12 +67,12 @@ CREATE TABLE `prestasi` (
 
 CREATE TABLE `users` (
   `id_user` int(11) NOT NULL,
-  `nisn` int(10) NOT NULL,
+  `nisn` varchar(10) NOT NULL,
   `nama` varchar(50) NOT NULL,
   `kelas` varchar(25) NOT NULL,
   `alamat` varchar(100) NOT NULL,
   `gmail` varchar(100) NOT NULL,
-  `pas_foto` mediumblob DEFAULT NULL,
+  `pas_foto` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `roles` enum('admin','user') NOT NULL DEFAULT 'user'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -82,7 +82,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id_user`, `nisn`, `nama`, `kelas`, `alamat`, `gmail`, `pas_foto`, `password`, `roles`) VALUES
-(1, 1234567890, 'rafa', 'admin', 'jalan admin', 'admin@gamil.com', '', 'admin123', 'admin');
+(1, '1234567890', 'rafa', 'admin', 'jalan admin', 'admin@gamil.com', '', 'admin123', 'admin');
 
 --
 -- Indexes for dumped tables

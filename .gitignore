@@ -1,0 +1,59 @@
+# ===================================
+# PresPor - Git Ignore Rules
+# ===================================
+
+# Environment & Config Sensitif
+.env
+.env.*
+!.env.example
+config/database.local.php
+todo.md
+bugreport.md
+backend_checklist.md
+backup_html/
+anti-slop
+audit_ui_ux_prespor.md
+docs/audits/
+docs/superpowers/
+docs/backup_html/
+docs/bugreport.md
+docs/backend_checklist.md
+
+# Direktori Upload Pengguna (Kecuali .gitkeep agar struktur folder tetap ter-track)
+uploads/bukti_prestasi/*
+uploads/foto_profil/*
+uploads/portofolio/*
+!uploads/**/.gitkeep
+
+# Cache & Log Files
+*.log
+error_log
+npm-debug.log*
+yarn-debug.log*
+
+# System & OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# IDE & Text Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+*.bak
+
+# Temporary & Cache Files
+*.tmp
+*.temp
+ganti-commit.md
+ganti_nama.md
+
