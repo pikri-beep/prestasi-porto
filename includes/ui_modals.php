@@ -1,8 +1,4 @@
 <?php
-/**
- * Komponen Modal Tailwind Bersama (Feedback & Konfirmasi) serta AJAX Form Handler.
- * Bergaya seragam dengan panel modal `#modal-evidence` (tanpa library eksternal).
- */
 if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
     session_start();
 }
@@ -18,7 +14,6 @@ if (!empty($_SESSION['flash_popup']) && is_array($_SESSION['flash_popup'])) {
 }
 ?>
 
-<!-- Modal Feedback (Sukses / Error) -->
 <div id="prespor-feedback-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto" aria-labelledby="prespor-feedback-title" role="dialog" aria-modal="true">
     <div id="prespor-feedback-backdrop" class="fixed inset-0 bg-slate-900/50 transition-opacity"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
@@ -44,7 +39,6 @@ if (!empty($_SESSION['flash_popup']) && is_array($_SESSION['flash_popup'])) {
     </div>
 </div>
 
-<!-- Modal Konfirmasi Aksi (Tolak / Hapus) -->
 <div id="prespor-confirm-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto" aria-labelledby="prespor-confirm-title" role="dialog" aria-modal="true">
     <div id="prespor-confirm-backdrop" class="fixed inset-0 bg-slate-900/50 transition-opacity"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">

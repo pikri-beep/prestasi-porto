@@ -1,7 +1,3 @@
-# ===================================
-# PresPor - Git Ignore Rules
-# ===================================
-
 # Environment & Config Sensitif
 .env
 .env.*

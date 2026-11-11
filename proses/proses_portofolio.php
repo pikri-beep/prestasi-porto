@@ -60,7 +60,6 @@ if ($tipe_bukti === "img") {
         tampilkanPopup("error", "Gagal Menambahkan Portofolio", "Isi teks bukti atau ringkasan laporan wajib diisi.", "../siswa/dashboard.php?tab=portofolio");
     }
 } else {
-    // Default link / tautan
     $bukti = trim($_POST["bukti_portofolio_link"] ?? $_POST["bukti_portofolio"] ?? "");
     if ($bukti === "") {
         tampilkanPopup("error", "Gagal Menambahkan Portofolio", "Tautan URL bukti karya wajib diisi.", "../siswa/dashboard.php?tab=portofolio");

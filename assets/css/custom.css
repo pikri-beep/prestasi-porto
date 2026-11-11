@@ -1,8 +1,3 @@
-/**
- * PresPor - Clean Tactile UI (Refined & De-goofified)
- * Tactile Hardware Look + Crisp Borders + Clean Hover States (No Jelly/Goofy Animations)
- */
-
 html {
     scrollbar-gutter: stable;
     overflow-y: scroll;
@@ -12,7 +7,7 @@ html {
     --bg-app: #F6F8FA;
     --card-surface: #FFFFFF;
     
-    /* Semantic Pastel-Vibrant Tokens (High Contrast with Dark Text) */
+    /* High-contrast text pairing for semantic pastel tokens. */
     --pastel-warm-bg: #FFE4EC;
     --pastel-warm-border: #FF8DA1;
     --pastel-warm-text: #9D174D;
@@ -41,7 +36,6 @@ body {
     color: var(--color-slate-800);
 }
 
-/* Accessibility & Interactive Element Rules */
 a[href],
 button,
 summary,
@@ -62,13 +56,11 @@ textarea:disabled {
     opacity: 0.6;
 }
 
-/* Minimum 44px Tap Target */
 .min-touch-target {
     min-height: 44px;
     min-width: 44px;
 }
 
-/* High-Contrast Accessible Focus Indicators */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -77,8 +69,6 @@ textarea:focus-visible {
     outline: 2px solid var(--color-blue-accent);
     outline-offset: 2px;
 }
-
-/* --- CRISP TACTILE BUTTONS (Snappy, No Jelly Deformation) --- */
 
 .btn-tactile {
     display: inline-flex;
@@ -101,7 +91,6 @@ textarea:focus-visible {
     border-bottom-width: 2px;
 }
 
-/* Primary Dark Hardware Tactile Button */
 .btn-tactile-dark {
     background-color: #0F172A;
     border-color: #020617;
@@ -111,7 +100,6 @@ textarea:focus-visible {
     background-color: #1E293B;
 }
 
-/* Yellow Tactile Accent Button */
 .btn-tactile-yellow {
     background-color: var(--pastel-yellow-bg);
     border-color: var(--pastel-yellow-border);
@@ -121,7 +109,6 @@ textarea:focus-visible {
     background-color: #FEF08A;
 }
 
-/* Mint Tactile Button */
 .btn-tactile-mint {
     background-color: var(--pastel-mint-bg);
     border-color: var(--pastel-mint-border);
@@ -131,7 +118,6 @@ textarea:focus-visible {
     background-color: #BBF7D0;
 }
 
-/* Blue Tactile Button */
 .btn-tactile-blue {
     background-color: #1D4ED8;
     border-color: #1E3A8A;
@@ -141,7 +127,6 @@ textarea:focus-visible {
     background-color: #2563EB;
 }
 
-/* White Tactile Card Button */
 .btn-tactile-white {
     background-color: #FFFFFF;
     border-color: #CBD5E1;
@@ -152,7 +137,6 @@ textarea:focus-visible {
     border-color: #94A3B8;
 }
 
-/* --- SLIDE-OVER DRAWER UTILITIES (Corporate Admin Panel) --- */
 .drawer-panel {
     transform: translateX(100%);
     transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -170,11 +154,10 @@ textarea:focus-visible {
     pointer-events: auto;
 }
 
-/* --- TACTILE CARDS & BENTO (Clean Hover Lift) --- */
 .card-tactile {
     background-color: #FFFFFF;
     border: 2px solid #E2E8F0;
-    border-radius: 1rem; /* rounded-2xl */
+    border-radius: 1rem;
     box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.04);
     transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
 }
@@ -185,12 +168,11 @@ textarea:focus-visible {
     border-color: #CBD5E1;
 }
 
-/* --- PORTFOLIO CARD (Sharp Borders & Clean Elevation) --- */
 .card-porto-funimated {
     background: #FFFFFF;
     border: 2px solid #E2E8F0;
     border-bottom: 4px solid #CBD5E1;
-    border-radius: 1rem; /* rounded-2xl */
+    border-radius: 1rem;
     box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.05);
     transition: transform 160ms ease-out, 
                 box-shadow 160ms ease-out, 
@@ -215,7 +197,6 @@ textarea:focus-visible {
     border-bottom-width: 2px;
 }
 
-/* Playful Hardware Grip Micro-Accent */
 .hardware-grip-dots {
     display: inline-flex;
     gap: 3px;
@@ -233,9 +214,8 @@ textarea:focus-visible {
     transform: scale(1.25);
 }
 
-/* Playful Inner Screen Frame (Cartoon Depth Canvas) */
 .porto-canvas-screen {
-    border-radius: 1.25rem; /* 20px */
+    border-radius: 1.25rem;
     overflow: hidden;
     position: relative;
     background: #0F172A;
@@ -252,14 +232,13 @@ textarea:focus-visible {
     filter: brightness(1.02);
 }
 
-/* Clean Tag Chip */
 .tag-pill-fun {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     padding: 0.25rem 0.65rem;
     border-radius: 0.5rem;
-    font-size: 0.6875rem; /* 11px */
+    font-size: 0.6875rem;
     font-weight: 800;
     letter-spacing: 0.02em;
     border-width: 1.5px;
@@ -267,7 +246,6 @@ textarea:focus-visible {
     transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-/* Tactile Console Object Canvas */
 .console-canvas {
     background-color: #FFFFFF;
     border: 2px solid #E2E8F0;
@@ -276,7 +254,6 @@ textarea:focus-visible {
     box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.06);
 }
 
-/* Clean Search Slot Input */
 .hardware-slot {
     background-color: #EEF2F6;
     border: 2px solid #CBD5E1;
@@ -290,7 +267,6 @@ textarea:focus-visible {
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03), 0 0 0 3px rgba(29, 78, 216, 0.12);
 }
 
-/* Micro Detail: Hardware Vent Dots */
 .hardware-vents {
     display: flex;
     gap: 4px;
@@ -302,7 +278,6 @@ textarea:focus-visible {
     background-color: #CBD5E1;
 }
 
-/* Status Badges */
 .badge-status-validated {
     color: #166534;
     background-color: #DCFCE7;
@@ -317,14 +292,12 @@ textarea:focus-visible {
     font-weight: 700;
 }
 
-/* Identifiers */
 .font-identifier {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
 }
 
-/* Table Corporate Styling */
 .table-corporate {
     width: 100%;
     text-align: left;
@@ -351,7 +324,6 @@ textarea:focus-visible {
     background-color: #F8FAFC;
 }
 
-/* Excel Spreadsheet Style Table */
 .table-excel {
     width: 100%;
     min-width: 640px;
@@ -381,13 +353,11 @@ textarea:focus-visible {
     background-color: #F8FAFC;
 }
 
-/* Toast container */
 .toast-item {
     pointer-events: auto;
     transition: all 200ms ease-out;
 }
 
-/* Quick Filter Chips (Tactile Funimated Style) */
 .chip-filter {
     display: inline-flex;
     align-items: center;
@@ -423,7 +393,6 @@ textarea:focus-visible {
     box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.25);
 }
 
-/* Tactile Bento Hardware Hero Unit */
 .bento-hero-hardware {
     background: #FFFFFF;
     border: 2px solid #E2E8F0;
@@ -445,13 +414,11 @@ textarea:focus-visible {
     transform: translateY(-1px);
 }
 
-/* Modal Backdrop Blur */
 .backdrop-blur-xs {
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
 }
 
-/* Line Clamp Utilities for Cross-Browser Consistency */
 .line-clamp-1 {
     display: -webkit-box;
     -webkit-line-clamp: 1;
@@ -471,14 +438,10 @@ textarea:focus-visible {
     overflow: hidden;
 }
 
-/* Arrow rotate utility */
 .rotate-180 {
     transform: rotate(180deg);
 }
 
-/* --- FUNIMATED CARTOON PHYSICS: PIXEL ADMIN MASCOT (SIBUK DI MEJA) --- */
-
-/* 1. Admin Busy Typing & Focus Bobbing */
 @keyframes admin-busy-body {
     0%, 100% {
         transform: translateY(0px);
@@ -488,7 +451,6 @@ textarea:focus-visible {
     }
 }
 
-/* 2. Rapid Cartoon Typing Hands (Alternating Left & Right) */
 @keyframes typing-left {
     0% {
         transform: translateY(0px);
@@ -506,7 +468,6 @@ textarea:focus-visible {
     }
 }
 
-/* 3. Hot Coffee Steam Rising & Dissipating */
 @keyframes coffee-steam {
     0% {
         transform: translateY(0px) scaleX(1);
@@ -525,7 +486,6 @@ textarea:focus-visible {
     }
 }
 
-/* 4. Glowing Laptop Logo Pulse */
 @keyframes laptop-logo-glow {
     0%, 100% {
         opacity: 0.65;
@@ -535,7 +495,6 @@ textarea:focus-visible {
     }
 }
 
-/* 5. Tassel Sway on Graduation Cap */
 @keyframes mascot-tassel-sway {
     0%, 100% {
         transform: rotate(0deg);
@@ -547,7 +506,6 @@ textarea:focus-visible {
     }
 }
 
-/* 6. Natural Pixel Blinking */
 @keyframes mascot-eye-blink {
     0%, 90%, 96%, 100% {
         opacity: 1;
@@ -557,7 +515,6 @@ textarea:focus-visible {
     }
 }
 
-/* 7. Speech Bubble Gentle Float */
 @keyframes mascot-bubble-float {
     0%, 100% {
         transform: translate(-50%, 0px);
@@ -567,19 +524,18 @@ textarea:focus-visible {
     }
 }
 
-/* 8. Startled Poke Reaction (Cartoon Squash, Stretch, & Leap from Chair) */
 @keyframes mascot-busy-poke {
     0% {
         transform: scale(1, 1) translateY(0);
     }
     20% {
-        transform: translateY(-6px) scale(0.92, 1.12); /* Startled jump */
+        transform: translateY(-6px) scale(0.92, 1.12);
     }
     45% {
-        transform: translateY(2px) scale(1.08, 0.94);  /* Landing squash */
+        transform: translateY(2px) scale(1.08, 0.94);
     }
     70% {
-        transform: translateY(-1px) scale(0.98, 1.02); /* Overshoot */
+        transform: translateY(-1px) scale(0.98, 1.02);
     }
     100% {
         transform: scale(1, 1) translateY(0);
@@ -591,7 +547,7 @@ textarea:focus-visible {
         transform: translateY(0);
     }
     20% {
-        transform: translateY(-6px) rotate(-8deg); /* Hands fly up in surprise */
+        transform: translateY(-6px) rotate(-8deg);
     }
     45% {
         transform: translateY(1.5px) rotate(4deg);
@@ -604,7 +560,6 @@ textarea:focus-visible {
     }
 }
 
-/* Animation Classes */
 .anim-admin-busy-body {
     animation: admin-busy-body 0.65s ease-in-out infinite;
     transform-origin: bottom center;
@@ -649,7 +604,6 @@ textarea:focus-visible {
     animation: mascot-hands-poke 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-/* Hover State: Turbo Typing & Slight Attention Lift */
 .mascot-frame:hover .anim-admin-busy-body {
     animation-play-state: paused;
     transform: translateY(-2px);
@@ -657,10 +611,9 @@ textarea:focus-visible {
 }
 .mascot-frame:hover .anim-typing-left,
 .mascot-frame:hover .anim-typing-right {
-    animation-duration: 0.09s !important; /* Turbo frantic typing when watched! */
+    animation-duration: 0.09s !important;
 }
 
-/* Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -672,7 +625,6 @@ textarea:focus-visible {
     }
 }
 
-/* No Scrollbar Utility */
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
@@ -681,7 +633,6 @@ textarea:focus-visible {
     scrollbar-width: none;
 }
 
-/* --- STUDENT DASHBOARD MODULAR BENTO BOX STYLES --- */
 .bento-card {
     background: #ffffff;
     border: 2px solid #E2E8F0;

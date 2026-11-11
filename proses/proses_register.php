@@ -75,7 +75,6 @@ if (!isset($errors['gmail'])) {
     }
 }
 
-// Validasi berkas pas foto
 $hasPhoto = isset($_FILES["pas_foto"]) && $_FILES["pas_foto"]["error"] !== UPLOAD_ERR_NO_FILE;
 $photoExt = null;
 
@@ -100,7 +99,6 @@ if (!$hasPhoto) {
     }
 }
 
-// Jika ada error, simpan seluruh isian teks dan kembalikan ke halaman register
 if (!empty($errors)) {
     $_SESSION['old_register'] = [
         'nisn'   => $nisn,
@@ -114,7 +112,6 @@ if (!empty($errors)) {
     exit;
 }
 
-// Simpan berkas pas foto setelah semua validasi lolos
 $pas_foto = null;
 if ($hasPhoto && $photoExt !== null) {
     $folder = __DIR__ . "/../uploads/foto_profil/";

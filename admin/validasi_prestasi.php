@@ -84,7 +84,6 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-                <!-- Kolom Kiri: Data Siswa, Rincian, dan Keputusan -->
                 <div class="md:col-span-1 bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-5">
                     <div class="space-y-2 pb-4 border-b border-slate-200">
                         <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Identitas Pengunggah</h2>
@@ -130,7 +129,6 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Pratinjau Berkas Bukti -->
                 <div class="md:col-span-2 bg-white rounded-2xl border-2 border-slate-200 p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                         <h2 class="text-sm font-black text-slate-900">Berkas Lampiran Piagam / Sertifikat</h2>

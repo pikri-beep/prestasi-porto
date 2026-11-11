@@ -94,7 +94,6 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
     <main class="flex-1 py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Card Profil Siswa -->
             <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6">
                 <img src="<?= htmlspecialchars($fotoSiswa) ?>" alt="Foto Profil <?= htmlspecialchars($siswa['nama']) ?>" width="112" height="112" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-slate-300 shrink-0">
                 <div class="space-y-3 flex-1 text-center sm:text-left">
@@ -121,7 +120,6 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                 </div>
             </div>
 
-            <!-- Ringkasan Jumlah Capaian -->
             <div class="bg-white rounded-2xl border-2 border-slate-200 grid grid-cols-2 divide-x divide-slate-200">
                 <div class="p-4 sm:p-5">
                     <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Prestasi Diunggah</span>
@@ -133,7 +131,6 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                 </div>
             </div>
 
-            <!-- Daftar Prestasi -->
             <div class="space-y-3">
                 <h2 class="text-sm font-black text-slate-900">Riwayat Prestasi (<?= $totalPrestasi ?>)</h2>
                 <div class="overflow-x-auto w-full rounded-2xl border-2 border-slate-300 bg-white">
@@ -170,7 +167,6 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                 </div>
             </div>
 
-            <!-- Daftar Portofolio -->
             <div class="space-y-3">
                 <h2 class="text-sm font-black text-slate-900">Karya Portofolio (<?= $totalPortofolio ?>)</h2>
                 <div class="overflow-x-auto w-full rounded-2xl border-2 border-slate-300 bg-white">

@@ -216,7 +216,6 @@ $pesanError = $_GET['error'] ?? '';
             <p class="text-xs sm:text-sm text-slate-600 mt-1">Kurasi pengajuan prestasi, validasi portofolio, dan kelola data siswa.</p>
         </div>
 
-        <!-- Ringkasan Data Minimalis (Clean 1-bar Summary) -->
         <div class="bg-white rounded-2xl border-2 border-slate-200 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
             <div class="p-4">
                 <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Menunggu Kurasi</span>
@@ -237,7 +236,6 @@ $pesanError = $_GET['error'] ?? '';
             </div>
         </div>
 
-        <!-- Navigasi Tab Bersih Tanpa Pil -->
         <div class="border-b-2 border-slate-200">
             <div class="flex items-center gap-6 overflow-x-auto">
                 <button 
@@ -267,9 +265,6 @@ $pesanError = $_GET['error'] ?? '';
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- TAB 1: KURASI PRESTASI SISWA -->
-        <!-- ========================================== -->
         <div id="admin-tab-kurasi" class="<?= $activeTab === 'kurasi' ? '' : 'hidden' ?> space-y-4">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
@@ -404,9 +399,6 @@ $pesanError = $_GET['error'] ?? '';
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- TAB 2: KURASI PORTOFOLIO SISWA -->
-        <!-- ========================================== -->
         <div id="admin-tab-portofolio" class="<?= $activeTab === 'portofolio' ? '' : 'hidden' ?> space-y-4">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
@@ -545,9 +537,6 @@ $pesanError = $_GET['error'] ?? '';
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- TAB 3: MASTER DATA SISWA -->
-        <!-- ========================================== -->
         <div id="admin-tab-siswa" class="<?= $activeTab === 'siswa' ? '' : 'hidden' ?> space-y-4">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="relative flex-1 max-w-md">
@@ -648,10 +637,8 @@ $pesanError = $_GET['error'] ?? '';
     </div>
 </main>
 
-<!-- SLIDE-OVER DRAWER BACKDROP -->
 <div id="admin-drawer-backdrop" class="fixed inset-0 bg-slate-900/50 drawer-backdrop z-50 transition-opacity" onclick="closeAllDrawers()"></div>
 
-<!-- SLIDE-OVER DRAWER: FORM SISWA (CREATE & EDIT) -->
 <div id="admin-drawer-siswa" class="fixed inset-y-0 right-0 w-full max-w-md h-full bg-white z-50 shadow-2xl drawer-panel flex flex-col border-l-2 border-slate-200">
     <div class="px-6 py-4 bg-white flex items-center justify-between border-b-2 border-slate-200 shrink-0">
         <div>
@@ -808,7 +795,6 @@ $pesanError = $_GET['error'] ?? '';
     </form>
 </div>
 
-<!-- SLIDE-OVER DRAWER: TAMBAH PRESTASI SISWA (ADMIN) -->
 <div id="admin-drawer-prestasi" class="fixed inset-y-0 right-0 w-full max-w-md h-full bg-white z-50 shadow-2xl drawer-panel flex flex-col border-l-2 border-slate-200">
     <div class="px-6 py-4 bg-white flex items-center justify-between border-b-2 border-slate-200 shrink-0">
         <div>
@@ -900,7 +886,6 @@ $pesanError = $_GET['error'] ?? '';
     </form>
 </div>
 
-<!-- SLIDE-OVER DRAWER: TAMBAH PORTOFOLIO SISWA (ADMIN) -->
 <div id="admin-drawer-portofolio" class="fixed inset-y-0 right-0 w-full max-w-md h-full bg-white z-50 shadow-2xl drawer-panel flex flex-col border-l-2 border-slate-200">
     <div class="px-6 py-4 bg-white flex items-center justify-between border-b-2 border-slate-200 shrink-0">
         <div>
@@ -1029,7 +1014,6 @@ $pesanError = $_GET['error'] ?? '';
     </form>
 </div>
 
-<!-- Modal Bukti -->
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
@@ -1045,7 +1029,6 @@ $pesanError = $_GET['error'] ?? '';
     </div>
 </div>
 
-<!-- Toast Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">

@@ -1,8 +1,6 @@
 <?php
 /**
- * Shared Dual-Mode Feedback Helper for PresPor `proses/` Handlers.
- * Sends JSON for AJAX fetch() requests or stores a session flash modal payload
- * and issues a 302 PRG redirect for standard HTML form posts.
+ * Sends JSON for AJAX fetch() requests, or stores a flash modal in $_SESSION and redirects (302 PRG) for standard form posts.
  */
 
 if (!function_exists('isAjaxRequest')) {

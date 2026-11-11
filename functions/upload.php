@@ -1,7 +1,4 @@
 <?php
-/**
- * Shared File Upload & MIME Validation Helper for PresPor.
- */
 
 if (!function_exists('presporAllowedImageMimes')) {
     function presporAllowedImageMimes(): array
@@ -28,9 +25,6 @@ if (!function_exists('presporAllowedDocMimes')) {
 
 if (!function_exists('presporUploadBukti')) {
     /**
-     * Validasi & simpan berkas bukti prestasi atau portofolio secara seragam.
-     *
-     * @param array $file Element dari $_FILES
      * @param array $options {targetDir, relativePrefix, filePrefix, maxBytes?, allowedMimes?, label?}
      * @return array{ok:bool, path?:string, ext?:string, title?:string, message?:string}
      */

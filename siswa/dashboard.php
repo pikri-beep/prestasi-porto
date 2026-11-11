@@ -114,16 +114,13 @@ foreach ($data_portofolio as $porto) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Siswa : PresPor</title>
     
-    <!-- Meta Identity -->
     <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
     <meta name="theme-color" content="#1E3A8A">
     
-    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -158,7 +155,6 @@ foreach ($data_portofolio as $porto) {
         }
     </script>
     
-    <!-- Custom Corporate Stylesheet -->
     <link rel="stylesheet" href="../assets/css/custom.css">
 </head>
 <?php
@@ -187,7 +183,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
-            <!-- Left: Brand Logo & Title -->
             <div class="flex items-center gap-3">
                 <a href="../index.php" class="flex items-center gap-2.5 group">
                     <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
@@ -200,7 +195,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                 </a>
             </div>
 
-            <!-- Center: Simple Navigation Links -->
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Home
@@ -215,7 +209,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
             </nav>
 
-            <!-- Right: Auth Button -->
             <div class="flex items-center gap-3">
                 <div id="nav-auth-container" class="hidden md:flex items-center gap-2">
                     <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border-2 border-slate-200">
@@ -237,7 +230,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                     </a>
                 </div>
 
-                <!-- Mobile Hamburger Button -->
                 <button 
                     type="button" 
                     onclick="PresPorApp.toggleMobileMenu()" 
@@ -252,7 +244,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
         </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
@@ -278,14 +269,11 @@ $fotoNavbar = !empty($user['pas_foto']) ?
 <main class="flex-1 py-6 sm:py-8" data-page="dashboard">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         
-        <!-- Student Dashboard Layout -->
         <section class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
             
-            <!-- Left Sidebar Column: Student Identity Profile Card (Seragam dengan profil.php) -->
             <div class="md:col-span-4 lg:col-span-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 md:p-0 md:bg-transparent md:border-0 shadow-xs md:shadow-none space-y-4">
                     
-                    <!-- Avatar & Primary Info -->
                     <div class="flex flex-row md:flex-col items-center md:items-start gap-4">
                         <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 md:w-52 md:h-52">
                             <img 
@@ -308,7 +296,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                         </div>
                     </div>
 
-                    <!-- Edit Button (Hanya Profil Siswa Nyata) -->
                     <button 
                         type="button" 
                         onclick="openEditProfileModal()" 
@@ -317,7 +304,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                         Edit Profil Siswa
                     </button>
 
-                    <!-- Metadata List -->
                     <div class="space-y-2.5 text-xs text-slate-700 font-medium pt-3 border-t border-slate-200">
                         <div class="hidden md:flex items-center gap-2">
                             <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -343,14 +329,11 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                 </div>
             </div>
 
-            <!-- Right Main Column: Unified Workspace Window with Header Tabs -->
             <div class="md:col-span-8 lg:col-span-9">
                 <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                     
-                    <!-- Header Bar: Integrated Workspace Tabs -->
                     <div class="bg-slate-100 px-3 sm:px-4 py-2 border-b-2 border-slate-300 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
-                            <!-- Tab 1: Ringkasan -->
                             <button 
                                 type="button" 
                                 id="btn-tab-ringkasan"
@@ -361,7 +344,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 <span>Ringkasan</span>
                             </button>
 
-                            <!-- Tab 2: Pengajuan & Riwayat Prestasi -->
                             <button 
                                 type="button" 
                                 id="btn-tab-prestasi"
@@ -372,7 +354,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 <span>Pengajuan &amp; Riwayat Prestasi</span>
                             </button>
 
-                            <!-- Tab 3: Kelola Portofolio Mandiri -->
                             <button 
                                 type="button" 
                                 id="btn-tab-portofolio"
@@ -385,13 +366,10 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                         </div>
                     </div>
 
-                    <!-- Window Body: Dynamic Tab Panes -->
                     <div class="p-4 sm:p-6 lg:p-7">
                         
-                        <!-- TAB 1: RINGKASAN (Simetris Identik profil.php, Berbasis MySQL Nyata) -->
                         <div id="tab-content-ringkasan" class="space-y-6 <?= $activeTab === 'ringkasan' ? '' : 'hidden' ?>">
                             
-                            <!-- Top Bar: Clean Header -->
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-slate-200">
                                 <div>
                                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" id="student-card-readme-heading"><?= htmlspecialchars($user['nama']) ?></h2>
@@ -403,7 +381,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-                                <!-- Card Kiri: Statistik & Status Capaian -->
                                 <div class="md:col-span-6 bento-card space-y-4">
                                     <div class="bento-header">
                                         <span class="text-xs font-black text-slate-900">Statistik &amp; Status Capaian</span>
@@ -428,7 +405,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                     </div>
                                 </div>
 
-                                <!-- Card Kanan: Aktivitas & Karya Terkini -->
                                 <div class="md:col-span-6 bento-card space-y-3">
                                     <div class="bento-header">
                                         <span class="text-xs font-black text-slate-900">Aktivitas &amp; Karya Terkini</span>
@@ -452,7 +428,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                     <?php endif; ?>
                                 </div>
 
-                                <!-- Card Bawah: Sorotan Capaian (Span 12) -->
                                 <div class="md:col-span-12 bento-card space-y-4">
                                     <div class="bento-header">
                                         <div class="flex items-center gap-2">
@@ -461,7 +436,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                         <span class="text-[11px] font-mono text-slate-600 font-bold"><?= count($featuredWorks) ?> Catatan</span>
                                     </div>
 
-                                    <!-- Table of Featured Works (Responsive Wrapper) -->
                                     <div class="overflow-x-auto rounded-xl border border-slate-200">
                                         <table class="table-excel text-xs min-w-[520px]">
                                             <thead>
@@ -514,7 +488,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                         </table>
                                     </div>
 
-                                    <!-- Bottom Links: Clean School Directories -->
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
                                         <span class="text-slate-600 font-medium">Jelajahi karya &amp; prestasi seluruh siswa sekolah:</span>
                                         <div class="flex items-center gap-2 shrink-0">
@@ -526,10 +499,8 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                             </div>
                         </div>
 
-                        <!-- TAB 2: PENGAJUAN & RIWAYAT PRESTASI (SIMPLE & FUNGSIONAL) -->
                         <div id="tab-content-prestasi" class="space-y-6 <?= $activeTab === 'prestasi' ? '' : 'hidden' ?>">
                             
-                            <!-- Header & Summary Counter -->
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200">
                                 <div>
                                     <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Pengajuan &amp; Riwayat Prestasi</h2>
@@ -547,7 +518,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 </div>
                             </div>
 
-                            <!-- Prestasi Summary Badges (KPI Row) -->
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-slate-200 flex items-center justify-between">
                                     <div>
@@ -578,7 +548,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 </div>
                             </div>
 
-                            <!-- List Riwayat Prestasi Siswa -->
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between pb-1">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 font-mono">Daftar Prestasi Terdaftar</h3>
@@ -658,10 +627,8 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                             </div>
                         </div>
 
-                        <!-- TAB 3: KELOLA PORTOFOLIO MANDIRI (BERSIH & MODAL TAMBAH KARYA) -->
                         <div id="tab-content-portofolio" class="space-y-6 <?= $activeTab === 'portofolio' ? '' : 'hidden' ?>">
                             
-                            <!-- Header & Add Button -->
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200">
                                 <div>
                                     <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Kelola Portofolio Mandiri</h2>
@@ -679,7 +646,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 </div>
                             </div>
 
-                            <!-- Portfolio Cards Grid -->
                             <div id="student-portofolio-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 <?php if (count($data_portofolio) === 0): ?>
                                     <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border-2 border-dashed border-slate-300 space-y-2">
@@ -767,7 +733,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </footer>
 
-<!-- Include NISN & Evidence Modals across all pages -->
 <div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
 
@@ -804,7 +769,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Modal Universal Bukti Sertifikat / Dokumen -->
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center">
@@ -821,7 +785,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Dedicated Rich Portfolio Detail Modal -->
 <div id="modal-portfolio-detail" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-porto-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closePortfolioDetail()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
@@ -849,7 +812,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Modal Tambah Karya Portofolio -->
 <div id="modal-add-porto" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-add-porto-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeAddPortoModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
@@ -899,7 +861,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                     </select>
                 </div>
 
-                <!-- Input Dinamis 1: Link (Default) -->
                 <div id="porto-input-group-link">
                     <label for="input-modal-porto-link" class="block text-xs font-bold text-slate-700 mb-1">
                         Tautan Bukti / URL Proyek
@@ -914,7 +875,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                     >
                 </div>
 
-                <!-- Input Dinamis 2: Unggah Gambar (Hidden Default) -->
                 <div id="porto-input-group-img" class="hidden">
                     <label for="input-modal-porto-file" class="block text-xs font-bold text-slate-700 mb-1">
                         Pilih Gambar Bukti Karya (Maks. 5MB - JPG/PNG/WebP)
@@ -933,7 +893,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                     </div>
                 </div>
 
-                <!-- Input Dinamis 3: Teks Laporan (Hidden Default) -->
                 <div id="porto-input-group-text" class="hidden">
                     <label for="input-modal-porto-text" class="block text-xs font-bold text-slate-700 mb-1">
                         Isi Laporan / Dokumentasi Teks Bukti
@@ -980,7 +939,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Modal Tambah Prestasi Baru -->
 <div id="modal-add-prestasi" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-add-prestasi-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeAddPrestasiModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
@@ -1062,7 +1020,6 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Modal: Edit Profil Siswa -->
 <div id="modal-edit-profil" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-edit-profil-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="closeEditProfileModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4">
@@ -1112,11 +1069,9 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     </div>
 </div>
 
-<!-- Toast Notification Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
 <?php require_once __DIR__ . '/../includes/ui_modals.php'; ?>
-<!-- Core Client-Side Logic & State Store -->
 <script src="../assets/js/app.js?v=<?= filemtime(__DIR__ . '/../assets/js/app.js') ?>"></script>
 <script>
 function openEditProfileModal() {

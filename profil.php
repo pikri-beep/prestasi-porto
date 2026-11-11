@@ -198,14 +198,11 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                 </div>
             </div>
         <?php else: ?>
-            <!-- Student Profile Layout (12-Column Parity dengan Dashboard Siswa) -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
                 
-                <!-- Left Sidebar Column: Student Identity Profile Card -->
                 <div class="md:col-span-4 lg:col-span-3">
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 md:p-0 md:bg-transparent md:border-0 shadow-xs md:shadow-none space-y-4">
                         
-                        <!-- Avatar & Primary Info -->
                         <div class="flex flex-row md:flex-col items-center md:items-start gap-4">
                             <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 md:w-52 md:h-52">
                                 <img 
@@ -227,7 +224,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                             </div>
                         </div>
 
-                        <!-- Action Button -->
                         <?php if ($isOwner): ?>
                             <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs font-bold min-touch-target">
                                 Buka Dashboard Saya
@@ -253,7 +249,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                             </a>
                         <?php endif; ?>
 
-                        <!-- Metadata List -->
                         <div class="space-y-2.5 text-xs text-slate-700 font-medium pt-3 border-t border-slate-200">
                             <div class="hidden md:flex items-center gap-2">
                                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -283,14 +278,11 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                     </div>
                 </div>
 
-                <!-- Right Main Column: Unified Workspace Window with Header Tabs -->
                 <div class="md:col-span-8 lg:col-span-9">
                     <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                         
-                        <!-- Header Bar: Integrated Workspace Tabs -->
                         <div class="bg-slate-100 px-3 sm:px-4 py-2 border-b-2 border-slate-300 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
-                                <!-- Tab 1: Ringkasan -->
                                 <button 
                                     type="button" 
                                     id="btn-tab-ringkasan"
@@ -301,7 +293,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                     <span>Ringkasan</span>
                                 </button>
 
-                                <!-- Tab 2: Prestasi -->
                                 <button 
                                     type="button" 
                                     id="btn-tab-prestasi"
@@ -312,7 +303,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                     <span>Prestasi (<?= count($prestasi) ?>)</span>
                                 </button>
 
-                                <!-- Tab 3: Portofolio -->
                                 <button 
                                     type="button" 
                                     id="btn-tab-portofolio"
@@ -325,10 +315,8 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                             </div>
                         </div>
 
-                        <!-- Workspace Body Window -->
                         <div class="p-4 sm:p-6 lg:p-8">
                             
-                            <!-- TAB 1: RINGKASAN (Data DB Nyata Simetris Identik Dashboard Siswa) -->
                             <div id="tab-content-ringkasan" class="space-y-6 <?= $activeTab === 'ringkasan' ? '' : 'hidden' ?>">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-slate-200">
                                     <div>
@@ -338,7 +326,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-                                    <!-- Card Kiri: Statistik & Status Capaian -->
                                     <div class="md:col-span-6 bento-card space-y-4">
                                         <div class="bento-header">
                                             <span class="text-xs font-black text-slate-900">Statistik &amp; Status Capaian</span>
@@ -363,7 +350,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                         </div>
                                     </div>
 
-                                    <!-- Card Kanan: Aktivitas & Karya Terkini -->
                                     <div class="md:col-span-6 bento-card space-y-3">
                                         <div class="bento-header">
                                             <span class="text-xs font-black text-slate-900">Aktivitas &amp; Karya Terkini</span>
@@ -387,7 +373,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                         <?php endif; ?>
                                     </div>
 
-                                    <!-- Box Bawah: Sorotan Capaian (Span 12) -->
                                     <div class="md:col-span-12 bento-card space-y-4">
                                         <div class="bento-header">
                                             <div class="flex items-center gap-2">
@@ -454,7 +439,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                 </div>
                             </div>
 
-                            <!-- TAB 2: RIWAYAT PRESTASI SISWA -->
                             <div id="tab-content-prestasi" class="space-y-4 <?= $activeTab === 'prestasi' ? '' : 'hidden' ?>">
                                 <div class="flex items-center justify-between pb-2 border-b-2 border-slate-200">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 font-mono">Daftar Prestasi Siswa</h3>
@@ -501,7 +485,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                 </div>
                             </div>
 
-                            <!-- TAB 3: GALERI PORTOFOLIO SISWA -->
                             <div id="tab-content-portofolio" class="space-y-4 <?= $activeTab === 'portofolio' ? '' : 'hidden' ?>">
                                 <div class="flex items-center justify-between pb-2 border-b-2 border-slate-200">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 font-mono">Galeri Karya Siswa</h3>
@@ -565,7 +548,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
     </div>
 </main>
 
-<!-- UNIVERSAL EVIDENCE MODAL POPUP -->
 <div id="modal-evidence" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 hidden" role="dialog" aria-modal="true">
     <div class="relative w-full max-w-2xl bg-white rounded-2xl border-2 border-slate-300 shadow-2xl overflow-hidden">
         <div class="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between border-b-2 border-slate-950">
@@ -580,7 +562,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
             </button>
         </div>
         <div id="modal-evidence-body" class="p-6 max-h-[75vh] overflow-y-auto">
-            <!-- Dynamically populated by PresPorApp.openEvidence -->
         </div>
         <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
             <button 

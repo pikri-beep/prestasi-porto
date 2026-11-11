@@ -14,7 +14,6 @@ function getInitialsAvatarSvg($name) {
     return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
 }
 
-// Ambil seluruh data portofolio terverifikasi langsung dari MySQL
 $stmtPorto = $pdo->query("
     SELECT po.*, 
            COALESCE(u.nisn, po.nisn) as nisn, 
@@ -35,16 +34,13 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Galeri Portofolio Digital Siswa : PresPor</title>
     
-    <!-- Meta Identity -->
     <meta name="description" content="Portal Direktori Resmi Prestasi dan Portofolio Siswa Terverifikasi">
     <meta name="theme-color" content="#1E3A8A">
     
-    <!-- Google Fonts: Plus Jakarta Sans (Primary) & JetBrains Mono (Codes / NISN) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -79,7 +75,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
         }
     </script>
     
-    <!-- Custom Corporate Stylesheet -->
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="portofolio" data-backend="true">
@@ -88,7 +83,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
-            <!-- Left: Brand Logo & Title -->
             <div class="flex items-center gap-3">
                 <a href="index.php" class="flex items-center gap-2.5 group">
                     <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
@@ -101,7 +95,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                 </a>
             </div>
 
-            <!-- Center: Simple Navigation Links -->
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Home
@@ -116,7 +109,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
             </nav>
 
-            <!-- Right: Auth Button -->
             <div class="flex items-center gap-3">
                 <div id="nav-auth-container" class="hidden md:flex items-center gap-2">
                     <?php if (!$isLoggedIn): ?>
@@ -159,7 +151,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                     <?php endif; ?>
                 </div>
 
-                <!-- Mobile Hamburger Button -->
                 <button 
                     type="button" 
                     onclick="PresPorApp.toggleMobileMenu()" 
@@ -174,7 +165,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
@@ -219,7 +209,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
 <main class="flex-1 py-8 sm:py-10 space-y-6 overflow-x-hidden" data-page="portofolio">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        <!-- Page Header: Simple & Direct (Matches Prestasi Style) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200">
             <div>
                 <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight">
@@ -242,10 +231,8 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
-        <!-- Search Bar with Expandable Filter Button -->
         <div class="space-y-3">
             <div class="flex flex-col sm:flex-row items-center gap-3">
-                <!-- Search Slot -->
                 <div class="hardware-slot flex items-center px-4 py-2 flex-1 w-full bg-white border-2 border-slate-300 rounded-xl">
                     <svg class="w-4 h-4 text-slate-500 shrink-0 mr-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -270,7 +257,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                     </button>
                 </div>
 
-                <!-- Filter Toggle Button (Click to Expand) -->
                 <button 
                     type="button" 
                     id="btn-toggle-porto-filter"
@@ -290,10 +276,8 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                 </button>
             </div>
 
-            <!-- Collapsible Filter Panel (Expands when clicked) -->
             <div id="porto-filter-panel" class="hidden bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-xs space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Filter Kelas -->
                     <div>
                         <label for="porto-filter-kelas" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Kelas</label>
                         <select 
@@ -308,7 +292,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                         </select>
                     </div>
 
-                    <!-- Filter Format Bukti -->
                     <div>
                         <label for="porto-filter-tipe" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Format Bukti Karya</label>
                         <select 
@@ -337,7 +320,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
-        <!-- Portofolio Grid (Card Showcase) -->
         <section class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="porto-grid-container">
                 <?php if (empty($serverPortofolios)): ?>
@@ -448,7 +430,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     </div>
 </footer>
 
-<!-- Include NISN Modal -->
 <div id="modal-nisn" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-nisn-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeNISNModal()"></div>
     <div class="flex min-h-full items-center justify-center p-3 sm:p-4 text-center sm:p-0">
@@ -483,12 +464,10 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     </div>
 </div>
 
-<!-- Dedicated Rich Portfolio Detail Modal -->
 <div id="modal-portfolio-detail" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-porto-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closePortfolioDetail()"></div>
     <div class="flex min-h-full items-center justify-center p-3 sm:p-4 text-center sm:p-0">
         <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full sm:max-w-3xl border-2 border-slate-300">
-            <!-- Modal Header -->
             <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-slate-800">
                 <div>
                     <h3 class="text-sm font-black leading-tight" id="modal-porto-title">Detail Karya Portofolio Siswa</h3>
@@ -503,7 +482,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <!-- Modal Body -->
             <div id="modal-porto-body" class="p-4 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
                 <div class="py-8 text-center text-slate-600 text-sm font-medium">
                     Memuat rincian karya...
@@ -513,7 +491,6 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     </div>
 </div>
 
-<!-- Modal Universal Bukti Sertifikat / Dokumen -->
 <div id="modal-evidence" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-evidence-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/50 transition-opacity" onclick="PresPorApp.closeEvidenceModal()"></div>
     <div class="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
@@ -525,17 +502,14 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                 </button>
             </div>
             <div id="modal-evidence-body" class="p-4 sm:p-6 max-h-[82vh] overflow-y-auto">
-                <!-- Content injected via JS -->
             </div>
         </div>
     </div>
 </div>
 
-<!-- Toast Notification Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
 <?php require_once __DIR__ . '/includes/ui_modals.php'; ?>
-<!-- Core Client-Side Logic & State Store -->
 <script src="assets/js/app.js?v=<?= filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>
 </body>
 </html>

@@ -217,7 +217,6 @@ try {
             }
         }
 
-        // Hapus relasi prestasi & portofolio milik siswa
         $stmtPres = $pdo->prepare("DELETE FROM prestasi WHERE id_user = ?");
         $stmtPres->execute([$id_user]);
 

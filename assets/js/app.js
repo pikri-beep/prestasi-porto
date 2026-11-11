@@ -1,8 +1,4 @@
-/**
- * PresPor - Core Application Logic & Reactive State Store
- * Adheres strictly to the MySQL schema contract (prespor.db)
- * No em dash characters allowed in user-facing texts
- */
+// No em dash characters allowed in user-facing texts.
 
 (function () {
     'use strict';
@@ -13,7 +9,6 @@
     // Data live diambil langsung dari backend MySQL melalui api/get_data.php
     const INITIAL_SEED = { users: [], prestasi: [], portofolio: [], articles: [] };
 
-    // State Store Helper
     const Store = {
         get() {
             try {
@@ -26,7 +21,7 @@
                 if (parsed && parsed.prestasi) {
                     let updated = false;
 
-                    // Schema migration: remove obsolete 'jurusan' field & sync kelas as VARCHAR
+                    // Schema migration: remove obsolete 'jurusan' field and sync kelas as a single string.
                     if (parsed.users && parsed.users.some(u => u.jurusan !== undefined)) {
                         parsed.users.forEach(u => {
                             const seedU = INITIAL_SEED.users.find(su => su.nisn === u.nisn);
@@ -99,7 +94,6 @@
         }
     };
 
-    // Session Management Helper
     const Session = {
         get() {
             try {
@@ -122,7 +116,6 @@
         }
     };
 
-    // Main PresPorApp Public Interface
     window.PresPorApp = {
         store: Store,
         session: Session,
@@ -134,7 +127,7 @@
         },
 
         async init() {
-            // Immediate sync execution for backend pages to eliminate any layout glitch
+            // Run synchronously on backend pages before fetch to prevent layout shift.
             const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
             if (document.body.dataset.backend === 'true' && page === 'dashboard') {
                 this.renderDashboardPage();
@@ -164,7 +157,6 @@
             this.renderNavbarSession();
             this.setupEscapeListener();
 
-            // Run page-specific logic
             if (page === 'home' || document.getElementById('home-featured-prestasi')) this.renderHomePage();
             if (page === 'prestasi') this.renderPrestasiPage();
             if (page === 'portofolio') this.renderPortofolioPage();
@@ -187,7 +179,6 @@
             return (isSub ? '../' : '') + path;
         },
 
-        // Role Switcher Simulation
         switchRole(newRole) {
             const db = Store.get();
             if (newRole === 'admin') {
@@ -204,7 +195,6 @@
             }
             this.renderNavbarSession();
 
-            // Re-render current page if applicable
             const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
             if (page === 'dashboard') {
                 if (newRole !== 'user') {
@@ -227,7 +217,6 @@
             }
         },
 
-        // Update Navbar elements dynamically based on Session
         renderNavbarSession() {
             if (document.body.dataset.backend === 'true') return;
             const sess = Session.get();
@@ -236,7 +225,6 @@
             const navAuth = document.getElementById('nav-auth-container');
             const mobileAuth = document.getElementById('mobile-auth-container');
 
-            // Highlight active role button in navbar switcher
             ['guest', 'user', 'admin'].forEach(r => {
                 const btn = document.getElementById('role-btn-' + r);
                 if (btn) {
@@ -248,7 +236,7 @@
                 }
             });
 
-            // Update Desktop Nav Links (Dashboard Siswa hidden from navbar links as requested)
+            // Dashboard Siswa is intentionally omitted from navbar links.
             if (navRoleLinks) {
                 let roleHtml = '';
                 if (sess.role === 'admin') {
@@ -257,7 +245,6 @@
                 navRoleLinks.innerHTML = roleHtml;
             }
 
-            // Update Mobile Nav Links
             if (mobileRoleLinks) {
                 let mRoleHtml = '';
                 if (sess.role === 'admin') {
@@ -266,7 +253,6 @@
                 mobileRoleLinks.innerHTML = mRoleHtml;
             }
 
-                        // Update Auth Button / Clickable User Profile
             if (navAuth) {
                 if (sess.role === 'guest' || !sess.user) {
                     navAuth.innerHTML = `
@@ -304,7 +290,6 @@
                 }
             }
 
-            // Update Mobile Auth
             if (mobileAuth) {
                 if (sess.role === 'guest' || !sess.user) {
                     mobileAuth.innerHTML = `
@@ -350,7 +335,6 @@
             }
         },
 
-        // Universal Search by NISN
         searchNISNFromNavbar(isMobile = false) {
             const inputId = isMobile ? 'mobile-nisn-input' : 'global-nisn-input';
             const input = document.getElementById(inputId);
@@ -572,7 +556,6 @@
             `;
         },
 
-        // Universal Evidence Modal (Sertifikat / Karya)
         openEvidence(title, type, src) {
             const modal = document.getElementById('modal-evidence');
             const titleEl = document.getElementById('modal-evidence-title');
@@ -612,7 +595,6 @@
                     </div>
                 `;
             } else {
-                // text type
                 bodyEl.innerHTML = `
                     <div class="space-y-2">
                         <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Ringkasan Dokumen Teknis:</div>
@@ -635,7 +617,6 @@
             }
         },
 
-        // Dedicated Rich Portfolio Detail Modal (Funimated Hardware Style)
         openPortfolioDetail(id) {
             const db = Store.get();
             const item = db.portofolio.find(p => p.id_portofolio == id);
@@ -715,7 +696,6 @@
 
             bodyEl.innerHTML = `
                 <div class="space-y-5">
-                    <!-- Metadata & Verification -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-bold text-slate-800">${escapeHtml(item.kategori || 'Portofolio Siswa')}</span>
@@ -727,15 +707,12 @@
                         </span>
                     </div>
 
-                    <!-- Project Title -->
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug tracking-tight">
                         ${escapeHtml(item.portofolio)}
                     </h2>
 
-                    <!-- Media Preview Box -->
                     ${previewMediaHtml}
 
-                    <!-- Project Narrative / Description -->
                     <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200">
                         <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600">Narasi Proyek &amp; Artefak Kompetensi:</h4>
                         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -743,7 +720,6 @@
                         </p>
                     </div>
 
-                    <!-- Student Author Card -->
                     <div class="p-4 rounded-2xl bg-white border-2 border-slate-300 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             <img src="${author.pas_foto}" alt="${escapeHtml(author.nama)}" width="48" height="48" class="w-12 h-12 rounded-xl object-cover border-2 border-slate-300 shrink-0">
@@ -792,7 +768,6 @@
                 }
             });
 
-            // Close workspace menu when clicking outside
             document.addEventListener('click', (e) => {
                 const menu = document.getElementById('dropdown-workspace-menu');
                 const btn = document.getElementById('btn-workspace-menu');
@@ -812,7 +787,6 @@
             }
         },
 
-        // Toast Feedback System
         showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -874,11 +848,9 @@
             }
         },
 
-        // --- PAGE 1: HOME PAGE LOGIC (Simple Clean Excel-Style Table) ---
         renderHomePage() {
             const db = Store.get();
 
-            // 1. KPI summary
             const verifiedCount = db.prestasi.filter(p => p.status === 'validated').length;
             const portofolioCount = db.portofolio.length;
             const studentCount = db.users.filter(u => u.role === 'user').length;
@@ -891,7 +863,6 @@
             if (elPorto) elPorto.textContent = portofolioCount;
             if (elStudent) elStudent.textContent = studentCount;
 
-            // 2. Render Spreadsheet Table of Prestasi (Tanpa Foto, Tanpa NISN, dengan Tanggal & Detail)
             this.renderHomePrestasiList();
         },
 
@@ -923,9 +894,7 @@
                 return;
             }
 
-            // Render clean Excel spreadsheet format for desktop & streamlined stacked view for mobile
             listContainer.innerHTML = `
-                <!-- Desktop Spreadsheet Table View (>= md) -->
                 <div class="hidden md:block overflow-x-auto w-full rounded-2xl border-2 border-slate-300 bg-white shadow-xs">
                     <table class="table-excel">
                         <thead>
@@ -959,7 +928,6 @@
                     </table>
                 </div>
 
-                <!-- Mobile Responsive Clean Card-Row View (< md) -->
                 <div class="md:hidden divide-y-2 divide-slate-100 rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                     ${pageItems.map(p => `
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
@@ -989,7 +957,6 @@
                 </div>
             `;
 
-            // Pagination Controls
             if (paginationContainer) {
                 let pagesHtml = '';
                 for (let i = 1; i <= totalPages; i++) {
@@ -1089,7 +1056,6 @@
             bodyEl.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
                     
-                    <!-- Left Sidebar Column: Large Avatar, Info, Action Button -->
                     <div class="md:col-span-4 lg:col-span-4 space-y-4 text-center md:text-left">
                         <div class="relative inline-block w-40 h-40 sm:w-48 sm:h-48 mx-auto md:mx-0">
                             <img 
@@ -1133,18 +1099,15 @@
                         </div>
                     </div>
 
-                    <!-- Right Main Column: Simple & Focused on Prestasi & Bukti Sertifikat -->
                     <div class="md:col-span-8 lg:col-span-8 space-y-4">
                         <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs p-6 space-y-4">
                             
-                            <!-- Header: Judul Prestasi -->
                             <div class="space-y-2">
                                 <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                                     ${escapeHtml(item.prestasi)}
                                 </h3>
                             </div>
 
-                            <!-- Dokumen Bukti Sertifikat Besar -->
                             ${buktiSectionHtml}
 
                         </div>
@@ -1157,7 +1120,6 @@
             document.body.classList.add('overflow-hidden');
         },
 
-        // --- PAGE 2: PRESTASI PUBLIK LOGIC (Clean Spreadsheet Directory) ---
         renderPrestasiPage() {
             this.filterPrestasi();
             const urlParams = new URLSearchParams(window.location.search);
@@ -1219,7 +1181,6 @@
             const kelas = document.getElementById('filter-kelas')?.value || 'semua';
             const tahun = document.getElementById('filter-tahun')?.value || 'semua';
 
-            // Filter active status & indicator
             const isFilterActive = (kelas !== 'semua' || tahun !== 'semua');
             const indicator = document.getElementById('filter-active-indicator');
             if (indicator) {
@@ -1236,7 +1197,6 @@
                 return up === tgt || up.startsWith(tgt + ' ');
             };
 
-            // Filter only validated achievements for public directory
             let results = db.prestasi.filter(p => p.status === 'validated');
 
             if (kelas !== 'semua') {
@@ -1271,7 +1231,6 @@
                 return;
             }
 
-            // Pagination calculation
             const totalItems = results.length;
             const pageSize = this.prestasiPageSize || 10;
             const totalPages = Math.ceil(totalItems / pageSize) || 1;
@@ -1282,9 +1241,7 @@
             const endIndex = Math.min(startIndex + pageSize, totalItems);
             const pageItems = results.slice(startIndex, endIndex);
 
-            // RENDER: EXCEL SPREADSHEET (Desktop) & STREAMLINED CARD-ROW (Mobile)
             container.innerHTML = `
-                <!-- Desktop Spreadsheet Table View (>= md) -->
                 <div class="hidden md:block overflow-x-auto w-full rounded-2xl border-2 border-slate-300 bg-white shadow-xs">
                     <table class="table-excel">
                         <thead>
@@ -1333,7 +1290,6 @@
                     </table>
                 </div>
 
-                <!-- Mobile Responsive Clean Card-Row View (< md) -->
                 <div class="md:hidden divide-y-2 divide-slate-100 rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                     ${pageItems.map(p => `
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
@@ -1376,7 +1332,6 @@
                 </div>
             `;
 
-            // Pagination Controls (Exact same tactile style as landing page)
             if (paginationContainer) {
                 if (totalPages <= 1) {
                     paginationContainer.innerHTML = `
@@ -1440,7 +1395,6 @@
             this.filterPrestasi(true);
         },
 
-        // Trigger "+ Ajukan Prestasi" from Prestasi page
         handleAjukanPrestasiClick() {
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
@@ -1451,7 +1405,6 @@
             window.location.href = this.getPath('siswa/dashboard.php?tab=prestasi');
         },
 
-        // --- PAGE 3: PORTOFOLIO PUBLIK LOGIC (FUNIMATED TACTILE) ---
         portoQuickFilter: 'semua',
 
         renderPortofolioPage() {
@@ -1581,7 +1534,6 @@
             const kelas = document.getElementById('porto-filter-kelas')?.value || 'semua';
             const tipe = document.getElementById('porto-filter-tipe')?.value || 'semua';
 
-            // Update Bento Hero Stats if present
             const statTotal = document.getElementById('porto-stat-total');
             if (statTotal) statTotal.textContent = `${db.portofolio.length} Karya`;
             const statKategori = document.getElementById('porto-stat-kategori');
@@ -1590,13 +1542,11 @@
                 statKategori.textContent = `${uniqueCategories.size} Kategori`;
             }
 
-            // Toggle Clear Search Button
             const clearBtn = document.getElementById('porto-clear-search-btn');
             if (clearBtn) {
                 clearBtn.classList.toggle('hidden', !keyword);
             }
 
-            // Toggle Filter Active Indicator
             const isFilterActive = (kategori !== 'semua') || (kelas !== 'semua') || (tipe !== 'semua');
             const filterActiveIndicator = document.getElementById('porto-filter-active-indicator') || document.getElementById('porto-filter-active-pill');
             if (filterActiveIndicator) {
@@ -1731,9 +1681,7 @@
             window.location.href = this.getPath('siswa/dashboard.php?tab=portofolio');
         },
 
-        // --- PAGE 4: LOGIN & REGISTRASI LOGIC ---
         renderLoginPage() {
-            // Check if already logged in
             const sess = Session.get();
             if (sess.role === 'user') {
                 window.location.href = this.getPath('siswa/dashboard.php');
@@ -1837,7 +1785,6 @@
             }, 500);
         },
 
-        // --- PAGE 5: DASHBOARD SISWA LOGIC ---
         renderDashboardPage() {
             if (document.body.dataset.backend === 'true') {
                 const urlParams = new URLSearchParams(window.location.search);
@@ -1920,7 +1867,6 @@
             }
         },
 
-        // --- BENTO README DATA STORE & METHODS ---
         getCurrentStudent() {
             const b = document.body;
             if (b && b.dataset && b.dataset.userNisn) {
@@ -1982,7 +1928,6 @@
             const student = this.getCurrentStudent();
             const data = this.getStudentReadme(student ? student.nisn : 'default');
 
-            // Val Name & Bio
             const valName = document.getElementById('bento-val-name');
             const valHeadline = document.getElementById('bento-val-headline');
             const valBio = document.getElementById('bento-val-bio');
@@ -1990,7 +1935,6 @@
             if (valHeadline && data.headline) valHeadline.textContent = data.headline;
             if (valBio && data.bio) valBio.textContent = data.bio;
 
-            // Val Skills
             const skillsContainer = document.getElementById('bento-val-skills-list');
             if (skillsContainer && data.skills) {
                 const pastelStyles = [
@@ -2006,7 +1950,6 @@
                 `).join('');
             }
 
-            // Val Socials
             const socialsContainer = document.getElementById('bento-val-socials-list');
             if (socialsContainer && data.socials) {
                 socialsContainer.innerHTML = `
@@ -2029,7 +1972,6 @@
                 `;
             }
 
-            // Val Quote
             const valQuote = document.getElementById('bento-val-quote');
             if (valQuote && data.quote) valQuote.textContent = `“${data.quote}”`;
         },
@@ -2095,7 +2037,6 @@
             if (btn) btn.textContent = 'Edit';
         },
 
-        // --- BENTO BOX VISIBILITY, ORDERING & DRAG-AND-DROP ---
         getActiveBentoBoxes(nisn) {
             const student = this.getCurrentStudent();
             const sNisn = nisn || (student ? student.nisn : null);
@@ -2117,7 +2058,6 @@
                     }
                 } catch (e) { }
             }
-            // Default: Only Bio/Nama & Capaian (Prestasi & Portofolio)
             return ['bio', 'capaian'];
         },
 
@@ -2166,7 +2106,6 @@
             if (!nisn) return;
             const data = this.getStudentReadme(nisn);
 
-            // Populate values
             const valName = document.getElementById('bento-val-name');
             const valHeadline = document.getElementById('bento-val-headline');
             const valBio = document.getElementById('bento-val-bio');
@@ -2214,7 +2153,6 @@
             const valQuote = document.getElementById('bento-val-quote');
             if (valQuote && data.quote) valQuote.textContent = `“${data.quote}”`;
 
-            // Order & visibility
             const gridContainer = document.getElementById('bento-grid-container');
             if (gridContainer) {
                 const order = this.getBentoOrder(nisn);
@@ -2275,7 +2213,7 @@
 
             if (!gridContainer) return;
 
-            // Only reorder DOM nodes if the user explicitly customized the order in localStorage
+            // Only reorder DOM nodes if the user explicitly customized the order in localStorage.
             if (hasCustomOrder) {
                 const order = this.getBentoOrder();
                 order.forEach(boxId => {
@@ -2286,7 +2224,6 @@
                 });
             }
 
-            // Ensure box visibility and grid spans are consistently applied
             const activeBoxes = this.getActiveBentoBoxes();
             ['bio', 'capaian', 'skills', 'socials', 'quote'].forEach(boxId => {
                 const boxEl = document.getElementById('bento-box-' + boxId);
@@ -2299,7 +2236,6 @@
                 }
             });
 
-            // Dynamically adjust responsive column spans for visual balance
             const boxBio = document.getElementById('bento-box-bio');
             if (boxBio) {
                 if (activeBoxes.includes('skills')) {
@@ -2461,7 +2397,6 @@
             this.showToast('Tata letak di-reset ke default (Nama & Capaian).', 'info');
         },
 
-        // --- NATIVE DRAG AND DROP HANDLERS ---
         onBoxDragStart(e, boxId) {
             this.draggedBoxId = boxId;
             e.dataTransfer.effectAllowed = 'move';
@@ -2608,7 +2543,6 @@
             this.showToast('Box Catatan & Motto berhasil disimpan.', 'success');
         },
 
-        // --- PRESTASI & PORTOFOLIO LOGIC ---
         renderFeaturedWorks() {
             const student = Session.get().user;
             const db = Store.get();
@@ -2653,7 +2587,6 @@
             }
         },
 
-        // Modal Add Prestasi Handlers
         openAddPrestasiModal() {
             const modal = document.getElementById('modal-add-prestasi');
             if (modal) modal.classList.remove('hidden');
@@ -2706,7 +2639,6 @@
             const myPrestasi = db.prestasi.filter(p => p.nisn === student.nisn);
             const container = document.getElementById('student-prestasi-list');
 
-            // Update KPI Counter
             const kpiTotal = document.getElementById('kpi-prestasi-total');
             const kpiValid = document.getElementById('kpi-prestasi-valid');
             const kpiPending = document.getElementById('kpi-prestasi-pending');
@@ -2769,7 +2701,6 @@
             `).join('');
         },
 
-        // Modal Add Portfolio Handlers
         openAddPortoModal() {
             const modal = document.getElementById('modal-add-porto');
             if (modal) modal.classList.remove('hidden');
@@ -2853,7 +2784,6 @@
                     <div class="bento-card group flex flex-col justify-between p-4 space-y-3">
                         ${this.renderPortfolioCardMedia(p, 'h-36 sm:h-40')}
 
-                        <!-- Info & Title -->
                         <div class="space-y-1.5 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-50 text-blue-800 border border-blue-200">
@@ -2868,7 +2798,6 @@
                             </h3>
                         </div>
 
-                        <!-- Action Bar -->
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
                             <button 
                                 type="button" 
@@ -2917,11 +2846,9 @@
             this.showToast('Portofolio telah dihapus.', 'info');
         },
 
-        // --- PAGE 6: ADMIN PANEL LOGIC ---
         renderAdminPage() {
             const sess = Session.get();
             if (sess.role !== 'admin' || !sess.user) {
-                // If not logged in as admin, switch to admin demo
                 const db = Store.get();
                 const adminUser = db.users.find(u => u.role === 'admin') || db.users[4];
                 Session.set('admin', adminUser);
@@ -2933,13 +2860,11 @@
             this.renderAdminSiswaTable();
             this.renderAdminBeritaList();
 
-            // Default tab: kurasi
             const urlParams = new URLSearchParams(window.location.search);
             const tab = urlParams.get('tab') || 'kurasi';
             this.switchAdminTab(tab);
         },
 
-        // --- Corporate Admin Drawer Management ---
         openDrawerSiswa(idUser) {
             const drawer = document.getElementById('admin-drawer-siswa');
             const backdrop = document.getElementById('admin-drawer-backdrop');
@@ -3068,7 +2993,6 @@
             if (elPrestasi) elPrestasi.textContent = totalPrestasi;
             if (elBerita) elBerita.textContent = totalBerita;
 
-            // Badges in Sub-Nav Pills
             const badgeKurasi = document.getElementById('admin-badge-kurasi-pending');
             const badgeSiswa = document.getElementById('admin-badge-siswa-count');
             const badgeBerita = document.getElementById('admin-badge-berita-count');
@@ -3078,7 +3002,6 @@
             if (badgeBerita) badgeBerita.textContent = totalBerita;
         },
 
-        // Admin: Kurasi Prestasi with Live Filter & Search
         renderAdminPrestasiTable() {
             const db = Store.get();
             const statusFilter = document.getElementById('admin-filter-status')?.value || 'semua';
@@ -3205,7 +3128,6 @@
             this.showToast('Data prestasi #' + id + ' telah dihapus.', 'info');
         },
 
-        // Admin: Master Data Siswa CRUD (Live Filter & Drawer Edit)
         renderAdminSiswaTable() {
             const db = Store.get();
             const searchQuery = (document.getElementById('admin-search-siswa')?.value || '').trim().toLowerCase();
@@ -3303,14 +3225,12 @@
             const db = Store.get();
 
             if (idUser) {
-                // Update mode
                 const existing = db.users.find(u => u.id_user === idUser);
                 if (!existing) {
                     this.showToast('Data siswa tidak ditemukan.', 'error');
                     return;
                 }
 
-                // Check NISN conflict with other users
                 if (db.users.some(u => u.nisn === nisn && u.id_user !== idUser)) {
                     this.showToast('NISN sudah digunakan oleh siswa lain.', 'error');
                     return;
@@ -3330,7 +3250,6 @@
                 this.renderAdminSiswaTable();
                 this.showToast('Data siswa ' + nama + ' berhasil diperbarui.', 'success');
             } else {
-                // Create mode
                 if (db.users.some(u => u.nisn === nisn)) {
                     this.showToast('NISN sudah terdaftar.', 'error');
                     return;
@@ -3358,7 +3277,7 @@
             }
         },
 
-        // Alias for backwards compatibility if needed
+        // Alias kept for backwards compatibility.
         handleAdminAddSiswa(e) {
             this.handleAdminSaveSiswa(e);
         },
@@ -3382,7 +3301,6 @@
             this.showToast('Data siswa berhasil dihapus.', 'info');
         },
 
-        // Admin: Berita & Pengumuman (Live Filter & Drawer Publishing)
         renderAdminBeritaList() {
             const db = Store.get();
             const searchQuery = (document.getElementById('admin-search-berita')?.value || '').trim().toLowerCase();
@@ -3467,7 +3385,7 @@
             this.showToast('Rilis berita kesiswaan berhasil dipublikasikan ke Beranda.', 'success');
         },
 
-        // Alias for backwards compatibility if needed
+        // Alias kept for backwards compatibility.
         handleAdminAddBerita(e) {
             this.handleAdminSaveBerita(e);
         },
@@ -3492,7 +3410,6 @@
         }
     };
 
-    // Safe HTML Escaping
     function escapeHtml(str) {
         if (!str) return '';
         return String(str)
@@ -3503,7 +3420,6 @@
             .replace(/'/g, '&#039;');
     }
 
-    // Auto-init on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', () => {
         window.PresPorApp.init();
     });

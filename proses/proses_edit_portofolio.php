@@ -45,14 +45,12 @@ if (!$data) {
 
 $bukti = $data["bukti_portofolio"];
 
-// Periksa apakah ada pembaruan link atau text
 if (!empty($_POST["bukti_portofolio_link"])) {
     $bukti = trim($_POST["bukti_portofolio_link"]);
 } elseif (!empty($_POST["bukti_portofolio_text"])) {
     $bukti = trim($_POST["bukti_portofolio_text"]);
 }
 
-// Periksa apakah ada unggahan file baru
 if (
     isset($_FILES["bukti_portofolio"]) &&
     $_FILES["bukti_portofolio"]["error"] !== UPLOAD_ERR_NO_FILE
