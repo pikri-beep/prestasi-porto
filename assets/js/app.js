@@ -71,9 +71,9 @@
                         });
                     }
 
-                    // Upgrade or synchronize portofolio seed
-                    if (!parsed.portofolio || parsed.portofolio.length < INITIAL_SEED.portofolio.length || !parsed.portofolio[0]?.thumbnail) {
-                        parsed.portofolio = JSON.parse(JSON.stringify(INITIAL_SEED.portofolio));
+                    // Ensure portofolio array exists without wiping live DB items
+                    if (!Array.isArray(parsed.portofolio)) {
+                        parsed.portofolio = [];
                         updated = true;
                     }
 
@@ -127,7 +127,19 @@
         store: Store,
         session: Session,
 
+        getAvatarFallback(name) {
+            const initial = (name ? String(name).trim().charAt(0) : 'S').toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" fill="#0F172A"/><text x="50%" y="54%" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="#F8FAFC" text-anchor="middle" dominant-baseline="middle">${initial}</text></svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        },
+
         async init() {
+            // Immediate sync execution for backend pages to eliminate any layout glitch
+            const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
+            if (document.body.dataset.backend === 'true' && page === 'dashboard') {
+                this.renderDashboardPage();
+            }
+
             try {
                 const res = await fetch(this.getPath("api/get_data.php"));
                 if (res.ok) {
@@ -153,13 +165,13 @@
             this.setupEscapeListener();
 
             // Run page-specific logic
-            const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
             if (page === 'home' || document.getElementById('home-featured-prestasi')) this.renderHomePage();
             if (page === 'prestasi') this.renderPrestasiPage();
             if (page === 'portofolio') this.renderPortofolioPage();
             if (page === 'login') this.renderLoginPage();
-            if (page === 'dashboard') this.renderDashboardPage();
-            if (page === 'admin') this.renderAdminPage();
+            if (page === 'dashboard' && document.body.dataset.backend !== 'true') this.renderDashboardPage();
+            if (page === 'student-profile') this.renderStudentProfileView();
+            if (page === 'admin' && document.body.dataset.backend !== 'true') this.renderAdminPage();
         },
 
         ensureInitialized() {
@@ -224,14 +236,14 @@
             const navAuth = document.getElementById('nav-auth-container');
             const mobileAuth = document.getElementById('mobile-auth-container');
 
-            // Highlight active role pill in navbar switcher
+            // Highlight active role button in navbar switcher
             ['guest', 'user', 'admin'].forEach(r => {
                 const btn = document.getElementById('role-btn-' + r);
                 if (btn) {
                     if (sess.role === r) {
-                        btn.className = 'role-switch-btn px-2.5 py-1 rounded-full font-bold bg-slate-900 text-white shadow-xs';
+                        btn.className = 'role-switch-btn px-2.5 py-1 rounded-xl font-bold bg-slate-900 text-white shadow-xs';
                     } else {
-                        btn.className = 'role-switch-btn px-2.5 py-1 rounded-full font-bold text-slate-500 hover:text-slate-900 transition';
+                        btn.className = 'role-switch-btn px-2.5 py-1 rounded-xl font-bold text-slate-600 hover:text-slate-900 transition';
                     }
                 }
             });
@@ -240,7 +252,7 @@
             if (navRoleLinks) {
                 let roleHtml = '';
                 if (sess.role === 'admin') {
-                    roleHtml += `<a href="${this.getPath('admin/dashboard.php')}" class="px-3.5 py-2 rounded-full font-bold text-blue-900 bg-blue-100 border border-blue-200 transition">Panel Admin</a>`;
+                    roleHtml += `<a href="${this.getPath('admin/dashboard.php')}" class="px-3.5 py-2 rounded-xl font-bold text-blue-900 bg-blue-50 border border-blue-200 transition">Panel Admin</a>`;
                 }
                 navRoleLinks.innerHTML = roleHtml;
             }
@@ -254,29 +266,39 @@
                 mobileRoleLinks.innerHTML = mRoleHtml;
             }
 
-            // Update Auth Button / Clickable User Profile
+                        // Update Auth Button / Clickable User Profile
             if (navAuth) {
                 if (sess.role === 'guest' || !sess.user) {
                     navAuth.innerHTML = `
                         <a href="${this.getPath('auth/login.php')}" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs">
                             Masuk
                         </a>
+                        <a href="${this.getPath('auth/register.php')}" class="btn-tactile btn-tactile-white px-4 py-2 text-xs">
+                            Daftar
+                        </a>
                     `;
                 } else {
                     const u = sess.user;
                     const destination = u.role === 'admin' ? this.getPath('admin/dashboard.php') : this.getPath('siswa/dashboard.php');
+                    const defaultAvatar = this.getAvatarFallback(u.nama);
+                    let avatarSrc = u.pas_foto || '';
+                    if (avatarSrc && !avatarSrc.startsWith('http') && !avatarSrc.startsWith('data:')) {
+                        avatarSrc = this.getPath(avatarSrc);
+                    }
+                    if (!avatarSrc) avatarSrc = defaultAvatar;
+
                     navAuth.innerHTML = `
                         <div class="flex items-center gap-2">
-                            <a href="${destination}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 transition group" title="Buka Profil & Dashboard">
-                                <img src="${u.pas_foto}" alt="${u.nama}" class="w-7 h-7 rounded-full object-cover border border-slate-300">
+                            <a href="${destination}" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 transition group" title="Buka Profil & Dashboard">
+                                <img src="${avatarSrc}" onerror="this.src='${defaultAvatar}'" alt="${escapeHtml(u.nama)}" width="28" height="28" class="w-7 h-7 rounded-lg object-cover border border-slate-300">
                                 <div class="text-left text-xs pr-1">
-                                    <div class="font-extrabold text-slate-900 leading-tight group-hover:text-blue-900 transition">${u.nama}</div>
-                                    <div class="text-[10px] text-slate-500 font-mono">${u.role === 'admin' ? 'Admin' : 'NISN: ' + u.nisn}</div>
+                                    <div class="font-extrabold text-slate-900 leading-tight group-hover:text-blue-900 transition">${escapeHtml(u.nama)}</div>
+                                    <div class="text-[10px] text-slate-600 font-mono">${u.role === 'admin' ? 'Admin' : 'NISN: ' + escapeHtml(String(u.nisn))}</div>
                                 </div>
                             </a>
-                            <button type="button" onclick="PresPorApp.logout()" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition" title="Keluar">
+                            <a href="${this.getPath('auth/logout.php')}" class="inline-flex items-center justify-center w-10 h-10 text-slate-500 hover:text-rose-600 rounded-xl border border-slate-200 hover:border-rose-200 hover:bg-rose-50 transition shrink-0" title="Keluar">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            </button>
+                            </a>
                         </div>
                     `;
                 }
@@ -293,21 +315,28 @@
                 } else {
                     const u = sess.user;
                     const destination = u.role === 'admin' ? this.getPath('admin/dashboard.php') : this.getPath('siswa/dashboard.php');
+                    const defaultAvatar = this.getAvatarFallback(u.nama);
+                    let avatarSrc = u.pas_foto || '';
+                    if (avatarSrc && !avatarSrc.startsWith('http') && !avatarSrc.startsWith('data:')) {
+                        avatarSrc = this.getPath(avatarSrc);
+                    }
+                    if (!avatarSrc) avatarSrc = defaultAvatar;
+
                     mobileAuth.innerHTML = `
                         <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-2">
                             <a href="${destination}" class="flex items-center justify-between group">
                                 <div class="flex items-center gap-3">
-                                    <img src="${u.pas_foto}" alt="${u.nama}" class="w-10 h-10 rounded-full object-cover border-2 border-slate-300">
+                                    <img src="${avatarSrc}" onerror="this.src='${defaultAvatar}'" alt="${escapeHtml(u.nama)}" width="40" height="40" class="w-10 h-10 rounded-xl object-cover border-2 border-slate-300">
                                     <div class="text-xs">
-                                        <div class="font-extrabold text-slate-900 group-hover:text-blue-900 transition">${u.nama}</div>
-                                        <div class="text-slate-500 font-mono">${u.role === 'admin' ? 'Admin' : 'NISN: ' + u.nisn}</div>
+                                        <div class="font-extrabold text-slate-900 group-hover:text-blue-900 transition">${escapeHtml(u.nama)}</div>
+                                        <div class="text-slate-600 font-mono">${u.role === 'admin' ? 'Admin' : 'NISN: ' + escapeHtml(String(u.nisn))}</div>
                                     </div>
                                 </div>
-                                <span class="text-xs font-bold text-blue-900 bg-blue-100 px-3 py-1 rounded-full group-hover:bg-blue-200 transition">Buka Profil &rarr;</span>
+                                <span class="text-xs font-bold text-blue-900 bg-blue-100 px-3 py-1 rounded-lg group-hover:bg-blue-200 transition">Buka Profil</span>
                             </a>
-                            <button type="button" onclick="PresPorApp.logout()" class="w-full mt-2 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition text-center">
+                            <a href="${this.getPath('auth/logout.php')}" class="block w-full mt-2 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition text-center">
                                 Keluar Akun
-                            </button>
+                            </a>
                         </div>
                     `;
                 }
@@ -332,190 +361,183 @@
             this.searchNISN(input.value.trim());
         },
 
-        searchNISN(query) {
-            const db = Store.get();
-            const normalizedQuery = query.toLowerCase().trim();
-            const student = db.users.find(u => 
-                (u.role === 'user') && (u.nisn.toLowerCase() === normalizedQuery || u.nama.toLowerCase().includes(normalizedQuery))
-            );
-
+        async searchNISN(query) {
             const modal = document.getElementById('modal-nisn');
             const modalBody = document.getElementById('modal-nisn-body');
             if (!modal || !modalBody) return;
 
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            modalBody.innerHTML = `
+                <div class="py-12 text-center space-y-3">
+                    <div class="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                    <p class="text-xs text-slate-500 font-medium">Mencari data siswa di database...</p>
+                </div>
+            `;
+
+            let users = [];
+            let prestasiList = [];
+            let portofolioList = [];
+
+            try {
+                const res = await fetch(this.getPath('api/get_data.php'));
+                const apiData = await res.json();
+                if (apiData.success) {
+                    users = apiData.users || [];
+                    prestasiList = apiData.prestasi || [];
+                    portofolioList = apiData.portofolio || [];
+                }
+            } catch (err) {
+                console.warn('Fallback ke local storage store:', err);
+                const db = Store.get();
+                users = db.users || [];
+                prestasiList = db.prestasi || [];
+                portofolioList = db.portofolio || [];
+            }
+
+            const normalizedQuery = String(query || '').toLowerCase().trim();
+            const student = users.find(u => 
+                String(u.nisn || '').toLowerCase() === normalizedQuery || 
+                String(u.nama || '').toLowerCase().includes(normalizedQuery)
+            );
+
             if (!student) {
                 modalBody.innerHTML = `
                     <div class="py-12 text-center space-y-3">
-                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 mx-auto flex items-center justify-center">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         </div>
                         <h4 class="text-base font-bold text-slate-800">Data Siswa Tidak Ditemukan</h4>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                            Tidak ditemukan siswa dengan kata kunci "<span class="font-mono text-slate-700">${escapeHtml(query)}</span>". Pastikan nomor NISN 10-digit terdaftar resmi.
+                        <p class="text-xs text-slate-600 max-w-sm mx-auto">
+                            Tidak ditemukan siswa dengan kata kunci "<span class="font-mono text-slate-800">${escapeHtml(query)}</span>". Pastikan nomor NISN 10-digit terdaftar resmi.
                         </p>
                     </div>
                 `;
-            } else {
-                const sess = Session.get();
-                const isPrivileged = sess && (sess.role === 'admin' || (sess.user && sess.user.nisn === student.nisn));
-                const validatedPrestasi = db.prestasi.filter(p => p.nisn === student.nisn && p.status === 'validated');
-                const portofolios = db.portofolio.filter(p => p.nisn === student.nisn);
-                const handleSlug = student.nama.toLowerCase().replace(/\s+/g, '-');
-
-                // Build Combined Featured Works Rows (Excel / GitHub Style)
-                const featuredItems = [
-                    ...validatedPrestasi.map(p => ({
-                        title: p.prestasi,
-                        category: `Prestasi (${p.bidang_prestasi})`,
-                        date: p.tanggal || '2024',
-                        btnText: 'Lihat Sertifikat',
-                        btnAction: `PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${p.bukti_prestasi}')`
-                    })),
-                    ...portofolios.map(p => ({
-                        title: p.portofolio,
-                        category: `Portofolio (${p.tipe_bukti.toUpperCase()})`,
-                        date: 'Terbit',
-                        btnText: 'Buka Karya',
-                        btnAction: `PresPorApp.openEvidence('${escapeHtml(p.portofolio)}', '${escapeHtml(p.tipe_bukti)}', '${escapeHtml(p.bukti_portofolio)}')`
-                    }))
-                ];
-
-                let featuredRowsHtml = '';
-                if (featuredItems.length === 0) {
-                    featuredRowsHtml = `
-                        <tr>
-                            <td colspan="3" class="py-4 text-center text-xs text-slate-500 italic">Belum ada catatan prestasi atau portofolio publik.</td>
-                        </tr>
-                    `;
-                } else {
-                    featuredRowsHtml = featuredItems.map(item => `
-                        <tr>
-                            <td class="font-bold text-slate-900">${escapeHtml(item.title)}</td>
-                            <td class="text-slate-600 text-xs whitespace-nowrap">
-                                <span class="font-mono text-[11px] font-semibold">${escapeHtml(item.category)}</span>
-                            </td>
-                            <td class="whitespace-nowrap text-right">
-                                <button 
-                                    type="button" 
-                                    onclick="${item.btnAction}"
-                                    class="btn-tactile btn-tactile-white px-3 py-1 text-xs font-bold"
-                                >
-                                    ${item.btnText}
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('');
-                }
-
-                modalBody.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
-                        
-                        <!-- Left Sidebar Column: Large Avatar, Info, Action Button -->
-                        <div class="md:col-span-4 lg:col-span-4 space-y-4 text-center md:text-left">
-                            <div class="relative inline-block w-40 h-40 sm:w-48 sm:h-48 mx-auto md:mx-0">
-                                <img 
-                                    src="${student.pas_foto}" 
-                                    alt="${escapeHtml(student.nama)}" 
-                                    class="w-full h-full rounded-full object-cover border-4 border-slate-300 shadow-sm"
-                                >
-                                <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-slate-900 border-2 border-white flex items-center justify-center text-sm shadow-sm" title="Status Akun Terdaftar">
-                                    🎓
-                                </div>
-                            </div>
-
-                            <div class="space-y-1">
-                                <h3 class="text-xl font-black text-slate-900 leading-tight">${escapeHtml(student.nama)}</h3>
-                                <div class="text-xs font-mono text-slate-500 font-bold">${isPrivileged ? `@${escapeHtml(student.nisn)}` : `@${handleSlug}`}</div>
-                            </div>
-
-                            <button 
-                                type="button" 
-                                class="btn-tactile btn-tactile-white w-full py-2 text-xs font-bold pointer-events-none"
-                            >
-                                Siswa Terdaftar Aktif
-                            </button>
-
-                            <div class="space-y-2 text-xs text-slate-600 font-medium pt-2 border-t border-slate-200">
-                                <div class="flex items-center justify-center md:justify-start gap-2">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                                    <span>Kelas ${escapeHtml(student.kelas)}</span>
-                                </div>
-                                <div class="flex items-center justify-center md:justify-start gap-2">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                                    <span class="truncate">${escapeHtml(student.gmail)}</span>
-                                </div>
-                                <div class="flex items-center justify-center md:justify-start gap-2">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                    <span>${escapeHtml(student.alamat)}</span>
-                                </div>
-                                ${isPrivileged ? `
-                                    <div class="flex items-center justify-center md:justify-start gap-2 font-mono">
-                                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                                        <span>NISN: <strong class="text-slate-900">${escapeHtml(student.nisn)}</strong></span>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
-
-                        <!-- Right Main Column: README Profile Container -->
-                        <div class="md:col-span-8 lg:col-span-8 space-y-4">
-                            <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
-                                <!-- Header Tab -->
-                                <div class="bg-slate-100 px-4 py-2.5 border-b-2 border-slate-300 flex items-center justify-between font-mono text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>
-                                        <span>${handleSlug} / README.md</span>
-                                    </div>
-                                    <span class="text-slate-500 text-[11px] font-bold">DIREKTORI RESMI</span>
-                                </div>
-
-                                <!-- README Content Body -->
-                                <div class="p-5 sm:p-6 space-y-5">
-
-                                    <!-- Heading & Summary -->
-                                    <div class="space-y-1.5">
-                                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
-                                            @${escapeHtml(student.nama)}
-                                        </h3>
-                                        <p class="text-xs text-slate-600 leading-relaxed">
-                                            Siswa aktif kelas ${escapeHtml(student.kelas)} SMK Negeri 1. Berfokus pada pengembangan portofolio mandiri dan keikutsertaan kompetisi kesiswaan.
-                                        </p>
-                                        <div class="pt-1 text-[11px] font-mono text-slate-500 font-bold uppercase tracking-wider">
-                                            KELAS ${escapeHtml(student.kelas)} &bull; Portofolio Digital &bull; Prestasi Terverifikasi
-                                        </div>
-                                    </div>
-
-                                    <!-- Featured Works Section -->
-                                    <div class="pt-3 border-t border-slate-200 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <h4 class="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">Featured Works (${featuredItems.length})</h4>
-                                        </div>
-                                        <div class="overflow-x-auto rounded-xl border border-slate-200">
-                                            <table class="table-excel text-xs">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Prestasi / Portofolio</th>
-                                                        <th>Kategori</th>
-                                                        <th class="text-right">Aksi</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    ${featuredRowsHtml}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                `;
+                return;
             }
 
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
+            const sess = Session.get();
+            const isPrivileged = sess && (sess.role === 'admin' || (sess.user && String(sess.user.nisn) === String(student.nisn)));
+            const validatedPrestasi = prestasiList.filter(p => (String(p.nisn) === String(student.nisn) || p.id_user === student.id_user));
+            const portofolios = portofolioList.filter(p => (String(p.nisn) === String(student.nisn) || p.id_user === student.id_user));
+            const handleSlug = String(student.nama).toLowerCase().replace(/\s+/g, '-');
+
+            let pasFoto = student.pas_foto || '';
+            if (pasFoto && !pasFoto.startsWith('http') && !pasFoto.startsWith('data:')) {
+                pasFoto = this.getPath(pasFoto);
+            }
+            if (!pasFoto) {
+                pasFoto = this.getAvatarFallback(student.nama);
+            }
+
+            const featuredItems = [
+                ...validatedPrestasi.map(p => {
+                    let b = p.bukti_prestasi || '';
+                    if (b && !b.startsWith('http')) b = this.getPath('uploads/bukti_prestasi/' + b);
+                    return {
+                        title: p.prestasi,
+                        category: p.bidang_prestasi || 'Prestasi',
+                        date: p.tanggal || '',
+                        btnText: 'Lihat Bukti',
+                        btnAction: `PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${b}')`
+                    };
+                }),
+                ...portofolios.map(p => {
+                    let b = p.bukti_portofolio || '';
+                    if (b && !b.startsWith('http') && p.tipe_bukti !== 'link') b = this.getPath('uploads/portofolio/' + b);
+                    return {
+                        title: p.portofolio,
+                        category: 'Portofolio',
+                        date: '',
+                        btnText: 'Buka Karya',
+                        btnAction: `PresPorApp.openEvidence('${escapeHtml(p.portofolio)}', '${escapeHtml(p.tipe_bukti || 'img')}', '${escapeHtml(b)}')`
+                    };
+                })
+            ];
+
+            let featuredRowsHtml = '';
+            if (featuredItems.length === 0) {
+                featuredRowsHtml = `
+                    <tr>
+                        <td colspan="3" class="py-4 text-center text-xs text-slate-500 italic">Belum ada catatan prestasi atau portofolio publik.</td>
+                    </tr>
+                `;
+            } else {
+                featuredRowsHtml = featuredItems.map(item => `
+                    <tr>
+                        <td class="font-bold text-slate-900">${escapeHtml(item.title)}</td>
+                        <td class="text-slate-600 text-xs whitespace-nowrap">
+                            <span class="font-mono text-[11px] font-semibold">${escapeHtml(item.category)}</span>
+                        </td>
+                        <td class="whitespace-nowrap text-right">
+                            <button 
+                                type="button" 
+                                onclick="${item.btnAction}"
+                                class="btn-tactile btn-tactile-white px-3 py-1 text-xs font-bold"
+                            >
+                                ${item.btnText}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            modalBody.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
+                    <div class="md:col-span-4 lg:col-span-4 space-y-4 text-center md:text-left">
+                        <div class="relative inline-block w-40 h-40 sm:w-48 sm:h-48 mx-auto md:mx-0">
+                            <img 
+                                src="${pasFoto}" 
+                                alt="${escapeHtml(student.nama)}" 
+                                width="192"
+                                height="192"
+                                onerror="this.src='${this.getAvatarFallback(student.nama)}'"
+                                class="w-full h-full rounded-2xl object-cover border-4 border-slate-300 shadow-sm"
+                            >
+                        </div>
+
+                        <div class="space-y-1">
+                            <h3 class="text-xl font-black text-slate-900 leading-tight">${escapeHtml(student.nama)}</h3>
+                            <div class="text-xs font-mono text-slate-600 font-bold">${isPrivileged ? `@${escapeHtml(student.nisn)}` : `@${handleSlug}`}</div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs space-y-1.5 font-medium">
+                            <div class="flex justify-between"><span class="text-slate-600">Kelas:</span><span class="font-bold text-slate-800">${escapeHtml(student.kelas || '-')}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-600">Prestasi:</span><span class="font-bold text-slate-800">${validatedPrestasi.length} Prestasi</span></div>
+                            <div class="flex justify-between"><span class="text-slate-600">Portofolio:</span><span class="font-bold text-slate-800">${portofolios.length} Karya</span></div>
+                        </div>
+
+                        <a 
+                            href="${this.getPath('profil.php')}?nisn=${encodeURIComponent(student.nisn)}"
+                            class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs font-bold"
+                        >
+                            Lihat Profil Siswa
+                        </a>
+                    </div>
+
+                    <div class="md:col-span-8 lg:col-span-8 space-y-4">
+                        <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2">
+                            <h4 class="text-sm font-black text-slate-900">Sorotan Karya &amp; Prestasi Terverifikasi</h4>
+                            <span class="text-[11px] font-mono font-bold text-slate-600">${featuredItems.length} Catatan</span>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="table-excel text-xs min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Judul Prestasi / Karya</th>
+                                        <th>Kategori / Bidang</th>
+                                        <th class="text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${featuredRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
         },
 
         closeNISNModal() {
@@ -526,6 +548,30 @@
             }
         },
 
+        renderPdfEvidenceBox(url) {
+            const safeUrl = escapeHtml(url);
+            const fileName = String(url || '').split('/').pop() || 'dokumen-bukti.pdf';
+            return `
+                <div class="p-6 bg-slate-50 rounded-xl border-2 border-slate-200 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-700 mx-auto flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-bold text-slate-900">Dokumen Bukti Berformat PDF</h4>
+                        <p class="text-xs text-slate-600 font-mono break-all">${escapeHtml(fileName)}</p>
+                    </div>
+                    <div class="pt-1 flex items-center justify-center gap-2">
+                        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition">
+                            Buka Berkas PDF
+                        </a>
+                        <a href="${safeUrl}" download class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 bg-white border-2 border-slate-200 rounded-xl hover:bg-slate-100 transition">
+                            Unduh
+                        </a>
+                    </div>
+                </div>
+            `;
+        },
+
         // Universal Evidence Modal (Sertifikat / Karya)
         openEvidence(title, type, src) {
             const modal = document.getElementById('modal-evidence');
@@ -534,15 +580,18 @@
             if (!modal || !titleEl || !bodyEl) return;
 
             titleEl.textContent = title;
+            const rawSrc = String(src || '').trim();
+            const isPdf = rawSrc.toLowerCase().split('?')[0].endsWith('.pdf');
 
-            if (type === 'img' || type === 'screenshot') {
+            if (isPdf) {
+                bodyEl.innerHTML = this.renderPdfEvidenceBox(rawSrc);
+            } else if (type === 'img' || type === 'screenshot') {
                 bodyEl.innerHTML = `
                     <div class="space-y-3">
-                        <img src="${src}" alt="${title}" class="w-full max-h-[60vh] object-contain rounded-lg border border-slate-200 bg-slate-900">
+                        <img src="${escapeHtml(rawSrc)}" alt="${escapeHtml(title)}" width="640" height="360" class="w-full max-h-[60vh] object-contain rounded-lg border border-slate-200 bg-slate-900">
                         <div class="text-right">
-                            <a href="${src}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+                            <a href="${escapeHtml(rawSrc)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
                                 Buka Ukuran Penuh (Resolusi Asli)
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </a>
                         </div>
                     </div>
@@ -550,14 +599,14 @@
             } else if (type === 'link') {
                 bodyEl.innerHTML = `
                     <div class="py-6 text-center space-y-4">
-                        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-700 mx-auto flex items-center justify-center">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 mx-auto flex items-center justify-center">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         </div>
                         <div class="space-y-1">
                             <h4 class="text-sm font-bold text-slate-900">Tautan Repositori / Demo Eksternal</h4>
-                            <p class="text-xs text-slate-500 font-mono break-all">${escapeHtml(src)}</p>
+                            <p class="text-xs text-slate-600 font-mono break-all">${escapeHtml(src)}</p>
                         </div>
-                        <a href="${src}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-900 rounded-lg hover:bg-blue-800 transition">
+                        <a href="${src}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-900 rounded-xl hover:bg-blue-800 transition">
                             Kunjungi Tautan Sekarang
                         </a>
                     </div>
@@ -566,8 +615,8 @@
                 // text type
                 bodyEl.innerHTML = `
                     <div class="space-y-2">
-                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ringkasan Dokumen Teknis:</div>
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed font-mono whitespace-pre-wrap">
+                        <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Ringkasan Dokumen Teknis:</div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed font-mono whitespace-pre-wrap">
                             ${escapeHtml(src)}
                         </div>
                     </div>
@@ -605,7 +654,7 @@
             const author = db.users.find(u => u.nisn === item.nisn) || {
                 nama: item.nama,
                 kelas: item.kelas,
-                pas_foto: item.pas_foto || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces',
+                pas_foto: item.pas_foto || this.getAvatarFallback(item.nama),
                 nisn: item.nisn,
                 alamat: 'Siswa SMK Negeri 1'
             };
@@ -623,15 +672,15 @@
 
             let previewMediaHtml = '';
             if (item.tipe_bukti === 'img' || item.tipe_bukti === 'screenshot') {
-                const imgSrc = item.bukti_portofolio || item.thumbnail;
+                const rawImg = item.bukti_portofolio || item.thumbnail || '';
+                const imgSrc = (rawImg.startsWith('http') || rawImg.startsWith('data:')) ? rawImg : this.getPath(rawImg);
                 previewMediaHtml = `
                     <div class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-slate-900 group relative">
-                        <img src="${imgSrc}" alt="${escapeHtml(item.portofolio)}" class="w-full max-h-[50vh] object-contain mx-auto">
-                        <div class="p-3 bg-slate-900/90 flex items-center justify-between text-xs text-white">
-                            <span class="font-mono text-[11px] text-slate-400">Pratinjau Artefak Visual</span>
+                        <img src="${imgSrc}" alt="${escapeHtml(item.portofolio)}" width="640" height="360" class="w-full max-h-[50vh] object-contain mx-auto">
+                        <div class="p-3 bg-slate-900 flex items-center justify-between text-xs text-white">
+                            <span class="font-mono text-[11px] text-slate-300">Pratinjau Artefak Visual</span>
                             <a href="${imgSrc}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-blue-300 hover:text-white font-bold transition">
-                                <span>Buka Resolusi Penuh</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                <span>Buka Ukuran Penuh (Resolusi Asli)</span>
                             </a>
                         </div>
                     </div>
@@ -640,23 +689,23 @@
                 previewMediaHtml = `
                     <div class="p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-blue-100 border-2 border-blue-300 text-blue-900 flex items-center justify-center shrink-0">
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 border-2 border-blue-300 text-blue-900 flex items-center justify-center shrink-0">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </div>
                             <div>
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Tautan Repositori / Demo Eksternal</h4>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Tautan Repositori / Demo Eksternal</h4>
                                 <p class="text-xs font-mono font-bold text-slate-900 break-all">${escapeHtml(item.bukti_portofolio)}</p>
                             </div>
                         </div>
                         <a href="${escapeHtml(item.bukti_portofolio)}" target="_blank" rel="noopener noreferrer" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs shrink-0 whitespace-nowrap">
-                            Kunjungi Repositori &rarr;
+                            Kunjungi Repositori
                         </a>
                     </div>
                 `;
             } else {
                 previewMediaHtml = `
                     <div class="space-y-2">
-                        <div class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">Ringkasan Laporan Teknis:</div>
+                        <div class="text-[11px] font-mono font-bold text-slate-600 uppercase tracking-wider">Ringkasan Laporan Teknis:</div>
                         <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 text-xs text-slate-700 leading-relaxed font-mono whitespace-pre-wrap">
                             ${escapeHtml(item.bukti_portofolio)}
                         </div>
@@ -666,17 +715,14 @@
 
             bodyEl.innerHTML = `
                 <div class="space-y-5">
-                    <!-- Badges & Date -->
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- Metadata & Verification -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${getCategoryBadge(item.kategori)}">
-                                ${escapeHtml(item.kategori || 'Portofolio Siswa')}
-                            </span>
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                                ${escapeHtml(formatBadge)}
-                            </span>
+                            <span class="font-bold text-slate-800">${escapeHtml(item.kategori || 'Portofolio Siswa')}</span>
+                            <span class="text-slate-400">&bull;</span>
+                            <span class="font-mono text-[11px] font-bold uppercase text-slate-600">${escapeHtml(formatBadge)}</span>
                         </div>
-                        <span class="font-mono text-xs font-bold text-slate-400">
+                        <span class="font-mono text-xs font-bold text-emerald-700">
                             ${escapeHtml(item.tanggal || 'Terverifikasi')}
                         </span>
                     </div>
@@ -691,7 +737,7 @@
 
                     <!-- Project Narrative / Description -->
                     <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200">
-                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">Narasi Proyek &amp; Artefak Kompetensi:</h4>
+                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600">Narasi Proyek &amp; Artefak Kompetensi:</h4>
                         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                             ${escapeHtml(item.deskripsi || 'Artefak karya yang dihasilkan sebagai bagian dari kurikulum kejuruan dan asesmen portofolio mandiri siswa.')}
                         </p>
@@ -700,10 +746,10 @@
                     <!-- Student Author Card -->
                     <div class="p-4 rounded-2xl bg-white border-2 border-slate-300 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <img src="${author.pas_foto}" alt="${escapeHtml(author.nama)}" class="w-12 h-12 rounded-2xl object-cover border-2 border-slate-300 shrink-0">
+                            <img src="${author.pas_foto}" alt="${escapeHtml(author.nama)}" width="48" height="48" class="w-12 h-12 rounded-xl object-cover border-2 border-slate-300 shrink-0">
                             <div>
                                 <h3 class="text-sm font-black text-slate-900 leading-tight">${escapeHtml(author.nama)}</h3>
-                                <div class="text-xs text-slate-500 font-mono mt-0.5">
+                                <div class="text-xs text-slate-600 font-mono mt-0.5">
                                     <span>NISN: ${escapeHtml(author.nisn)}</span> &bull; 
                                     <span class="font-bold text-slate-700">Kelas ${escapeHtml(author.kelas)}</span>
                                 </div>
@@ -714,7 +760,7 @@
                             onclick="PresPorApp.closePortfolioDetail(); PresPorApp.searchNISN('${escapeHtml(author.nisn)}');"
                             class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold shrink-0 self-stretch sm:self-auto"
                         >
-                            Lihat Profil Lengkap Siswa &rarr;
+                            Lihat Profil Lengkap Siswa
                         </button>
                     </div>
                 </div>
@@ -792,17 +838,6 @@
         prestasiPage: 1,
         prestasiPageSize: 10,
 
-        mascotQuoteIndex: 0,
-        mascotQuotes: [
-            'Lagi sibuk verifikasi berkas...',
-            'Sebentar ya, lagi kurasi data!',
-            'Admin mode ON: Keyboard berasap!',
-            'Ketik NISN di sebelah kanan ya!',
-            'Data juara tervalidasi!',
-            'Ngopi dulu sambil rekap prestasi...',
-            '100% data resmi kesiswaan!'
-        ],
-
         pokeMascot() {
             const figure = document.getElementById('pixel-mascot-figure');
             const hands = document.getElementById('pixel-mascot-hands');
@@ -827,9 +862,8 @@
                 }, 560);
             }
 
-            if (bubbleText && this.mascotQuotes && this.mascotQuotes.length > 0) {
-                this.mascotQuoteIndex = (this.mascotQuoteIndex + 1) % this.mascotQuotes.length;
-                bubbleText.textContent = this.mascotQuotes[this.mascotQuoteIndex];
+            if (bubbleText) {
+                bubbleText.textContent = 'Ketik NISN di sebelah kanan ya!';
             }
 
             if (bubble) {
@@ -889,16 +923,6 @@
                 return;
             }
 
-            const getBadgeColor = (bidangName) => {
-                switch(bidangName) {
-                    case 'Teknologi/IT': return 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
-                    case 'Sains': return 'bg-[#FFE4EC] text-[#9D174D] border-[#FF8DA1]';
-                    case 'Seni': return 'bg-[#FFF275] text-[#1E293B] border-[#FDE047]';
-                    case 'Olahraga': return 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
-                    default: return 'bg-slate-100 text-slate-700 border-slate-300';
-                }
-            };
-
             // Render clean Excel spreadsheet format for desktop & streamlined stacked view for mobile
             listContainer.innerHTML = `
                 <!-- Desktop Spreadsheet Table View (>= md) -->
@@ -909,7 +933,6 @@
                                 <th class="w-32 whitespace-nowrap">Tanggal</th>
                                 <th class="whitespace-nowrap">Nama Siswa</th>
                                 <th class="whitespace-nowrap">Kelas</th>
-                                <th class="whitespace-nowrap">Bidang</th>
                                 <th>Capaian Prestasi</th>
                                 <th class="w-24 text-center whitespace-nowrap">Aksi</th>
                             </tr>
@@ -917,14 +940,9 @@
                         <tbody>
                             ${pageItems.map(p => `
                                 <tr>
-                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '28 Okt 2024')}</td>
+                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '-')}</td>
                                     <td class="font-bold text-slate-900 whitespace-nowrap">${escapeHtml(p.nama)}</td>
                                     <td class="text-slate-600 font-medium whitespace-nowrap">${escapeHtml(p.kelas)}</td>
-                                    <td class="whitespace-nowrap">
-                                        <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold border ${getBadgeColor(p.bidang_prestasi)}">
-                                            ${escapeHtml(p.bidang_prestasi)}
-                                        </span>
-                                    </td>
                                     <td class="font-semibold text-slate-800">${escapeHtml(p.prestasi)}</td>
                                     <td class="text-center whitespace-nowrap">
                                         <button 
@@ -946,11 +964,8 @@
                     ${pageItems.map(p => `
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${getBadgeColor(p.bidang_prestasi)}">
-                                    ${escapeHtml(p.bidang_prestasi)}
-                                </span>
-                                <span class="font-mono text-[11px] font-semibold text-slate-400">
-                                    ${escapeHtml(p.tanggal || '28 Okt 2024')}
+                                <span class="font-mono text-[11px] font-semibold text-slate-600">
+                                    ${escapeHtml(p.tanggal || '-')}
                                 </span>
                             </div>
                             <h3 class="text-sm font-bold text-slate-900 leading-snug">
@@ -959,7 +974,7 @@
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
                                 <div class="text-xs">
                                     <span class="font-bold text-slate-800">${escapeHtml(p.nama)}</span>
-                                    <span class="text-slate-400 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
+                                    <span class="text-slate-600 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
                                 </div>
                                 <button 
                                     type="button" 
@@ -989,7 +1004,7 @@
                 const nextDisabled = this.homePrestasiPage === totalPages;
 
                 paginationContainer.innerHTML = `
-                    <div class="text-xs font-bold text-slate-500 font-mono text-center sm:text-left">
+                    <div class="text-xs font-bold text-slate-600 font-mono text-center sm:text-left">
                         Menampilkan ${startIndex + 1}-${endIndex} dari ${totalItems} data prestasi
                     </div>
                     <div class="flex items-center justify-center sm:justify-end gap-1.5 flex-wrap">
@@ -999,7 +1014,7 @@
                             class="btn-tactile btn-tactile-white px-3 py-1.5 text-xs font-bold ${prevDisabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}"
                             ${prevDisabled ? 'disabled' : ''}
                         >
-                            &larr; Sebelumnya
+                            Sebelumnya
                         </button>
                         <div class="flex items-center gap-1 mx-1">
                             ${pagesHtml}
@@ -1010,7 +1025,7 @@
                             class="btn-tactile btn-tactile-white px-3 py-1.5 text-xs font-bold ${nextDisabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}"
                             ${nextDisabled ? 'disabled' : ''}
                         >
-                            Selanjutnya &rarr;
+                            Selanjutnya
                         </button>
                     </div>
                 `;
@@ -1031,6 +1046,45 @@
             const isPrivileged = sess && (sess.role === 'admin' || (sess.user && sess.user.nisn === item.nisn));
             const handleSlug = item.nama.toLowerCase().replace(/\s+/g, '-');
 
+            let pasFoto = item.pas_foto || '';
+            if (pasFoto && !pasFoto.startsWith('http') && !pasFoto.startsWith('data:')) {
+                pasFoto = this.getPath(pasFoto);
+            }
+            if (!pasFoto) {
+                pasFoto = this.getAvatarFallback(item.nama);
+            }
+
+            const buktiRaw = String(item.bukti_prestasi || '').trim();
+            const buktiUrl = (buktiRaw && !buktiRaw.startsWith('http') && !buktiRaw.startsWith('data:'))
+                ? this.getPath(buktiRaw)
+                : buktiRaw;
+            const isBuktiPdf = buktiUrl.toLowerCase().split('?')[0].endsWith('.pdf');
+            const buktiSectionHtml = isBuktiPdf
+                ? `
+                    <div class="space-y-2 pt-2 border-t border-slate-200">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                            <span>Dokumen Bukti Sertifikat</span>
+                            <a href="${escapeHtml(buktiUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">
+                                Buka Ukuran Penuh (PDF)
+                            </a>
+                        </div>
+                        ${this.renderPdfEvidenceBox(buktiUrl)}
+                    </div>
+                `
+                : `
+                    <div class="space-y-2 pt-2 border-t border-slate-200">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                            <span>Dokumen Bukti Sertifikat</span>
+                            <a href="${escapeHtml(buktiUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">
+                                Buka Ukuran Penuh (Resolusi Asli)
+                            </a>
+                        </div>
+                        <div class="rounded-xl border-2 border-slate-300 overflow-hidden bg-slate-950">
+                            <img src="${escapeHtml(buktiUrl)}" alt="${escapeHtml(item.prestasi)}" width="640" height="360" class="w-full max-h-[360px] object-contain">
+                        </div>
+                    </div>
+                `;
+
             titleEl.textContent = 'Kartu Prestasi Siswa : ' + item.nama;
             bodyEl.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
@@ -1039,18 +1093,18 @@
                     <div class="md:col-span-4 lg:col-span-4 space-y-4 text-center md:text-left">
                         <div class="relative inline-block w-40 h-40 sm:w-48 sm:h-48 mx-auto md:mx-0">
                             <img 
-                                src="${item.pas_foto}" 
+                                src="${pasFoto}" 
                                 alt="${escapeHtml(item.nama)}" 
-                                class="w-full h-full rounded-full object-cover border-4 border-slate-300 shadow-sm"
+                                width="192"
+                                height="192"
+                                onerror="this.src='${this.getAvatarFallback(item.nama)}'"
+                                class="w-full h-full rounded-2xl object-cover border-4 border-slate-300 shadow-sm"
                             >
-                            <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-slate-900 border-2 border-white flex items-center justify-center text-sm shadow-sm" title="Peraih Prestasi">
-                                🏆
-                            </div>
                         </div>
 
                         <div class="space-y-1">
                             <h3 class="text-xl font-black text-slate-900 leading-tight">${escapeHtml(item.nama)}</h3>
-                            <div class="text-xs font-mono text-slate-500 font-bold">${isPrivileged ? `@${escapeHtml(item.nisn)}` : `@${handleSlug}`}</div>
+                            <div class="text-xs font-mono text-slate-600 font-bold">${isPrivileged ? `@${escapeHtml(item.nisn)}` : `@${handleSlug}`}</div>
                         </div>
 
                         <button 
@@ -1061,22 +1115,18 @@
                             Buka Profil Siswa
                         </button>
 
-                        <div class="space-y-2 text-xs text-slate-600 font-medium pt-2 border-t border-slate-200">
+                        <div class="space-y-2 text-xs text-slate-700 font-medium pt-2 border-t border-slate-200">
                             <div class="flex items-center justify-center md:justify-start gap-2">
-                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
                                 <span>Kelas ${escapeHtml(item.kelas)}</span>
                             </div>
                             <div class="flex items-center justify-center md:justify-start gap-2 font-mono">
-                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                                 <span>${escapeHtml(item.tanggal || '28 Okt 2024')}</span>
-                            </div>
-                            <div class="flex items-center justify-center md:justify-start gap-2">
-                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
-                                <span>Bidang: ${escapeHtml(item.bidang_prestasi)}</span>
                             </div>
                             ${isPrivileged ? `
                                 <div class="flex items-center justify-center md:justify-start gap-2 font-mono">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                                     <span>NISN: <strong class="text-slate-900">${escapeHtml(item.nisn)}</strong></span>
                                 </div>
                             ` : ''}
@@ -1087,33 +1137,15 @@
                     <div class="md:col-span-8 lg:col-span-8 space-y-4">
                         <div class="rounded-2xl border-2 border-slate-300 bg-white shadow-xs p-6 space-y-4">
                             
-                            <!-- Header: Judul Prestasi & Status Badge -->
+                            <!-- Header: Judul Prestasi -->
                             <div class="space-y-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]">
-                                        <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span> Tervalidasi Resmi
-                                    </span>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E0F2FE] text-[#0369A1] border border-[#7DD3FC]">
-                                        Bidang: ${escapeHtml(item.bidang_prestasi)}
-                                    </span>
-                                </div>
                                 <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                                     ${escapeHtml(item.prestasi)}
                                 </h3>
                             </div>
 
                             <!-- Dokumen Bukti Sertifikat Besar -->
-                            <div class="space-y-2 pt-2 border-t border-slate-200">
-                                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-                                    <span>Dokumen Bukti Sertifikat</span>
-                                    <a href="${item.bukti_prestasi}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">
-                                        Buka Ukuran Asli &rarr;
-                                    </a>
-                                </div>
-                                <div class="rounded-xl border-2 border-slate-300 overflow-hidden bg-slate-950">
-                                    <img src="${item.bukti_prestasi}" alt="${escapeHtml(item.prestasi)}" class="w-full max-h-[360px] object-contain">
-                                </div>
-                            </div>
+                            ${buktiSectionHtml}
 
                         </div>
                     </div>
@@ -1128,6 +1160,11 @@
         // --- PAGE 2: PRESTASI PUBLIK LOGIC (Clean Spreadsheet Directory) ---
         renderPrestasiPage() {
             this.filterPrestasi();
+            const urlParams = new URLSearchParams(window.location.search);
+            const openId = urlParams.get('id');
+            if (openId) {
+                this.openPrestasiDetail(openId);
+            }
         },
 
         togglePrestasiFilterExpand() {
@@ -1180,10 +1217,10 @@
             }
 
             const kelas = document.getElementById('filter-kelas')?.value || 'semua';
-            const bidang = document.getElementById('filter-bidang')?.value || 'semua';
+            const tahun = document.getElementById('filter-tahun')?.value || 'semua';
 
             // Filter active status & indicator
-            const isFilterActive = (kelas !== 'semua' || bidang !== 'semua');
+            const isFilterActive = (kelas !== 'semua' || tahun !== 'semua');
             const indicator = document.getElementById('filter-active-indicator');
             if (indicator) {
                 indicator.classList.toggle('hidden', !isFilterActive);
@@ -1193,21 +1230,27 @@
                 filterStatus.textContent = isFilterActive ? 'Filter aktif diterapkan' : 'Semua data ditampilkan';
             }
 
+            const matchKelas = (k, target) => {
+                const up = (k || '').trim().toUpperCase();
+                const tgt = target.toUpperCase();
+                return up === tgt || up.startsWith(tgt + ' ');
+            };
+
             // Filter only validated achievements for public directory
             let results = db.prestasi.filter(p => p.status === 'validated');
 
             if (kelas !== 'semua') {
-                results = results.filter(p => p.kelas === kelas);
+                results = results.filter(p => matchKelas(p.kelas, kelas));
             }
-            if (bidang !== 'semua') {
-                results = results.filter(p => p.bidang_prestasi === bidang);
+            if (tahun !== 'semua') {
+                results = results.filter(p => (p.tanggal || '').startsWith(tahun));
             }
             if (keyword) {
                 results = results.filter(p => 
-                    p.prestasi.toLowerCase().includes(keyword) ||
-                    p.nama.toLowerCase().includes(keyword) ||
-                    p.nisn.includes(keyword) ||
-                    (p.bidang_prestasi && p.bidang_prestasi.toLowerCase().includes(keyword))
+                    (p.prestasi || '').toLowerCase().includes(keyword) ||
+                    (p.nama || '').toLowerCase().includes(keyword) ||
+                    (p.nisn || '').includes(keyword) ||
+                    (p.kelas || '').toLowerCase().includes(keyword)
                 );
             }
 
@@ -1239,17 +1282,6 @@
             const endIndex = Math.min(startIndex + pageSize, totalItems);
             const pageItems = results.slice(startIndex, endIndex);
 
-            // Badge styling for bidang prestasi
-            const getBadgeColor = (bidangName) => {
-                switch(bidangName) {
-                    case 'Teknologi/IT': return 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
-                    case 'Sains': return 'bg-[#FFE4EC] text-[#9D174D] border-[#FF8DA1]';
-                    case 'Seni': return 'bg-[#FFF275] text-[#1E293B] border-[#FDE047]';
-                    case 'Olahraga': return 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
-                    default: return 'bg-slate-100 text-slate-700 border-slate-300';
-                }
-            };
-
             // RENDER: EXCEL SPREADSHEET (Desktop) & STREAMLINED CARD-ROW (Mobile)
             container.innerHTML = `
                 <!-- Desktop Spreadsheet Table View (>= md) -->
@@ -1260,7 +1292,6 @@
                                 <th class="w-32 whitespace-nowrap">Tanggal</th>
                                 <th class="whitespace-nowrap">Nama Siswa</th>
                                 <th class="whitespace-nowrap">Kelas</th>
-                                <th class="whitespace-nowrap">Bidang</th>
                                 <th>Capaian Prestasi</th>
                                 <th class="w-36 text-center whitespace-nowrap">Aksi</th>
                             </tr>
@@ -1268,27 +1299,19 @@
                         <tbody>
                             ${pageItems.map(p => `
                                 <tr>
-                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '28 Okt 2024')}</td>
+                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '-')}</td>
                                     <td class="font-bold text-slate-900 whitespace-nowrap">
-                                        <div class="flex items-center gap-2">
-                                            <img src="${p.pas_foto}" alt="${escapeHtml(p.nama)}" class="w-6 h-6 rounded-md object-cover border border-slate-300 shrink-0">
-                                            <button type="button" onclick="PresPorApp.searchNISN('${p.nisn}')" class="font-bold hover:text-blue-900 hover:underline">
-                                                ${escapeHtml(p.nama)}
-                                            </button>
-                                        </div>
+                                        <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold hover:text-blue-900 hover:underline">
+                                            ${escapeHtml(p.nama)}
+                                        </button>
                                     </td>
                                     <td class="text-slate-600 font-medium whitespace-nowrap">${escapeHtml(p.kelas)}</td>
-                                    <td class="whitespace-nowrap">
-                                        <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold border ${getBadgeColor(p.bidang_prestasi)}">
-                                            ${escapeHtml(p.bidang_prestasi)}
-                                        </span>
-                                    </td>
                                     <td class="font-semibold text-slate-800">${escapeHtml(p.prestasi)}</td>
                                     <td class="text-center whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             <button 
                                                 type="button" 
-                                                onclick="PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${p.bukti_prestasi}')" 
+                                                onclick="PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${escapeHtml(p.bukti_prestasi || '')}')" 
                                                 class="btn-tactile btn-tactile-white px-2.5 py-1 text-xs"
                                                 title="Lihat Sertifikat"
                                             >
@@ -1315,30 +1338,24 @@
                     ${pageItems.map(p => `
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${getBadgeColor(p.bidang_prestasi)}">
-                                    ${escapeHtml(p.bidang_prestasi)}
-                                </span>
-                                <span class="font-mono text-[11px] font-semibold text-slate-400">
-                                    ${escapeHtml(p.tanggal || '28 Okt 2024')}
+                                <span class="font-mono text-[11px] font-semibold text-slate-600">
+                                    ${escapeHtml(p.tanggal || '-')}
                                 </span>
                             </div>
                             <h3 class="text-sm font-bold text-slate-900 leading-snug">
                                 ${escapeHtml(p.prestasi)}
                             </h3>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <img src="${p.pas_foto}" alt="${escapeHtml(p.nama)}" class="w-6 h-6 rounded-md object-cover border border-slate-300 shrink-0">
-                                    <div class="text-xs truncate">
-                                        <button type="button" onclick="PresPorApp.searchNISN('${p.nisn}')" class="font-bold text-slate-800 hover:text-blue-900 hover:underline">
-                                            ${escapeHtml(p.nama)}
-                                        </button>
-                                        <span class="text-slate-400 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
-                                    </div>
+                                <div class="text-xs truncate">
+                                    <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold text-slate-800 hover:text-blue-900 hover:underline">
+                                        ${escapeHtml(p.nama)}
+                                    </button>
+                                    <span class="text-slate-600 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button 
                                         type="button" 
-                                        onclick="PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${p.bukti_prestasi}')" 
+                                        onclick="PresPorApp.openEvidence('${escapeHtml(p.prestasi)}', 'img', '${escapeHtml(p.bukti_prestasi || '')}')" 
                                         class="btn-tactile btn-tactile-white px-2.5 py-1 text-xs"
                                         title="Lihat Sertifikat"
                                     >
@@ -1363,7 +1380,7 @@
             if (paginationContainer) {
                 if (totalPages <= 1) {
                     paginationContainer.innerHTML = `
-                        <div class="text-xs font-bold text-slate-500 font-mono">
+                        <div class="text-xs font-bold text-slate-600 font-mono">
                             Menampilkan ${totalItems} data prestasi terverifikasi
                         </div>
                     `;
@@ -1381,7 +1398,7 @@
                     const nextDisabled = this.prestasiPage === totalPages;
 
                     paginationContainer.innerHTML = `
-                        <div class="text-xs font-bold text-slate-500 font-mono">
+                        <div class="text-xs font-bold text-slate-600 font-mono">
                             Menampilkan ${startIndex + 1}-${endIndex} dari ${totalItems} data prestasi
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -1391,7 +1408,7 @@
                                 class="btn-tactile btn-tactile-white px-3 py-1.5 text-xs font-bold ${prevDisabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}"
                                 ${prevDisabled ? 'disabled' : ''}
                             >
-                                &larr; Sebelumnya
+                                Sebelumnya
                             </button>
                             <div class="flex items-center gap-1 mx-1">
                                 ${pagesHtml}
@@ -1402,7 +1419,7 @@
                                 class="btn-tactile btn-tactile-white px-3 py-1.5 text-xs font-bold ${nextDisabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}"
                                 ${nextDisabled ? 'disabled' : ''}
                             >
-                                Selanjutnya &rarr;
+                                Selanjutnya
                             </button>
                         </div>
                     `;
@@ -1413,12 +1430,12 @@
         resetPrestasiFilters() {
             const search = document.getElementById('filter-search');
             const kelas = document.getElementById('filter-kelas');
-            const bidang = document.getElementById('filter-bidang');
+            const tahun = document.getElementById('filter-tahun');
             const clearBtn = document.getElementById('clear-search-btn');
             if (search) search.value = '';
             if (clearBtn) clearBtn.classList.add('hidden');
             if (kelas) kelas.value = 'semua';
-            if (bidang) bidang.value = 'semua';
+            if (tahun) tahun.value = 'semua';
             this.prestasiPage = 1;
             this.filterPrestasi(true);
         },
@@ -1439,6 +1456,11 @@
 
         renderPortofolioPage() {
             this.filterPortofolio();
+            const urlParams = new URLSearchParams(window.location.search);
+            const openId = urlParams.get('id');
+            if (openId) {
+                this.openPortfolioDetail(openId);
+            }
         },
 
         clearPortoSearch() {
@@ -1495,6 +1517,62 @@
             this.filterPortofolio();
         },
 
+        renderPortfolioCardMedia(p, heightClass = 'h-44 sm:h-48') {
+            const raw = String(p.bukti_portofolio || p.thumbnail || '').trim();
+            const isImg = Boolean(raw.match(/\.(jpg|jpeg|png|webp|gif)$/i) || raw.includes('uploads/portofolio'));
+            const isLink = !isImg && (raw.startsWith('http://') || raw.startsWith('https://'));
+
+            if (isImg) {
+                const imgSrc = (raw.startsWith('http') || raw.startsWith('data:')) ? raw : this.getPath(raw);
+                return `
+                    <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative flex items-center justify-center">
+                        <img 
+                            src="${imgSrc}" 
+                            alt="${escapeHtml(p.portofolio)}" 
+                            width="640"
+                            height="360"
+                            onerror="this.classList.add('hidden'); if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+                            class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-200"
+                            loading="lazy"
+                        >
+                        <div class="hidden w-full h-full flex flex-col items-center justify-center p-4 text-center bg-slate-100 text-slate-600">
+                            <svg class="w-6 h-6 mb-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span class="text-xs font-bold">Pratinjau gambar tidak tersedia</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (isLink) {
+                let host = raw;
+                try { host = new URL(raw).host || raw; } catch (e) {}
+                return `
+                    <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-slate-600">
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Tautan Karya Eksternal</span>
+                            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-mono text-xs font-bold text-slate-900 truncate">${escapeHtml(host)}</p>
+                            <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(p.deskripsi || 'Tautan repositori atau demonstrasi karya siswa.')}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-100 border border-slate-200 p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Dokumentasi Karya</span>
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-3 font-medium">
+                        ${escapeHtml(p.deskripsi || raw || 'Ringkasan dokumentasi karya terverifikasi.')}
+                    </p>
+                </div>
+            `;
+        },
+
         filterPortofolio() {
             const db = Store.get();
             const keyword = (document.getElementById('porto-filter-search')?.value || '').toLowerCase().trim();
@@ -1527,20 +1605,26 @@
 
             let results = [...db.portofolio];
 
+            const matchKelas = (k, target) => {
+                const up = (k || '').trim().toUpperCase();
+                const tgt = target.toUpperCase();
+                return up === tgt || up.startsWith(tgt + ' ');
+            };
+
             if (kategori !== 'semua') {
                 results = results.filter(p => p.kategori === kategori);
             }
             if (kelas !== 'semua') {
-                results = results.filter(p => (p.kelas || '').startsWith(kelas));
+                results = results.filter(p => matchKelas(p.kelas, kelas));
             }
             if (tipe !== 'semua') {
                 results = results.filter(p => p.tipe_bukti === tipe);
             }
             if (keyword) {
                 results = results.filter(p => 
-                    p.portofolio.toLowerCase().includes(keyword) ||
-                    p.nama.toLowerCase().includes(keyword) ||
-                    p.nisn.includes(keyword) ||
+                    (p.portofolio || '').toLowerCase().includes(keyword) ||
+                    (p.nama || '').toLowerCase().includes(keyword) ||
+                    (p.nisn || '').includes(keyword) ||
                     (p.kategori && p.kategori.toLowerCase().includes(keyword)) ||
                     (p.deskripsi && p.deskripsi.toLowerCase().includes(keyword))
                 );
@@ -1565,79 +1649,77 @@
 
             if (results.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full py-12 px-6 text-center bg-white rounded-2xl border-2 border-slate-300 shadow-xs space-y-3">
-                        <div class="w-12 h-12 rounded-xl bg-blue-50 border-2 border-blue-200 text-blue-700 mx-auto flex items-center justify-center">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        </div>
-                        <h4 class="text-sm sm:text-base font-black text-slate-900">Tidak Ada Portofolio yang Sesuai</h4>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">Coba ubah kata kunci pencarian atau sesuaikan opsi filter.</p>
-                        <button type="button" onclick="PresPorApp.resetPortoFilters()" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            <span>Atur Ulang Filter</span>
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = results.map(p => {
-                const thumb = p.thumbnail || p.bukti_portofolio || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80';
-                
-                return `
-                    <div class="card-porto-funimated group cursor-pointer p-3.5 bg-white space-y-3" onclick="PresPorApp.openPortfolioDetail(${p.id_portofolio})">
-                        <!-- Media Thumbnail -->
-                        <div class="w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-slate-900 relative">
-                            <img 
-                                src="${thumb}" 
-                                alt="${escapeHtml(p.portofolio)}" 
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                loading="lazy"
-                            >
-                        </div>
-
-                        <!-- Judul Proyek Saja -->
-                        <div class="px-1 flex-1 min-h-[44px] flex items-center">
-                            <h3 
-                                class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-700 transition"
-                                title="${escapeHtml(p.portofolio)}"
-                            >
-                                ${escapeHtml(p.portofolio)}
-                            </h3>
-                        </div>
-
-                        <!-- Bar Siswa & Detail -->
-                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
-                            <div class="flex items-center gap-2 min-w-0 flex-1 truncate" onclick="event.stopPropagation()">
-                                <img 
-                                    src="${p.pas_foto}" 
-                                    alt="${escapeHtml(p.nama)}" 
-                                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-slate-200 shrink-0"
-                                >
-                                <div class="text-xs min-w-0 truncate">
-                                    <button 
-                                        type="button" 
-                                        onclick="PresPorApp.searchNISN('${p.nisn}')" 
-                                        class="font-bold text-slate-800 hover:text-blue-700 block truncate text-left"
-                                    >
-                                        ${escapeHtml(p.nama)}
-                                    </button>
-                                    <span class="text-slate-400 font-mono text-[10px] block truncate">
-                                        Kelas ${escapeHtml(p.kelas)}
-                                    </span>
-                                </div>
+                        <div class="col-span-full py-12 px-6 text-center bg-white rounded-2xl border-2 border-slate-300 shadow-xs space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 border-2 border-blue-200 text-blue-700 mx-auto flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                             </div>
-                            <button 
-                                type="button" 
-                                class="btn-tactile btn-tactile-dark px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 shrink-0"
-                            >
-                                <span>Detail</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            <h4 class="text-sm sm:text-base font-black text-slate-900">Tidak Ada Portofolio yang Sesuai</h4>
+                            <p class="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">Coba ubah kata kunci pencarian atau sesuaikan opsi filter.</p>
+                            <button type="button" onclick="PresPorApp.resetPortoFilters()" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>Atur Ulang Filter</span>
                             </button>
                         </div>
-                    </div>
-                `;
-            }).join('');
-        },
+                    `;
+                    return;
+                }
+
+                container.innerHTML = results.map(p => {
+                    let pasFoto = p.pas_foto || '';
+                    if (pasFoto && !pasFoto.startsWith('http') && !pasFoto.startsWith('data:')) {
+                        pasFoto = this.getPath(pasFoto);
+                    }
+                    if (!pasFoto) {
+                        pasFoto = this.getAvatarFallback(p.nama);
+                    }
+
+                    return `
+                        <div class="card-porto-funimated group cursor-pointer p-3.5 bg-white space-y-3" onclick="PresPorApp.openPortfolioDetail(${p.id_portofolio})">
+                            ${this.renderPortfolioCardMedia(p, 'h-44 sm:h-48')}
+
+                            <div class="px-1 flex-1 min-h-[44px] flex items-center">
+                                <h3 
+                                    class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-700 transition"
+                                    title="${escapeHtml(p.portofolio)}"
+                                >
+                                    ${escapeHtml(p.portofolio)}
+                                </h3>
+                            </div>
+
+                            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
+                                <div class="flex items-center gap-2 min-w-0 flex-1 truncate" onclick="event.stopPropagation()">
+                                    <img 
+                                        src="${pasFoto}" 
+                                        alt="${escapeHtml(p.nama)}" 
+                                        width="32"
+                                        height="32"
+                                        onerror="this.src='${this.getAvatarFallback(p.nama)}'"
+                                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover border border-slate-200 shrink-0"
+                                    >
+                                    <div class="text-xs min-w-0 truncate">
+                                        <button 
+                                            type="button" 
+                                            onclick="PresPorApp.searchNISN('${p.nisn}')" 
+                                            class="font-bold text-slate-800 hover:text-blue-700 block truncate text-left"
+                                        >
+                                            ${escapeHtml(p.nama)}
+                                        </button>
+                                        <span class="text-slate-600 font-mono text-[10px] block truncate">
+                                            Kelas ${escapeHtml(p.kelas)}
+                                        </span>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="button" 
+                                    class="btn-tactile btn-tactile-dark px-3 py-1.5 rounded-xl text-xs font-bold shrink-0"
+                                >
+                                    Detail
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
 
         handleUploadPortofolioClick() {
             const sess = Session.get();
@@ -1703,7 +1785,7 @@
             let pas_foto = form.pas_foto.value.trim();
 
             if (!pas_foto) {
-                pas_foto = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces';
+                pas_foto = this.getAvatarFallback(nama);
             }
 
             const db = Store.get();
@@ -1765,25 +1847,20 @@
                 } else if (tab === 'prestasi') {
                     this.switchDashboardTab('prestasi');
                 } else {
-                    this.switchDashboardTab('readme');
+                    this.switchDashboardTab('ringkasan');
                 }
-                this.renderReadmeBento();
-                this.renderBentoBoxesVisibility();
                 return;
             }
             const sess = Session.get();
             if (sess.role !== 'user' || !sess.user) {
-                // If not logged in as student, fallback to student demo
                 const db = Store.get();
                 const demoStudent = db.users.find(u => u.role === 'user') || db.users[0];
                 Session.set('user', demoStudent);
-                this.showToast('Masuk dalam mode simulasi Siswa (' + demoStudent.nama + ')', 'info');
             }
 
             const currentStudent = Session.get().user;
             const db = Store.get();
 
-            // Populate Student Card
             const cardAvatar = document.getElementById('student-card-avatar');
             const cardName = document.getElementById('student-card-name');
             const cardNISN = document.getElementById('student-card-nisn');
@@ -1798,40 +1875,6 @@
             if (cardGmail) cardGmail.textContent = currentStudent.gmail;
             if (cardAlamat) cardAlamat.textContent = currentStudent.alamat;
 
-            // GitHub Style Elements in Dashboard
-            const handleSlug = currentStudent.nama.toLowerCase().replace(/\s+/g, '-');
-            const cardHandle = document.getElementById('student-card-handle');
-            const cardReadmeTitle = document.getElementById('student-card-readme-title');
-            const cardReadmeHeading = document.getElementById('student-card-readme-heading');
-            const cardStats = document.getElementById('student-card-stats');
-            const kpiChip = document.getElementById('student-kpi-chip');
-            const whoamiKelas = document.getElementById('student-whoami-kelas');
-            const featuredWorksRows = document.getElementById('student-featured-works-rows');
-
-            if (cardHandle) cardHandle.textContent = '@' + handleSlug;
-            if (cardReadmeTitle) cardReadmeTitle.textContent = handleSlug + ' / README.md';
-            if (cardReadmeHeading) cardReadmeHeading.textContent = '@' + currentStudent.nama;
-            if (whoamiKelas) whoamiKelas.textContent = 'Kelas ' + currentStudent.kelas;
-
-            const myPrestasi = db.prestasi.filter(p => p.nisn === currentStudent.nisn);
-            const myPorto = db.portofolio.filter(p => p.nisn === currentStudent.nisn);
-            if (cardStats) cardStats.textContent = `${myPrestasi.length} Prestasi • ${myPorto.length} Portofolio`;
-            if (kpiChip) kpiChip.textContent = `● ${myPrestasi.length} prestasi // ${myPorto.length} portofolio`;
-
-            // Render Bento README Box & Visibility
-            this.renderReadmeBento();
-            this.renderBentoBoxesVisibility();
-
-            // Render Featured Works Table
-            this.renderFeaturedWorks();
-
-            // Render My Prestasi List
-            this.renderStudentPrestasiList();
-
-            // Render My Portofolio List
-            this.renderStudentPortofolioList();
-
-            // Check URL param for tab
             const urlParams = new URLSearchParams(window.location.search);
             const tab = urlParams.get('tab');
             if (tab === 'portofolio') {
@@ -1839,21 +1882,22 @@
             } else if (tab === 'prestasi') {
                 this.switchDashboardTab('prestasi');
             } else {
-                this.switchDashboardTab('readme');
+                this.switchDashboardTab('ringkasan');
             }
         },
 
         switchDashboardTab(tabName) {
-            const tabReadme = document.getElementById('tab-content-readme');
+            const target = tabName === 'readme' ? 'ringkasan' : tabName;
+            const tabRingkasan = document.getElementById('tab-content-ringkasan');
             const tabPrestasi = document.getElementById('tab-content-prestasi');
             const tabPorto = document.getElementById('tab-content-portofolio');
 
-            const btnReadme = document.getElementById('btn-tab-readme');
+            const btnRingkasan = document.getElementById('btn-tab-ringkasan');
             const btnPrestasi = document.getElementById('btn-tab-prestasi');
             const btnPorto = document.getElementById('btn-tab-portofolio');
 
-            const allTabs = [tabReadme, tabPrestasi, tabPorto];
-            const allBtns = [btnReadme, btnPrestasi, btnPorto];
+            const allTabs = [tabRingkasan, tabPrestasi, tabPorto];
+            const allBtns = [btnRingkasan, btnPrestasi, btnPorto];
 
             allTabs.forEach(el => el?.classList.add('hidden'));
             allBtns.forEach(btn => {
@@ -1864,37 +1908,68 @@
 
             const activeBlueClass = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-blue-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
 
-            if (tabName === 'prestasi') {
+            if (target === 'prestasi') {
                 tabPrestasi?.classList.remove('hidden');
                 if (btnPrestasi) btnPrestasi.className = activeBlueClass;
-            } else if (tabName === 'portofolio') {
+            } else if (target === 'portofolio') {
                 tabPorto?.classList.remove('hidden');
                 if (btnPorto) btnPorto.className = activeBlueClass;
             } else {
-                tabReadme?.classList.remove('hidden');
-                if (btnReadme) btnReadme.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
+                tabRingkasan?.classList.remove('hidden');
+                if (btnRingkasan) btnRingkasan.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
             }
         },
 
         // --- BENTO README DATA STORE & METHODS ---
+        getCurrentStudent() {
+            const b = document.body;
+            if (b && b.dataset && b.dataset.userNisn) {
+                return {
+                    nisn: b.dataset.userNisn,
+                    nama: b.dataset.userNama || 'Siswa',
+                    kelas: b.dataset.userKelas || '',
+                    gmail: b.dataset.userGmail || '',
+                    alamat: b.dataset.userAlamat || '',
+                    pas_foto: b.dataset.userFoto || '',
+                    role: 'user'
+                };
+            }
+            const sess = Session.get();
+            if (sess && sess.user) return sess.user;
+            return {
+                nisn: '0000000000',
+                nama: 'Siswa',
+                kelas: 'SMK',
+                gmail: '',
+                alamat: '',
+                pas_foto: '',
+                role: 'user'
+            };
+        },
+
         getStudentReadme(nisn) {
-            const key = 'prespor_readme_' + nisn;
+            const student = this.getCurrentStudent();
+            const sNisn = nisn || (student ? student.nisn : 'default');
+            const sName = (student && student.nama) ? student.nama : 'Siswa';
+            const sKelas = (student && student.kelas) ? student.kelas : '';
+            const sEmail = (student && student.gmail) ? student.gmail : '';
+            const key = 'prespor_readme_' + sNisn;
             const saved = localStorage.getItem(key);
             if (saved) {
                 try { return JSON.parse(saved); } catch (e) { }
             }
             return {
-                name: 'Ahmad Fauzan',
-                headline: 'Web Technologies • Rekayasa Perangkat Lunak • Desain UI/UX',
-                bio: 'Siswa aktif kejuruan. Membangun portofolio karya nyata dan mengikuti kejuaraan kompetensi dari utilitas desktop hingga antarmuka taktil modern.',
-                skills: ['Web Technologies', 'PHP Native', 'MySQL', 'JavaScript', 'Tailwind CSS', 'UI/UX Design', 'Git & GitHub'],
+                name: sName,
+                headline: sKelas ? `Siswa ${sKelas} • Rekayasa Perangkat Lunak` : 'Siswa SMK • Rekayasa Perangkat Lunak',
+                bio: sKelas ? `Siswa aktif kejuruan kelas ${sKelas}. Membangun portofolio karya nyata dan mencatat prestasi kompetensi terverifikasi secara resmi.` : 'Siswa aktif kejuruan. Membangun portofolio karya nyata dan mencatat prestasi kompetensi terverifikasi secara resmi.',
+                skills: ['Web Development', 'PHP', 'MySQL', 'UI/UX Design', 'Git & GitHub'],
                 socials: {
-                    github: 'https://github.com/fauzan-pplg',
-                    linkedin: 'https://linkedin.com/in/ahmad-fauzan',
-                    email: 'fauzan.siswa@gmail.com',
-                    website: 'https://fauzan.dev'
+                    github: '',
+                    linkedin: '',
+                    email: sEmail,
+                    website: ''
                 },
-                quote: 'Membangun aplikasi bermanfaat untuk sekolah dan masyarakat melalui kode yang bersih, efisien, dan teruji.'
+                quote: 'Membangun aplikasi bermanfaat untuk sekolah dan masyarakat melalui karya yang teruji dan terverifikasi.'
             };
         },
 
@@ -1904,21 +1979,20 @@
         },
 
         renderReadmeBento() {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const data = this.getStudentReadme(student ? student.nisn : 'default');
 
             // Val Name & Bio
             const valName = document.getElementById('bento-val-name');
             const valHeadline = document.getElementById('bento-val-headline');
             const valBio = document.getElementById('bento-val-bio');
-            if (valName) valName.textContent = data.name;
-            if (valHeadline) valHeadline.textContent = data.headline;
-            if (valBio) valBio.textContent = data.bio;
+            if (valName && data.name) valName.textContent = data.name;
+            if (valHeadline && data.headline) valHeadline.textContent = data.headline;
+            if (valBio && data.bio) valBio.textContent = data.bio;
 
             // Val Skills
             const skillsContainer = document.getElementById('bento-val-skills-list');
-            if (skillsContainer) {
+            if (skillsContainer && data.skills) {
                 const pastelStyles = [
                     'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1]',
                     'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]',
@@ -1934,7 +2008,7 @@
 
             // Val Socials
             const socialsContainer = document.getElementById('bento-val-socials-list');
-            if (socialsContainer) {
+            if (socialsContainer && data.socials) {
                 socialsContainer.innerHTML = `
                     <div class="flex items-center gap-2 text-slate-700">
                         <span class="font-bold w-16 text-slate-500 text-[11px]">GitHub:</span>
@@ -1957,13 +2031,12 @@
 
             // Val Quote
             const valQuote = document.getElementById('bento-val-quote');
-            if (valQuote) valQuote.textContent = `“${data.quote}”`;
+            if (valQuote && data.quote) valQuote.textContent = `“${data.quote}”`;
         },
 
         toggleBoxEdit(boxName) {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const data = this.getStudentReadme(student ? student.nisn : 'default');
 
             const card = document.getElementById('bento-box-' + boxName);
             const view = document.getElementById('bento-' + boxName + '-view');
@@ -1977,15 +2050,15 @@
                 edit.classList.add('hidden');
                 view.classList.remove('hidden');
                 card.classList.remove('bento-editing');
-                if (btn) btn.textContent = 'Edit Box';
+                if (btn) btn.textContent = 'Edit';
             } else {
                 if (boxName === 'bio') {
                     const inpName = document.getElementById('input-bento-name');
                     const inpHead = document.getElementById('input-bento-headline');
                     const inpBio = document.getElementById('input-bento-bio');
-                    if (inpName) inpName.value = data.name;
-                    if (inpHead) inpHead.value = data.headline;
-                    if (inpBio) inpBio.value = data.bio;
+                    if (inpName && !inpName.value) inpName.value = data.name;
+                    if (inpHead && !inpHead.value) inpHead.value = data.headline;
+                    if (inpBio && !inpBio.value) inpBio.value = data.bio;
                 } else if (boxName === 'skills') {
                     this.tempSkills = [...data.skills];
                     this.renderEditSkillChips();
@@ -1994,13 +2067,13 @@
                     const l = document.getElementById('input-bento-linkedin');
                     const e = document.getElementById('input-bento-email');
                     const w = document.getElementById('input-bento-website');
-                    if (g) g.value = data.socials.github || '';
-                    if (l) l.value = data.socials.linkedin || '';
-                    if (e) e.value = data.socials.email || '';
-                    if (w) w.value = data.socials.website || '';
+                    if (g && !g.value) g.value = data.socials.github || '';
+                    if (l && !l.value) l.value = data.socials.linkedin || '';
+                    if (e && !e.value) e.value = data.socials.email || '';
+                    if (w && !w.value) w.value = data.socials.website || '';
                 } else if (boxName === 'quote') {
                     const q = document.getElementById('input-bento-quote');
-                    if (q) q.value = data.quote;
+                    if (q && !q.value) q.value = data.quote;
                 }
 
                 view.classList.add('hidden');
@@ -2023,16 +2096,23 @@
         },
 
         // --- BENTO BOX VISIBILITY, ORDERING & DRAG-AND-DROP ---
-        getActiveBentoBoxes() {
+        getActiveBentoBoxes(nisn) {
+            const student = this.getCurrentStudent();
+            const sNisn = nisn || (student ? student.nisn : null);
+            if (sNisn) {
+                const savedUser = localStorage.getItem('prespor_active_boxes_' + sNisn);
+                if (savedUser) {
+                    try {
+                        const parsed = JSON.parse(savedUser);
+                        if (Array.isArray(parsed)) return parsed;
+                    } catch (e) { }
+                }
+            }
             const saved = localStorage.getItem('prespor_active_boxes');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        // Ensure both bio & capaian are preserved if array is corrupted or had leftover single element
-                        if (parsed.length === 1 && parsed[0] === 'capaian') {
-                            return ['bio', 'capaian'];
-                        }
+                    if (Array.isArray(parsed)) {
                         return parsed;
                     }
                 } catch (e) { }
@@ -2041,11 +2121,27 @@
             return ['bio', 'capaian'];
         },
 
-        saveActiveBentoBoxes(boxes) {
+        saveActiveBentoBoxes(boxes, nisn) {
+            const student = this.getCurrentStudent();
+            const sNisn = nisn || (student ? student.nisn : null);
             localStorage.setItem('prespor_active_boxes', JSON.stringify(boxes));
+            if (sNisn) {
+                localStorage.setItem('prespor_active_boxes_' + sNisn, JSON.stringify(boxes));
+            }
         },
 
-        getBentoOrder() {
+        getBentoOrder(nisn) {
+            const student = this.getCurrentStudent();
+            const sNisn = nisn || (student ? student.nisn : null);
+            if (sNisn) {
+                const savedUser = localStorage.getItem('prespor_bento_order_' + sNisn);
+                if (savedUser) {
+                    try {
+                        const parsed = JSON.parse(savedUser);
+                        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                    } catch (e) { }
+                }
+            }
             const saved = localStorage.getItem('prespor_bento_order');
             if (saved) {
                 try {
@@ -2056,25 +2152,78 @@
             return ['bio', 'capaian', 'skills', 'socials', 'quote'];
         },
 
-        saveBentoOrder(order) {
+        saveBentoOrder(order, nisn) {
+            const student = this.getCurrentStudent();
+            const sNisn = nisn || (student ? student.nisn : null);
             localStorage.setItem('prespor_bento_order', JSON.stringify(order));
+            if (sNisn) {
+                localStorage.setItem('prespor_bento_order_' + sNisn, JSON.stringify(order));
+            }
         },
 
-        renderBentoBoxesVisibility() {
-            const activeBoxes = this.getActiveBentoBoxes();
-            const order = this.getBentoOrder();
-            const gridContainer = document.getElementById('bento-grid-container');
+        renderStudentProfileView() {
+            const nisn = document.body.dataset.userNisn;
+            if (!nisn) return;
+            const data = this.getStudentReadme(nisn);
 
+            // Populate values
+            const valName = document.getElementById('bento-val-name');
+            const valHeadline = document.getElementById('bento-val-headline');
+            const valBio = document.getElementById('bento-val-bio');
+            if (valName && data.name) valName.textContent = data.name;
+            if (valHeadline && data.headline) valHeadline.textContent = data.headline;
+            if (valBio && data.bio) valBio.textContent = data.bio;
+
+            const skillsContainer = document.getElementById('bento-val-skills-list');
+            if (skillsContainer && data.skills && data.skills.length) {
+                const pastelStyles = [
+                    'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1]',
+                    'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]',
+                    'bg-[#FFF275] border-[#FDE047] text-[#1E293B]',
+                    'bg-[#FFE4EC] border-[#FF8DA1] text-[#9D174D]'
+                ];
+                skillsContainer.innerHTML = data.skills.map((skill, i) => `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${pastelStyles[i % pastelStyles.length]}">
+                        ${escapeHtml(skill)}
+                    </span>
+                `).join('');
+            }
+
+            const socialsContainer = document.getElementById('bento-val-socials-list');
+            if (socialsContainer && data.socials) {
+                socialsContainer.innerHTML = `
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <span class="font-bold w-16 text-slate-500 text-[11px]">GitHub:</span>
+                        <a href="${escapeHtml(data.socials.github || '#')}" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-700 hover:underline truncate">${escapeHtml(data.socials.github || '-')}</a>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <span class="font-bold w-16 text-slate-500 text-[11px]">LinkedIn:</span>
+                        <a href="${escapeHtml(data.socials.linkedin || '#')}" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-700 hover:underline truncate">${escapeHtml(data.socials.linkedin || '-')}</a>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <span class="font-bold w-16 text-slate-500 text-[11px]">Email:</span>
+                        <span class="font-mono text-slate-800 truncate">${escapeHtml(data.socials.email || '-')}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <span class="font-bold w-16 text-slate-500 text-[11px]">Website:</span>
+                        <a href="${escapeHtml(data.socials.website || '#')}" target="_blank" rel="noopener noreferrer" class="font-mono text-blue-700 hover:underline truncate">${escapeHtml(data.socials.website || '-')}</a>
+                    </div>
+                `;
+            }
+
+            const valQuote = document.getElementById('bento-val-quote');
+            if (valQuote && data.quote) valQuote.textContent = `“${data.quote}”`;
+
+            // Order & visibility
+            const gridContainer = document.getElementById('bento-grid-container');
             if (gridContainer) {
-                // Reorder DOM nodes matching saved order
+                const order = this.getBentoOrder(nisn);
                 order.forEach(boxId => {
                     const boxEl = document.getElementById('bento-box-' + boxId);
-                    if (boxEl) {
-                        gridContainer.appendChild(boxEl);
-                    }
+                    if (boxEl) gridContainer.appendChild(boxEl);
                 });
 
-                // Toggle visibility based on activeBoxes
+                const activeBoxes = this.getActiveBentoBoxes(nisn);
                 ['bio', 'capaian', 'skills', 'socials', 'quote'].forEach(boxId => {
                     const boxEl = document.getElementById('bento-box-' + boxId);
                     if (boxEl) {
@@ -2086,7 +2235,6 @@
                     }
                 });
 
-                // Dynamically adjust responsive column spans for visual balance
                 const boxBio = document.getElementById('bento-box-bio');
                 if (boxBio) {
                     if (activeBoxes.includes('skills')) {
@@ -2115,6 +2263,70 @@
                             boxQuote.classList.remove('md:col-span-7');
                             boxQuote.classList.add('md:col-span-12');
                         }
+                    }
+                }
+            }
+        },
+
+        renderBentoBoxesVisibility() {
+            const hasCustomOrder = localStorage.getItem('prespor_bento_order') !== null;
+            const hasCustomActive = localStorage.getItem('prespor_active_boxes') !== null;
+            const gridContainer = document.getElementById('bento-grid-container');
+
+            if (!gridContainer) return;
+
+            // Only reorder DOM nodes if the user explicitly customized the order in localStorage
+            if (hasCustomOrder) {
+                const order = this.getBentoOrder();
+                order.forEach(boxId => {
+                    const boxEl = document.getElementById('bento-box-' + boxId);
+                    if (boxEl) {
+                        gridContainer.appendChild(boxEl);
+                    }
+                });
+            }
+
+            // Ensure box visibility and grid spans are consistently applied
+            const activeBoxes = this.getActiveBentoBoxes();
+            ['bio', 'capaian', 'skills', 'socials', 'quote'].forEach(boxId => {
+                const boxEl = document.getElementById('bento-box-' + boxId);
+                if (boxEl) {
+                    if (activeBoxes.includes(boxId)) {
+                        boxEl.classList.remove('hidden');
+                    } else {
+                        boxEl.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Dynamically adjust responsive column spans for visual balance
+            const boxBio = document.getElementById('bento-box-bio');
+            if (boxBio) {
+                if (activeBoxes.includes('skills')) {
+                    boxBio.classList.remove('md:col-span-12');
+                    boxBio.classList.add('md:col-span-7');
+                } else {
+                    boxBio.classList.remove('md:col-span-7');
+                    boxBio.classList.add('md:col-span-12');
+                }
+            }
+
+            const boxSocials = document.getElementById('bento-box-socials');
+            const boxQuote = document.getElementById('bento-box-quote');
+            if (boxSocials && boxQuote) {
+                if (activeBoxes.includes('socials') && activeBoxes.includes('quote')) {
+                    boxSocials.classList.remove('md:col-span-12');
+                    boxSocials.classList.add('md:col-span-5');
+                    boxQuote.classList.remove('md:col-span-12');
+                    boxQuote.classList.add('md:col-span-7');
+                } else {
+                    if (boxSocials) {
+                        boxSocials.classList.remove('md:col-span-5');
+                        boxSocials.classList.add('md:col-span-12');
+                    }
+                    if (boxQuote) {
+                        boxQuote.classList.remove('md:col-span-7');
+                        boxQuote.classList.add('md:col-span-12');
                     }
                 }
             }
@@ -2212,15 +2424,11 @@
         toggleBentoBox(boxId) {
             let activeBoxes = this.getActiveBentoBoxes();
             if (activeBoxes.includes(boxId)) {
-                if (activeBoxes.length <= 1) {
-                    this.showToast('Minimal satu box profil harus tetap aktif.', 'error');
-                    return;
-                }
                 activeBoxes = activeBoxes.filter(id => id !== boxId);
                 this.saveActiveBentoBoxes(activeBoxes);
                 this.renderBentoBoxesVisibility();
                 this.renderWorkspaceModalItems();
-                this.showToast('Box berhasil disembunyikan.', 'info');
+                this.showToast('Box berhasil disembunyikan/dihapus.', 'info');
             } else {
                 activeBoxes.push(boxId);
                 this.saveActiveBentoBoxes(activeBoxes);
@@ -2308,9 +2516,9 @@
         },
 
         saveBioBox() {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const sNisn = student ? student.nisn : 'default';
+            const data = this.getStudentReadme(sNisn);
             const name = document.getElementById('input-bento-name')?.value.trim();
             const headline = document.getElementById('input-bento-headline')?.value.trim();
             const bio = document.getElementById('input-bento-bio')?.value.trim();
@@ -2319,7 +2527,7 @@
             if (headline) data.headline = headline;
             if (bio) data.bio = bio;
 
-            this.saveStudentReadme(student.nisn, data);
+            this.saveStudentReadme(sNisn, data);
             this.cancelBoxEdit('bio');
             this.renderReadmeBento();
 
@@ -2360,41 +2568,41 @@
         },
 
         saveSkillsBox() {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const sNisn = student ? student.nisn : 'default';
+            const data = this.getStudentReadme(sNisn);
             if (this.tempSkills && this.tempSkills.length > 0) {
                 data.skills = [...this.tempSkills];
             }
-            this.saveStudentReadme(student.nisn, data);
+            this.saveStudentReadme(sNisn, data);
             this.cancelBoxEdit('skills');
             this.renderReadmeBento();
             this.showToast('Box Keahlian berhasil disimpan.', 'success');
         },
 
         saveSocialsBox() {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const sNisn = student ? student.nisn : 'default';
+            const data = this.getStudentReadme(sNisn);
             data.socials = {
                 github: document.getElementById('input-bento-github')?.value.trim() || '',
                 linkedin: document.getElementById('input-bento-linkedin')?.value.trim() || '',
                 email: document.getElementById('input-bento-email')?.value.trim() || '',
                 website: document.getElementById('input-bento-website')?.value.trim() || ''
             };
-            this.saveStudentReadme(student.nisn, data);
+            this.saveStudentReadme(sNisn, data);
             this.cancelBoxEdit('socials');
             this.renderReadmeBento();
             this.showToast('Box Tautan Publik berhasil disimpan.', 'success');
         },
 
         saveQuoteBox() {
-            const student = Session.get().user;
-            if (!student) return;
-            const data = this.getStudentReadme(student.nisn);
+            const student = this.getCurrentStudent();
+            const sNisn = student ? student.nisn : 'default';
+            const data = this.getStudentReadme(sNisn);
             const q = document.getElementById('input-bento-quote')?.value.trim();
             if (q) data.quote = q;
-            this.saveStudentReadme(student.nisn, data);
+            this.saveStudentReadme(sNisn, data);
             this.cancelBoxEdit('quote');
             this.renderReadmeBento();
             this.showToast('Box Catatan & Motto berhasil disimpan.', 'success');
@@ -2465,10 +2673,6 @@
             const tingkat = form.tingkat ? form.tingkat.value : 'Sekolah';
             const tahun = form.tahun ? form.tahun.value : '2026';
             let bukti = form.bukti_prestasi && form.bukti_prestasi.value ? form.bukti_prestasi.value.trim() : '';
-
-            if (!bukti) {
-                bukti = 'https://images.unsplash.com/photo-1579548122080-c35fd6820ecb?w=900&fit=crop';
-            }
 
             const db = Store.get();
             const newPrestasi = {
@@ -2586,15 +2790,9 @@
             const bukti = form.bukti_portofolio.value.trim();
             const desc = form.deskripsi.value.trim();
 
-            let thumbnail = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80';
+            let thumbnail = '';
             if (tipe === 'img' && (bukti.startsWith('http://') || bukti.startsWith('https://'))) {
                 thumbnail = bukti;
-            } else if (kategori.includes('Desain')) {
-                thumbnail = 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800&auto=format&fit=crop&q=80';
-            } else if (kategori.includes('Jaringan')) {
-                thumbnail = 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&auto=format&fit=crop&q=80';
-            } else if (kategori.includes('Bisnis') || kategori.includes('Keuangan')) {
-                thumbnail = 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800&auto=format&fit=crop&q=80';
             }
 
             const db = Store.get();
@@ -2651,18 +2849,9 @@
 
             container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
             container.innerHTML = myPorto.map(p => {
-                const thumb = p.thumbnail || p.bukti_portofolio || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80';
                 return `
                     <div class="bento-card group flex flex-col justify-between p-4 space-y-3">
-                        <!-- Media Thumbnail -->
-                        <div class="w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-slate-900 relative">
-                            <img 
-                                src="${thumb}" 
-                                alt="${escapeHtml(p.portofolio)}" 
-                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                loading="lazy"
-                            >
-                        </div>
+                        ${this.renderPortfolioCardMedia(p, 'h-36 sm:h-40')}
 
                         <!-- Info & Title -->
                         <div class="space-y-1.5 flex-1">
@@ -2710,8 +2899,16 @@
             }).join('');
         },
 
-        deleteStudentPortofolio(id) {
-            if (!confirm('Apakah Anda yakin ingin menghapus dokumen portofolio ini?')) return;
+        async deleteStudentPortofolio(id) {
+            const ok = window.PresPorModal?.confirm
+                ? await window.PresPorModal.confirm({
+                    title: 'Hapus Portofolio',
+                    message: 'Apakah Anda yakin ingin menghapus dokumen portofolio ini?',
+                    confirmText: 'Ya, Hapus',
+                    variant: 'danger'
+                })
+                : false;
+            if (!ok) return;
             const db = Store.get();
             db.portofolio = db.portofolio.filter(p => p.id_portofolio !== id);
             Store.save(db);
@@ -2853,10 +3050,13 @@
 
         updateAdminKPI() {
             const db = Store.get();
-            const pendingCount = db.prestasi.filter(p => p.status === 'pending').length;
-            const totalSiswa = db.users.filter(u => u.role === 'user').length;
-            const totalPrestasi = db.prestasi.length;
-            const totalBerita = db.berita.length;
+            const prestasiList = Array.isArray(db.prestasi) ? db.prestasi : [];
+            const usersList = Array.isArray(db.users) ? db.users : [];
+            const beritaList = Array.isArray(db.berita) ? db.berita : [];
+            const pendingCount = prestasiList.filter(p => p.status === 'pending').length;
+            const totalSiswa = usersList.filter(u => u.role === 'user').length;
+            const totalPrestasi = prestasiList.length;
+            const totalBerita = beritaList.length;
 
             const elPending = document.getElementById('admin-kpi-pending');
             const elSiswa = document.getElementById('admin-kpi-siswa');
@@ -2986,8 +3186,16 @@
             this.showToast('Prestasi siswa #' + id + ' berhasil divalidasi dan kini tayang di direktori publik.', 'success');
         },
 
-        adminDeletePrestasi(id) {
-            if (!confirm('Apakah Anda yakin ingin menghapus data prestasi ini secara permanen?')) return;
+        async adminDeletePrestasi(id) {
+            const ok = window.PresPorModal?.confirm
+                ? await window.PresPorModal.confirm({
+                    title: 'Hapus Data Prestasi',
+                    message: 'Apakah Anda yakin ingin menghapus data prestasi ini secara permanen?',
+                    confirmText: 'Ya, Hapus',
+                    variant: 'danger'
+                })
+                : false;
+            if (!ok) return;
             const db = Store.get();
             db.prestasi = db.prestasi.filter(p => p.id_prestasi !== id);
             Store.save(db);
@@ -3089,7 +3297,7 @@
             let pas_foto = form.pas_foto.value.trim();
 
             if (!pas_foto) {
-                pas_foto = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces';
+                pas_foto = this.getAvatarFallback(nama);
             }
 
             const db = Store.get();
@@ -3155,8 +3363,16 @@
             this.handleAdminSaveSiswa(e);
         },
 
-        adminDeleteSiswa(id) {
-            if (!confirm('Apakah Anda yakin ingin menghapus data siswa ini?')) return;
+        async adminDeleteSiswa(id) {
+            const ok = window.PresPorModal?.confirm
+                ? await window.PresPorModal.confirm({
+                    title: 'Hapus Data Siswa',
+                    message: 'Apakah Anda yakin ingin menghapus data siswa ini?',
+                    confirmText: 'Ya, Hapus',
+                    variant: 'danger'
+                })
+                : false;
+            if (!ok) return;
             const db = Store.get();
             db.users = db.users.filter(u => u.id_user !== id);
             Store.save(db);
@@ -3256,8 +3472,16 @@
             this.handleAdminSaveBerita(e);
         },
 
-        adminDeleteBerita(id) {
-            if (!confirm('Apakah Anda yakin ingin menghapus berita ini?')) return;
+        async adminDeleteBerita(id) {
+            const ok = window.PresPorModal?.confirm
+                ? await window.PresPorModal.confirm({
+                    title: 'Hapus Berita',
+                    message: 'Apakah Anda yakin ingin menghapus berita ini?',
+                    confirmText: 'Ya, Hapus',
+                    variant: 'danger'
+                })
+                : false;
+            if (!ok) return;
             const db = Store.get();
             db.berita = db.berita.filter(b => b.id_berita !== id);
             Store.save(db);

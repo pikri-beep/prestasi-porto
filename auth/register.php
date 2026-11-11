@@ -9,6 +9,18 @@ if (isset($_SESSION['id_user'])) {
         exit;
     }
 }
+
+$old = $_SESSION['old_register'] ?? [];
+$errors = $_SESSION['register_errors'] ?? [];
+unset($_SESSION['old_register'], $_SESSION['register_errors']);
+
+function regFieldClass($field, $errors, $extra = '') {
+    $base = "w-full px-3 py-2 text-xs rounded-xl border-2 focus:bg-white focus:outline-none transition";
+    if (isset($errors[$field])) {
+        return "$base bg-rose-50 border-rose-500 focus:border-rose-600 text-rose-900 placeholder:text-rose-300 $extra";
+    }
+    return "$base bg-slate-50 border-slate-300 focus:border-blue-600 $extra";
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="h-full bg-slate-50">
@@ -59,34 +71,33 @@ if (isset($_SESSION['id_user'])) {
     </script>
     
     <link rel="stylesheet" href="../assets/css/custom.css">
-    <link rel="stylesheet" href="../style.css">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="register">
 
-<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b-2 border-slate-200">
+<header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-4">
             
             <div class="flex items-center gap-3">
-                <a href="../index.html" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-2xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
+                <a href="../index.php" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-black text-sm">
                         P
                     </div>
                     <div>
                         <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
-                        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
+                        <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Direktori Siswa</span>
                     </div>
                 </a>
             </div>
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
-                <a href="../index.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Home
                 </a>
-                <a href="../prestasi.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Prestasi
                 </a>
-                <a href="../portofolio.html" class="px-3.5 py-2 rounded-full transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Portfolio
                 </a>
             </nav>
@@ -102,9 +113,9 @@ if (isset($_SESSION['id_user'])) {
 
 <main class="flex-1 py-10 flex items-center justify-center">
     <div class="max-w-lg w-full mx-auto px-4">
-        <div class="bg-white rounded-3xl border-2 border-slate-300 shadow-xl overflow-hidden">
+        <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xl overflow-hidden">
             <div class="bg-slate-900 p-6 text-white text-center border-b-2 border-slate-950">
-                <div class="w-12 h-12 rounded-2xl bg-blue-600 border-2 border-blue-400 mx-auto flex items-center justify-center font-black text-xl mb-3 shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-blue-600 border-2 border-blue-400 mx-auto flex items-center justify-center font-black text-xl mb-3 shadow-sm">
                     P
                 </div>
                 <h1 class="text-xl font-black tracking-tight">Registrasi Siswa Baru</h1>
@@ -112,8 +123,8 @@ if (isset($_SESSION['id_user'])) {
             </div>
 
             <div class="flex border-b-2 border-slate-200 bg-slate-50 text-xs font-bold">
-                <a href="login.php" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition">
-                    &larr; Masuk Akun
+                <a href="login.php" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+                    Masuk Akun
                 </a>
                 <div class="flex-1 py-3 text-center border-b-2 border-blue-900 text-blue-900 bg-white">
                     Daftar Siswa Baru
@@ -121,69 +132,90 @@ if (isset($_SESSION['id_user'])) {
             </div>
 
             <div class="p-6">
-                <form id="form-register" method="POST" action="../proses/proses_register.php" enctype="multipart/form-data" onsubmit="return validateRegisterForm(event)" class="space-y-4">
+                <form id="form-register" method="POST" action="../proses/proses_register.php" enctype="multipart/form-data" autocomplete="off" onsubmit="return validateRegisterForm(event)" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="reg-nisn" class="block text-xs font-bold text-slate-700 mb-1">
+                            <label for="reg-nisn" class="block text-xs font-bold <?= isset($errors['nisn']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                                 NISN (10 Digit Angka)
                             </label>
                             <input 
                                 type="text" 
                                 id="reg-nisn" 
                                 name="nisn" 
+                                value="<?= htmlspecialchars($old['nisn'] ?? '') ?>"
                                 required 
                                 pattern="[0-9]{10}"
                                 maxlength="10"
                                 placeholder="Contoh: 1234567890"
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition font-mono"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('nisn', $errors, 'font-mono') ?>"
                             >
+                            <?php if (isset($errors['nisn'])): ?>
+                                <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['nisn']) ?></p>
+                            <?php endif; ?>
                         </div>
 
                         <div>
-                            <label for="reg-nama" class="block text-xs font-bold text-slate-700 mb-1">
+                            <label for="reg-nama" class="block text-xs font-bold <?= isset($errors['nama']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                                 Nama Lengkap
                             </label>
                             <input 
                                 type="text" 
                                 id="reg-nama" 
                                 name="nama" 
+                                value="<?= htmlspecialchars($old['nama'] ?? '') ?>"
                                 required 
                                 placeholder="Nama lengkap siswa..."
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('nama', $errors) ?>"
                             >
+                            <?php if (isset($errors['nama'])): ?>
+                                <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['nama']) ?></p>
+                            <?php endif; ?>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="reg-kelas" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                            <label for="reg-kelas" class="block text-xs font-bold <?= isset($errors['kelas']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">Kelas</label>
                             <input 
                                 type="text" 
                                 id="reg-kelas" 
                                 name="kelas" 
+                                value="<?= htmlspecialchars($old['kelas'] ?? '') ?>"
                                 required 
                                 placeholder="Contoh: XII PPLG 1" 
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('kelas', $errors) ?>"
                             >
+                            <?php if (isset($errors['kelas'])): ?>
+                                <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['kelas']) ?></p>
+                            <?php endif; ?>
                         </div>
 
                         <div>
-                            <label for="reg-gmail" class="block text-xs font-bold text-slate-700 mb-1">
+                            <label for="reg-gmail" class="block text-xs font-bold <?= isset($errors['gmail']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                                 Alamat Gmail / Email
                             </label>
                             <input 
                                 type="email" 
                                 id="reg-gmail" 
                                 name="gmail" 
+                                value="<?= htmlspecialchars($old['gmail'] ?? '') ?>"
                                 required 
+                                autocomplete="off"
                                 placeholder="siswa@gmail.com"
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition font-mono"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('gmail', $errors, 'font-mono') ?>"
                             >
+                            <?php if (isset($errors['gmail'])): ?>
+                                <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['gmail']) ?></p>
+                            <?php endif; ?>
                         </div>
                     </div>
 
                     <div>
-                        <label for="reg-alamat" class="block text-xs font-bold text-slate-700 mb-1">
+                        <label for="reg-alamat" class="block text-xs font-bold <?= isset($errors['alamat']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                             Alamat Domisili
                         </label>
                         <textarea 
@@ -192,12 +224,16 @@ if (isset($_SESSION['id_user'])) {
                             rows="2" 
                             required 
                             placeholder="Alamat lengkap tempat tinggal siswa..."
-                            class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition"
-                        ></textarea>
+                            oninput="clearFieldError(this)"
+                            class="<?= regFieldClass('alamat', $errors) ?>"
+                        ><?= htmlspecialchars($old['alamat'] ?? '') ?></textarea>
+                        <?php if (isset($errors['alamat'])): ?>
+                            <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['alamat']) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <div>
-                        <label for="reg-pas-foto" class="block text-xs font-bold text-slate-700 mb-1">
+                        <label for="reg-pas-foto" class="block text-xs font-bold <?= isset($errors['pas_foto']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                             Pas Foto Resmi Siswa (Maks. 2MB - JPG/PNG/WebP)
                         </label>
                         <input 
@@ -206,13 +242,19 @@ if (isset($_SESSION['id_user'])) {
                             name="pas_foto" 
                             accept="image/jpeg,image/png,image/webp"
                             required
-                            class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                            onchange="clearFieldError(this)"
+                            class="<?= regFieldClass('pas_foto', $errors, 'file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300') ?>"
                         >
+                        <?php if (isset($errors['pas_foto'])): ?>
+                            <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['pas_foto']) ?></p>
+                        <?php elseif (!empty($errors)): ?>
+                            <p class="text-[11px] text-slate-600 mt-1">Pilih kembali pas foto Anda sebelum mengirim ulang formulir.</p>
+                        <?php endif; ?>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1">
+                            <label for="reg-password" class="block text-xs font-bold <?= isset($errors['password']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                                 Kata Sandi (Password)
                             </label>
                             <input 
@@ -221,13 +263,18 @@ if (isset($_SESSION['id_user'])) {
                                 name="password" 
                                 required 
                                 minlength="6"
+                                autocomplete="new-password"
                                 placeholder="Minimal 6 karakter"
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('password', $errors) ?>"
                             >
+                            <?php if (isset($errors['password'])): ?>
+                                <p class="field-err-msg text-[11px] font-bold text-rose-600 mt-1"><?= htmlspecialchars($errors['password']) ?></p>
+                            <?php endif; ?>
                         </div>
 
                         <div>
-                            <label for="reg-konfirmasi-password" class="block text-xs font-bold text-slate-700 mb-1">
+                            <label for="reg-konfirmasi-password" class="block text-xs font-bold <?= isset($errors['konfirmasi_password']) ? 'text-rose-700' : 'text-slate-700' ?> mb-1">
                                 Konfirmasi Kata Sandi
                             </label>
                             <input 
@@ -236,9 +283,14 @@ if (isset($_SESSION['id_user'])) {
                                 name="konfirmasi_password" 
                                 required 
                                 minlength="6"
+                                autocomplete="new-password"
                                 placeholder="Ulangi kata sandi"
-                                class="w-full px-3 py-2 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                                oninput="clearFieldError(this)"
+                                class="<?= regFieldClass('konfirmasi_password', $errors) ?>"
                             >
+                            <p id="err-konfirmasi-password" class="field-err-msg text-[11px] font-bold text-rose-600 mt-1 <?= isset($errors['konfirmasi_password']) ? '' : 'hidden' ?>">
+                                <?= htmlspecialchars($errors['konfirmasi_password'] ?? 'Konfirmasi kata sandi tidak cocok.') ?>
+                            </p>
                         </div>
                     </div>
 
@@ -246,7 +298,7 @@ if (isset($_SESSION['id_user'])) {
                         type="submit" 
                         class="btn-tactile btn-tactile-dark w-full py-3 text-xs tracking-wider"
                     >
-                        Daftarkan Akun Siswa &rarr;
+                        Daftarkan Akun Siswa
                     </button>
                 </form>
             </div>
@@ -255,21 +307,46 @@ if (isset($_SESSION['id_user'])) {
 </main>
 
 <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-600">
         <p>&copy; 2026 PresPor &bull; Portal Prestasi &amp; Portofolio Siswa</p>
     </div>
 </footer>
 
 <script>
+function clearFieldError(el) {
+    el.classList.remove('bg-rose-50', 'border-rose-500', 'focus:border-rose-600', 'text-rose-900', 'placeholder:text-rose-300');
+    el.classList.add('bg-slate-50', 'border-slate-300', 'focus:border-blue-600');
+    const wrap = el.parentElement;
+    if (wrap) {
+        const label = wrap.querySelector('label');
+        if (label) {
+            label.classList.remove('text-rose-700');
+            label.classList.add('text-slate-700');
+        }
+        const err = wrap.querySelector('.field-err-msg');
+        if (err) {
+            err.classList.add('hidden');
+        }
+    }
+}
+
 function validateRegisterForm(e) {
-    const p1 = document.getElementById('reg-password').value;
-    const p2 = document.getElementById('reg-konfirmasi-password').value;
-    if (p1 !== p2) {
-        alert('Konfirmasi kata sandi tidak cocok!');
+    const p1 = document.getElementById('reg-password');
+    const p2 = document.getElementById('reg-konfirmasi-password');
+    const errEl = document.getElementById('err-konfirmasi-password');
+    if (p1 && p2 && p1.value !== p2.value) {
+        p2.classList.remove('bg-slate-50', 'border-slate-300', 'focus:border-blue-600');
+        p2.classList.add('bg-rose-50', 'border-rose-500', 'focus:border-rose-600', 'text-rose-900');
+        if (errEl) {
+            errEl.textContent = 'Konfirmasi kata sandi tidak cocok.';
+            errEl.classList.remove('hidden');
+        }
+        p2.focus();
         return false;
     }
     return true;
 }
 </script>
+<?php require_once __DIR__ . '/../includes/ui_modals.php'; ?>
 </body>
 </html>
