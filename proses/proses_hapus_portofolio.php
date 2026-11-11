@@ -1,66 +1,43 @@
-
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once "../functions/auth.php";
 cekSiswa();
 
 require_once "../config/database.php";
+require_once __DIR__ . "/../functions/feedback.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../siswa/portofolio.php");
+    header("Location: ../siswa/dashboard.php?tab=portofolio");
     exit;
 }
 
 $id_portofolio = $_POST["id_portofolio"] ?? "";
 $id_user = $_SESSION["id_user"];
 
-if (!ctype_digit((string) $id_portofolio) || (int)$id_portofolio < 1) {
-    die("ID portofolio tidak valid.");
+if (!ctype_digit((string) $id_portofolio)) {
+    tampilkanPopup("error", "Data Tidak Valid", "ID portofolio tidak valid.", "../siswa/dashboard.php?tab=portofolio");
 }
 
-$csrf_token = $_POST["csrf_token"] ?? "";
-
-if (
-    !isset($_SESSION["csrf_token"]) ||
-    !hash_equals($_SESSION["csrf_token"], $csrf_token)
-) {
-    die("Permintaan tidak valid. Silakan muat ulang halaman.");
-}
-
-$stmt = $pdo->prepare(
-    "SELECT bukti_portofolio FROM portofolio
-     WHERE id_portofolio = ? AND id_user = ?"
-);
-
+$stmt = $pdo->prepare("SELECT * FROM portofolio WHERE id_portofolio = ? AND id_user = ?");
 $stmt->execute([$id_portofolio, $id_user]);
-
 $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$data) {
-    die("Portofolio tidak ditemukan atau bukan milik kamu.");
+    tampilkanPopup("error", "Karya Tidak Ditemukan", "Data portofolio tidak ditemukan atau bukan milik akun Anda.", "../siswa/dashboard.php?tab=portofolio");
 }
 
-$stmt = $pdo->prepare(
-    "DELETE FROM portofolio
-     WHERE id_portofolio = ? AND id_user = ?"
-);
-
-$stmt->execute([$id_portofolio, $id_user]);
-
-if ($stmt->rowCount() > 0) {
-
-    $folder = realpath("../uploads/bukti_portofolio/");
-    $file = realpath("../" . $data["bukti_portofolio"]);
-
-    if (
-        $folder !== false &&
-        $file !== false &&
-        strpos($file, $folder . DIRECTORY_SEPARATOR) === 0 &&
-        is_file($file)
-    ) {
-        unlink($file);
+$bukti = $data["bukti_portofolio"];
+if (!empty($bukti) && str_starts_with($bukti, "uploads/portofolio/")) {
+    $filePath = __DIR__ . "/../" . $bukti;
+    if (file_exists($filePath)) {
+        @unlink($filePath);
     }
 }
 
-header("Location: ../siswa/portofolio.php");
-exit;
+$stmtDelete = $pdo->prepare("DELETE FROM portofolio WHERE id_portofolio = ? AND id_user = ?");
+$stmtDelete->execute([$id_portofolio, $id_user]);
+
+tampilkanPopup("success", "Portofolio Berhasil Dihapus", "Karya portofolio berhasil dihapus dari direktori Anda.", "../siswa/dashboard.php?tab=portofolio");

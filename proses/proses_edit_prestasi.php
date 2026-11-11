@@ -1,109 +1,73 @@
-
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once "../functions/auth.php";
 cekSiswa();
 
 require_once "../config/database.php";
+require_once __DIR__ . "/../functions/feedback.php";
+require_once __DIR__ . "/../functions/upload.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../siswa/prestasi.php");
+    header("Location: ../siswa/dashboard.php?tab=prestasi");
     exit;
 }
 
 $id_prestasi = $_POST["id_prestasi"] ?? "";
 $id_user = $_SESSION["id_user"];
 
-if (!ctype_digit((string) $id_prestasi) || (int)$id_prestasi < 1) {
-    die("ID prestasi tidak valid.");
+$redirectUrl = "../siswa/edit_prestasi.php?id=" . urlencode($id_prestasi);
+
+if (!ctype_digit((string) $id_prestasi)) {
+    tampilkanPopup("error", "Data Tidak Valid", "ID prestasi tidak valid.", "../siswa/dashboard.php?tab=prestasi");
 }
 
 $nama_prestasi = trim($_POST["prestasi"] ?? "");
 $tanggal = $_POST["tanggal"] ?? "";
 
 if ($nama_prestasi === "" || $tanggal === "") {
-    die("Nama prestasi dan tanggal wajib diisi.");
+    tampilkanPopup("error", "Validasi Gagal", "Nama prestasi dan tanggal wajib diisi.", $redirectUrl);
 }
 
-if (mb_strlen($nama_prestasi) > 200) {
-    die("Nama prestasi maksimal 200 karakter.");
+if (strlen($nama_prestasi) > 200) {
+    tampilkanPopup("error", "Validasi Gagal", "Nama prestasi maksimal 200 karakter.", $redirectUrl);
 }
 
-$date = DateTime::createFromFormat("!Y-m-d", $tanggal);
-
+$date = DateTime::createFromFormat("Y-m-d", $tanggal);
 if (!$date || $date->format("Y-m-d") !== $tanggal) {
-    die("Tanggal tidak valid.");
+    tampilkanPopup("error", "Format Tanggal Salah", "Format tanggal harus berupa YYYY-MM-DD.", $redirectUrl);
 }
 
-$stmt = $pdo->prepare(
-    "SELECT * FROM prestasi WHERE id_prestasi = ? AND id_user = ?"
-);
-
+$stmt = $pdo->prepare("SELECT * FROM prestasi WHERE id_prestasi = ? AND id_user = ?");
 $stmt->execute([$id_prestasi, $id_user]);
-
 $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$data) {
-    die("Data prestasi tidak ditemukan.");
+    tampilkanPopup("error", "Prestasi Tidak Ditemukan", "Data prestasi tidak ditemukan atau bukan milik akun Anda.", "../siswa/dashboard.php?tab=prestasi");
 }
 
 $bukti = $data["bukti_prestasi"];
-$file_baru = null;
 
 if (
     isset($_FILES["bukti_prestasi"]) &&
     $_FILES["bukti_prestasi"]["error"] !== UPLOAD_ERR_NO_FILE
 ) {
+    $upload = presporUploadBukti($_FILES["bukti_prestasi"], [
+        "targetDir" => __DIR__ . "/../uploads/bukti_prestasi/",
+        "relativePrefix" => "uploads/bukti_prestasi/",
+        "filePrefix" => "prestasi_",
+        "maxBytes" => 5 * 1024 * 1024,
+        "allowedMimes" => presporAllowedDocMimes(),
+        "label" => "berkas bukti prestasi",
+    ]);
 
-    if ($_FILES["bukti_prestasi"]["error"] !== UPLOAD_ERR_OK) {
-        die("Upload bukti prestasi gagal.");
+    if (!$upload["ok"]) {
+        tampilkanPopup("error", $upload["title"], $upload["message"], $redirectUrl);
     }
 
-    if (
-        !is_uploaded_file($_FILES["bukti_prestasi"]["tmp_name"]) ||
-        $_FILES["bukti_prestasi"]["size"] <= 0
-    ) {
-        die("File bukti tidak valid.");
-    }
-
-    if ($_FILES["bukti_prestasi"]["size"] > 5 * 1024 * 1024) {
-        die("Ukuran file maksimal 5 MB.");
-    }
-
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $tipe = $finfo->file($_FILES["bukti_prestasi"]["tmp_name"]);
-
-    $tipe_valid = [
-        "image/jpeg" => "jpg",
-        "image/png" => "png",
-        "image/webp" => "webp",
-        "application/pdf" => "pdf"
-    ];
-
-    if (!isset($tipe_valid[$tipe])) {
-        die("File harus JPG, PNG, WebP, atau PDF.");
-    }
-
-    $folder = "../uploads/bukti_prestasi/";
-
-    if (!is_dir($folder)) {
-        die("Folder bukti prestasi tidak ditemukan.");
-    }
-
-    $nama_file = bin2hex(random_bytes(16)) . "." . $tipe_valid[$tipe];
-
-    $lokasi_file = $folder . $nama_file;
-
-    if (!move_uploaded_file(
-        $_FILES["bukti_prestasi"]["tmp_name"],
-        $lokasi_file
-    )) {
-        die("Gagal menyimpan bukti baru.");
-    }
-
-    $file_baru = $lokasi_file;
-
-    $bukti = "uploads/bukti_prestasi/" . $nama_file;
+    $bukti = $upload["path"];
 }
 
 try {
@@ -112,7 +76,6 @@ try {
             WHERE id_prestasi = ? AND id_user = ?";
 
     $stmt = $pdo->prepare($sql);
-
     $stmt->execute([
         $nama_prestasi,
         $tanggal,
@@ -126,7 +89,6 @@ try {
             WHERE id_prestasi = ? AND id_user = ?";
 
     $stmt = $pdo->prepare($sql);
-
     $stmt->execute([
         $nama_prestasi,
         $tanggal,
@@ -136,5 +98,4 @@ try {
     ]);
 }
 
-header("Location: ../siswa/prestasi.php");
-exit;
+tampilkanPopup("success", "Prestasi Berhasil Diperbarui!", "Perubahan data prestasi Anda telah disimpan dan menunggu kurasi administrator.", "../siswa/dashboard.php?tab=prestasi");
