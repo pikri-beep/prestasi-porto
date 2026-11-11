@@ -1,222 +1,178 @@
-
 <?php
-
 require_once "../functions/auth.php";
 cekAdmin();
-
 require_once "../config/database.php";
 
-// Memproses keputusan admin
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    $id_prestasi = $_POST["id_prestasi"] ?? "";
-    $status_baru = $_POST["status"] ?? "";
-
-    if (
-        !ctype_digit((string) $id_prestasi) ||
-        (int) $id_prestasi <= 0
-    ) {
-        die("ID prestasi tidak valid.");
-    }
-
-    if (!in_array($status_baru, ["diterima", "ditolak"], true)) {
-        die("Status tidak valid.");
-    }
-
-    $stmt = $pdo->prepare("
-        UPDATE prestasi
-        SET status = ?
-        WHERE id_prestasi = ?
-        AND status = 'pending'
-    ");
-
-    $stmt->execute([
-        $status_baru,
-        $id_prestasi
-    ]);
-
-    if ($stmt->rowCount() > 0) {
-        header("Location: kelola_prestasi.php?hasil=berhasil");
-        exit;
-    }
-
-    header("Location: kelola_prestasi.php?hasil=gagal");
+$id_prestasi = (int)($_GET["id"] ?? 0);
+if ($id_prestasi <= 0) {
+    header("Location: dashboard.php?tab=kurasi");
     exit;
 }
 
-// Mengambil ID prestasi
-$id_prestasi = $_GET["id"] ?? "";
-
-if (
-    !ctype_digit((string) $id_prestasi) ||
-    (int) $id_prestasi <= 0
-) {
-    header("Location: kelola_prestasi.php");
-    exit;
-}
-
-// Mengambil detail prestasi
 $stmt = $pdo->prepare("
-    SELECT
-        id_prestasi,
-        id_user,
-        nisn,
-        nama,
-        kelas,
-        prestasi,
-        bukti_prestasi,
-        tanggal,
-        status
-    FROM prestasi
-    WHERE id_prestasi = ?
+    SELECT p.*, u.nisn as u_nisn, u.nama as u_nama, u.kelas as u_kelas, u.gmail, u.alamat, u.pas_foto as u_foto
+    FROM prestasi p
+    LEFT JOIN users u ON p.id_user = u.id_user
+    WHERE p.id_prestasi = ?
 ");
-
 $stmt->execute([$id_prestasi]);
+$item = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$data = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$data) {
-    die("Data prestasi tidak ditemukan.");
+if (!$item) {
+    header("Location: dashboard.php?tab=kurasi&error=" . urlencode("Data prestasi tidak ditemukan."));
+    exit;
 }
 
+$nisn = $item['nisn'] ?: $item['u_nisn'];
+$nama = $item['nama'] ?: $item['u_nama'];
+$kelas = $item['kelas'] ?: $item['u_kelas'];
+$status = $item['status'] ?? 'pending';
+$bukti = $item['bukti_prestasi'] ?? '';
+$isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_with($bukti, 'data:image');
 ?>
-
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Validasi Prestasi - PRESPOR</title>
+    <title>Validasi Prestasi : PresPor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/custom.css?v=<?= filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
 </head>
-<body>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
 
-    <h1>Validasi Prestasi</h1>
+    <header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <a href="dashboard.php" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm">
+                        P
+                    </div>
+                    <div>
+                        <span class="block text-base font-black text-slate-900 tracking-tight leading-none">PresPor</span>
+                        <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Admin Kurator</span>
+                    </div>
+                </a>
+                <a href="dashboard.php?tab=kurasi" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+                    Kembali ke Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
 
-    <a href="kelola_prestasi.php">Kembali ke Kelola Prestasi</a>
+    <main class="flex-1 py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-    <hr>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Kurasi &amp; Validasi Prestasi</h1>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tinjau kesesuaian berkas piagam dan putuskan status verifikasi.</p>
+                </div>
+                <div class="text-sm font-bold shrink-0">
+                    <span class="text-xs text-slate-600 font-medium mr-1.5">Status:</span>
+                    <?php if ($status === 'diterima' || $status === 'valid'): ?>
+                        <span class="text-emerald-700">Disetujui</span>
+                    <?php elseif ($status === 'ditolak'): ?>
+                        <span class="text-rose-700">Ditolak</span>
+                    <?php else: ?>
+                        <span class="text-amber-700">Menunggu Validasi</span>
+                    <?php endif; ?>
+                </div>
+            </div>
 
-    <h2>Informasi Siswa</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                <!-- Kolom Kiri: Data Siswa, Rincian, dan Keputusan -->
+                <div class="md:col-span-1 bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-5">
+                    <div class="space-y-2 pb-4 border-b border-slate-200">
+                        <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Identitas Pengunggah</h2>
+                        <div class="font-extrabold text-slate-900 text-sm"><?= htmlspecialchars($nama) ?></div>
+                        <div class="text-xs text-slate-700 font-mono">NISN: <?= htmlspecialchars($nisn) ?></div>
+                        <div class="text-xs text-slate-700 font-semibold">Kelas: <?= htmlspecialchars($kelas) ?></div>
+                        <?php if (!empty($item['gmail'])): ?>
+                            <div class="text-xs text-slate-600 font-mono break-all"><?= htmlspecialchars($item['gmail']) ?></div>
+                        <?php endif; ?>
+                    </div>
 
-    <table border="1" cellpadding="10" cellspacing="0">
+                    <div class="space-y-3 pb-4 border-b border-slate-200">
+                        <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Rincian Prestasi</h2>
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-600 block">Nama Prestasi</span>
+                            <div class="font-extrabold text-slate-900 text-sm mt-0.5"><?= htmlspecialchars($item['prestasi']) ?></div>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-600 block">Tanggal Diperoleh</span>
+                            <div class="font-mono font-semibold text-slate-800 text-xs mt-0.5"><?= htmlspecialchars($item['tanggal']) ?></div>
+                        </div>
+                    </div>
 
-        <tr>
-            <th>NISN</th>
-            <td><?= htmlspecialchars($data["nisn"]) ?></td>
-        </tr>
+                    <div class="space-y-2.5">
+                        <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Keputusan Kurator</h2>
+                        <form action="proses_validasi.php" method="POST">
+                            <input type="hidden" name="aksi" value="validasi_prestasi">
+                            <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
+                            <input type="hidden" name="status" value="diterima">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                Setujui Prestasi
+                            </button>
+                        </form>
 
-        <tr>
-            <th>Nama</th>
-            <td><?= htmlspecialchars($data["nama"]) ?></td>
-        </tr>
+                        <form action="proses_validasi.php" method="POST" data-confirm="Apakah Anda yakin ingin menolak pengajuan prestasi ini?" data-confirm-title="Konfirmasi Penolakan" data-confirm-label="Ya, Tolak" data-confirm-tone="danger">
+                            <input type="hidden" name="aksi" value="validasi_prestasi">
+                            <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
+                            <input type="hidden" name="status" value="ditolak">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-rose-300 hover:bg-rose-50 text-rose-700 text-xs font-bold transition">
+                                Tolak Pengajuan
+                            </button>
+                        </form>
+                    </div>
+                </div>
 
-        <tr>
-            <th>Kelas</th>
-            <td><?= htmlspecialchars($data["kelas"]) ?></td>
-        </tr>
+                <!-- Kolom Kanan: Pratinjau Berkas Bukti -->
+                <div class="md:col-span-2 bg-white rounded-2xl border-2 border-slate-200 p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <h2 class="text-sm font-black text-slate-900">Berkas Lampiran Piagam / Sertifikat</h2>
+                        <?php if (!empty($bukti)): ?>
+                            <a href="<?= (str_starts_with($bukti, 'http') ? htmlspecialchars($bukti) : '../' . htmlspecialchars($bukti)) ?>" target="_blank" download class="text-xs font-bold text-blue-700 hover:underline">
+                                Unduh Asli
+                            </a>
+                        <?php endif; ?>
+                    </div>
 
-    </table>
+                    <?php if (empty($bukti)): ?>
+                        <div class="py-16 text-center text-slate-600 text-xs">
+                            Berkas bukti prestasi tidak tersedia.
+                        </div>
+                    <?php elseif ($isImage): ?>
+                        <div class="flex justify-center bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <img src="<?= (str_starts_with($bukti, 'http') ? htmlspecialchars($bukti) : '../' . htmlspecialchars($bukti)) ?>" 
+                                 alt="Bukti Prestasi" 
+                                 width="900"
+                                 height="600"
+                                 class="max-h-[600px] w-auto rounded-lg border border-slate-200 object-contain">
+                        </div>
+                    <?php else: ?>
+                        <div class="p-8 bg-slate-50 rounded-xl border border-slate-200 text-center space-y-3">
+                            <p class="text-xs text-slate-700 font-semibold">Berkas lampiran berformat dokumen (PDF / Eksternal).</p>
+                            <a href="<?= (str_starts_with($bukti, 'http') ? htmlspecialchars($bukti) : '../' . htmlspecialchars($bukti)) ?>" target="_blank" class="inline-flex px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                Buka Berkas Dokumen
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
 
-    <h2>Informasi Prestasi</h2>
+        </div>
+    </main>
 
-    <table border="1" cellpadding="10" cellspacing="0">
+    <footer class="mt-auto bg-white border-t-2 border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-medium text-slate-600">
+            <p>&copy; 2026 PresPor &bull; Portal Prestasi &amp; Portofolio Siswa</p>
+        </div>
+    </footer>
 
-        <tr>
-            <th>Nama Prestasi</th>
-            <td><?= htmlspecialchars($data["prestasi"]) ?></td>
-        </tr>
-
-        <tr>
-            <th>Tanggal</th>
-            <td><?= htmlspecialchars($data["tanggal"]) ?></td>
-        </tr>
-
-        <tr>
-            <th>Status</th>
-            <td><?= htmlspecialchars(ucfirst($data["status"])) ?></td>
-        </tr>
-
-    </table>
-
-    <h2>Bukti Prestasi</h2>
-
-    <?php
-
-    $bukti = $data["bukti_prestasi"];
-    $urlBukti = "../" . $bukti;
-    $ekstensi = strtolower(pathinfo($bukti, PATHINFO_EXTENSION));
-
-    ?>
-
-    <?php if (in_array($ekstensi, ["jpg", "jpeg", "png", "webp"], true)): ?>
-
-        <img
-            src="<?= htmlspecialchars($urlBukti) ?>"
-            alt="Bukti Prestasi"
-            width="400"
-        >
-
-    <?php elseif ($ekstensi === "pdf"): ?>
-
-        <iframe
-            src="<?= htmlspecialchars($urlBukti) ?>"
-            width="100%"
-            height="500"
-        ></iframe>
-
-    <?php else: ?>
-
-        <p>Format bukti tidak dapat ditampilkan langsung.</p>
-
-    <?php endif; ?>
-
-    <p>
-        <a href="<?= htmlspecialchars($urlBukti) ?>" target="_blank">
-            Buka Bukti Prestasi
-        </a>
-    </p>
-
-    <hr>
-
-    <h2>Keputusan Admin</h2>
-
-    <?php if ($data["status"] === "pending"): ?>
-
-        <p>Silakan periksa informasi dan bukti prestasi sebelum menentukan keputusan.</p>
-
-        <form method="POST">
-
-            <input
-                type="hidden"
-                name="id_prestasi"
-                value="<?= (int) $data["id_prestasi"] ?>"
-            >
-
-            <button
-                type="submit"
-                name="status"
-                value="diterima"
-                onclick="return confirm('Yakin ingin menerima prestasi ini?')"
-            >
-                Terima Prestasi
-            </button>
-
-            <button
-                type="submit"
-                name="status"
-                value="ditolak"
-                onclick="return confirm('Yakin ingin menolak prestasi ini?')"
-            >
-                Tolak Prestasi
-            </button>
-
-        </form>
-
-    <?php else: ?>
-
-        <p>Pengajuan ini sudah diproses.</p>
-
-    <?php endif; ?>
-
+    <?php require_once __DIR__ . '/../includes/ui_modals.php'; ?>
 </body>
 </html>
