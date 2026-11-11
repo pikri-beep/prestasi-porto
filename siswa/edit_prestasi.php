@@ -5,7 +5,11 @@ cekSiswa();
 
 require_once "../config/database.php";
 
-$id_prestasi = $_GET["id"] ?? "";
+$id_prestasi = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+
+if (!$id_prestasi || $id_prestasi < 1) {
+    die("ID prestasi tidak valid.");
+}
 
 $stmt = $pdo->prepare(
     "SELECT * FROM prestasi WHERE id_prestasi = ? AND id_user = ?"
