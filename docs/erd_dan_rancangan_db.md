@@ -134,7 +134,7 @@ Menyimpan karya/proyek digital siswa dengan 3 mode bukti (gambar, tautan URL, at
 
 ## 4. Contoh Query SQL Utama di Aplikasi PresPor
 
-### 1. Query `SELECT` + `LEFT JOIN` (Wajib Dikuasai untuk Ujian!)
+### 1. Query `SELECT` + `LEFT JOIN` (Direktori Publik)
 Digunakan di `prestasi.php` (baris 30–40) untuk menampilkan daftar prestasi yang sudah tervalidasi beserta data terbaru siswa dari tabel `users`:
 
 ```sql
