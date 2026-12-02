@@ -19,6 +19,19 @@ function renderAdminStatusText($status) {
     return '<span class="text-xs font-bold text-amber-700">Menunggu</span>';
 }
 
+function formatTanggalAdmin($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
+}
+
 function renderAdminStudentPicker($prefix) {
     $id = htmlspecialchars($prefix, ENT_QUOTES, 'UTF-8');
     return <<<HTML
@@ -82,7 +95,7 @@ $stmtPrestasi = $pdo->query("
     SELECT p.*, u.nisn as u_nisn, u.nama as u_nama, u.kelas as u_kelas, u.pas_foto as u_foto 
     FROM prestasi p 
     LEFT JOIN users u ON p.id_user = u.id_user 
-    ORDER BY p.tanggal DESC, p.id_prestasi DESC
+    ORDER BY p.id_prestasi DESC
 ");
 $listPrestasi = $stmtPrestasi->fetchAll(PDO::FETCH_ASSOC);
 
@@ -158,13 +171,13 @@ $pesanError = $_GET['error'] ?? '';
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    Home
+                    Beranda
                 </a>
                 <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Prestasi
                 </a>
                 <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    Portfolio
+                    Portofolio
                 </a>
                 <a href="dashboard.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-50 border border-blue-200">
                     Panel Admin
@@ -195,9 +208,9 @@ $pesanError = $_GET['error'] ?? '';
 
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
-            <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Home</a>
+            <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Beranda</a>
             <a href="../prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Prestasi</a>
-            <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Portfolio</a>
+            <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Portofolio</a>
             <a href="dashboard.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-50 border border-blue-200">Panel Admin</a>
         </div>
         <div class="pt-2 border-t border-slate-100">
@@ -216,17 +229,17 @@ $pesanError = $_GET['error'] ?? '';
             <p class="text-xs sm:text-sm text-slate-600 mt-1">Kurasi pengajuan prestasi, validasi portofolio, dan kelola data siswa.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border-2 border-slate-200 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-            <div class="p-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-200 grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+            <div class="p-4 border-b border-r border-slate-200 lg:border-b-0">
                 <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Menunggu Kurasi</span>
-                <span class="text-2xl font-black text-slate-900 mt-0.5 block" id="admin-kpi-pending"><?= number_format($totalPending) ?></span>
+                <span class="text-2xl font-black <?= $totalPending > 0 ? 'text-amber-700' : 'text-slate-900' ?> mt-0.5 block" id="admin-kpi-pending"><?= number_format($totalPending) ?></span>
                 <span class="text-xs text-slate-600 font-medium mt-0.5 block"><?= $pendingPrestasi ?> prestasi, <?= $pendingPortofolio ?> portofolio</span>
             </div>
-            <div class="p-4">
+            <div class="p-4 border-b border-slate-200 lg:border-b-0 lg:border-r">
                 <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Siswa Terdaftar</span>
                 <span class="text-2xl font-black text-slate-900 mt-0.5 block" id="admin-kpi-siswa"><?= number_format($totalSiswa) ?></span>
             </div>
-            <div class="p-4">
+            <div class="p-4 border-r border-slate-200">
                 <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Total Prestasi</span>
                 <span class="text-2xl font-black text-slate-900 mt-0.5 block" id="admin-kpi-prestasi"><?= number_format($totalPrestasi) ?></span>
             </div>
@@ -309,12 +322,37 @@ $pesanError = $_GET['error'] ?? '';
                 <table class="table-excel">
                     <thead>
                         <tr>
-                            <th class="w-28 whitespace-nowrap">Tanggal</th>
-                            <th class="whitespace-nowrap">Siswa</th>
-                            <th class="whitespace-nowrap">Kelas</th>
-                            <th>Capaian Prestasi</th>
+                            <th class="w-36 whitespace-nowrap th-sortable" data-sort-table="prestasi" data-sort-col="tanggal" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('prestasi', 'tanggal')" title="Urutkan berdasarkan Tanggal">
+                                    <span>Tanggal</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="whitespace-nowrap th-sortable" data-sort-table="prestasi" data-sort-col="nama" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('prestasi', 'nama')" title="Urutkan berdasarkan Nama Siswa">
+                                    <span>Siswa</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="whitespace-nowrap th-sortable" data-sort-table="prestasi" data-sort-col="kelas" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('prestasi', 'kelas')" title="Urutkan berdasarkan Kelas">
+                                    <span>Kelas</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="th-sortable" data-sort-table="prestasi" data-sort-col="judul" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('prestasi', 'judul')" title="Urutkan berdasarkan Capaian Prestasi">
+                                    <span>Capaian Prestasi</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
                             <th class="w-28 whitespace-nowrap">Bukti</th>
-                            <th class="w-24 whitespace-nowrap">Status</th>
+                            <th class="w-28 whitespace-nowrap th-sortable" data-sort-table="prestasi" data-sort-col="status" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('prestasi', 'status')" title="Urutkan berdasarkan Status">
+                                    <span>Status</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
                             <th class="text-right w-52 whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
@@ -332,9 +370,14 @@ $pesanError = $_GET['error'] ?? '';
                                 ?>
                                 <tr class="row-prestasi hover:bg-slate-50 transition" 
                                     id="row-prestasi-<?= $pId ?>"
+                                    data-id="<?= $pId ?>"
+                                    data-tanggal="<?= htmlspecialchars($item['tanggal'] ?? '') ?>"
+                                    data-nama="<?= htmlspecialchars($sNama) ?>"
+                                    data-kelas="<?= htmlspecialchars($sKelas) ?>"
+                                    data-judul="<?= htmlspecialchars($item['prestasi']) ?>"
                                     data-status="<?= htmlspecialchars($stFilter) ?>"
                                     data-search="<?= htmlspecialchars(strtolower($sNama . ' ' . $sNisn . ' ' . $item['prestasi'])) ?>">
-                                    <td class="font-mono text-xs text-slate-700 whitespace-nowrap"><?= htmlspecialchars($item['tanggal']) ?></td>
+                                    <td class="font-mono text-xs text-slate-700 whitespace-nowrap"><?= htmlspecialchars(formatTanggalAdmin($item['tanggal'] ?? '')) ?></td>
                                     <td class="whitespace-nowrap">
                                         <span class="font-bold text-slate-900 text-xs block"><?= htmlspecialchars($sNama) ?></span>
                                         <span class="text-[11px] text-slate-600 font-mono block"><?= htmlspecialchars($sNisn) ?></span>
@@ -364,7 +407,8 @@ $pesanError = $_GET['error'] ?? '';
                                                 </a>
                                                 <button type="button" 
                                                         onclick="validasiPrestasi(<?= $pId ?>, 'pending')" 
-                                                        class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
+                                                        class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-amber-800 text-xs font-semibold transition"
+                                                        title="Kembalikan status ke Menunggu Kurasi">
                                                     Reset
                                                 </button>
                                             <?php else: ?>
@@ -443,11 +487,31 @@ $pesanError = $_GET['error'] ?? '';
                 <table class="table-excel">
                     <thead>
                         <tr>
-                            <th class="whitespace-nowrap">Siswa</th>
-                            <th class="whitespace-nowrap">Kelas</th>
-                            <th>Judul Karya &amp; Deskripsi</th>
+                            <th class="whitespace-nowrap th-sortable" data-sort-table="porto" data-sort-col="nama" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('porto', 'nama')" title="Urutkan berdasarkan Nama Siswa">
+                                    <span>Siswa</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="whitespace-nowrap th-sortable" data-sort-table="porto" data-sort-col="kelas" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('porto', 'kelas')" title="Urutkan berdasarkan Kelas">
+                                    <span>Kelas</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="th-sortable" data-sort-table="porto" data-sort-col="judul" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('porto', 'judul')" title="Urutkan berdasarkan Judul Karya">
+                                    <span>Judul Karya &amp; Deskripsi</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
                             <th class="w-28 whitespace-nowrap">Bukti</th>
-                            <th class="w-24 whitespace-nowrap">Status</th>
+                            <th class="w-28 whitespace-nowrap th-sortable" data-sort-table="porto" data-sort-col="status" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('porto', 'status')" title="Urutkan berdasarkan Status">
+                                    <span>Status</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
                             <th class="text-right w-52 whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
@@ -466,6 +530,10 @@ $pesanError = $_GET['error'] ?? '';
                                 ?>
                                 <tr class="row-porto hover:bg-slate-50 transition" 
                                     id="row-porto-<?= $poId ?>"
+                                    data-id="<?= $poId ?>"
+                                    data-nama="<?= htmlspecialchars($sNama) ?>"
+                                    data-kelas="<?= htmlspecialchars($sKelas) ?>"
+                                    data-judul="<?= htmlspecialchars($po['portofolio']) ?>"
                                     data-status="<?= htmlspecialchars($stFilter) ?>"
                                     data-search="<?= htmlspecialchars(strtolower($sNama . ' ' . $sNisn . ' ' . $po['portofolio'] . ' ' . $deskripsi)) ?>">
                                     <td class="whitespace-nowrap">
@@ -502,7 +570,8 @@ $pesanError = $_GET['error'] ?? '';
                                                 </a>
                                                 <button type="button" 
                                                         onclick="validasiPortofolio(<?= $poId ?>, 'pending')" 
-                                                        class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
+                                                        class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-amber-800 text-xs font-semibold transition"
+                                                        title="Kembalikan status ke Menunggu Kurasi">
                                                     Reset
                                                 </button>
                                             <?php else: ?>
@@ -568,11 +637,36 @@ $pesanError = $_GET['error'] ?? '';
                 <table class="table-excel">
                     <thead>
                         <tr>
-                            <th>Nama Siswa</th>
-                            <th class="w-32 whitespace-nowrap">NISN</th>
-                            <th class="w-28 whitespace-nowrap">Kelas</th>
-                            <th>Email</th>
-                            <th class="w-36 whitespace-nowrap">Capaian</th>
+                            <th class="th-sortable" data-sort-table="siswa" data-sort-col="nama" aria-sort="ascending">
+                                <button type="button" onclick="sortAdminTable('siswa', 'nama')" title="Urutkan berdasarkan Nama Siswa">
+                                    <span>Nama Siswa</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                                </button>
+                            </th>
+                            <th class="w-32 whitespace-nowrap th-sortable" data-sort-table="siswa" data-sort-col="nisn" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('siswa', 'nisn')" title="Urutkan berdasarkan NISN">
+                                    <span>NISN</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="w-28 whitespace-nowrap th-sortable" data-sort-table="siswa" data-sort-col="kelas" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('siswa', 'kelas')" title="Urutkan berdasarkan Kelas">
+                                    <span>Kelas</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="th-sortable" data-sort-table="siswa" data-sort-col="email" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('siswa', 'email')" title="Urutkan berdasarkan Email">
+                                    <span>Email</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
+                            <th class="w-36 whitespace-nowrap th-sortable" data-sort-table="siswa" data-sort-col="capaian" aria-sort="none">
+                                <button type="button" onclick="sortAdminTable('siswa', 'capaian')" title="Urutkan berdasarkan Jumlah Capaian">
+                                    <span>Capaian</span>
+                                    <svg data-sort-icon class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                </button>
+                            </th>
                             <th class="text-right w-44 whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
@@ -584,17 +678,21 @@ $pesanError = $_GET['error'] ?? '';
                                 $foto = !empty($siswa['pas_foto']) ? 
                                     (str_starts_with($siswa['pas_foto'], 'http') ? $siswa['pas_foto'] : '../' . $siswa['pas_foto']) 
                                     : getAdminInitialsAvatar($siswa['nama']);
+                                $totalCapaianSiswa = (int)$siswa['total_prestasi'] + (int)$siswa['total_portofolio'];
                                 ?>
                                 <tr class="row-siswa hover:bg-slate-50 transition" 
                                     id="row-siswa-<?= $uId ?>"
+                                    data-id="<?= $uId ?>"
+                                    data-nama="<?= htmlspecialchars($siswa['nama']) ?>"
+                                    data-nisn="<?= htmlspecialchars($siswa['nisn']) ?>"
+                                    data-kelas="<?= htmlspecialchars($siswa['kelas']) ?>"
+                                    data-email="<?= htmlspecialchars($siswa['gmail']) ?>"
+                                    data-capaian="<?= $totalCapaianSiswa ?>"
                                     data-search="<?= htmlspecialchars(strtolower($siswa['nama'] . ' ' . $siswa['nisn'] . ' ' . $siswa['kelas'] . ' ' . $siswa['gmail'])) ?>">
                                     <td>
                                         <div class="flex items-center gap-2.5">
                                             <img src="<?= htmlspecialchars($foto) ?>" alt="<?= htmlspecialchars($siswa['nama']) ?>" width="32" height="32" class="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0">
-                                            <div>
-                                                <span class="font-bold text-slate-900 block text-xs"><?= htmlspecialchars($siswa['nama']) ?></span>
-                                                <span class="text-[11px] text-slate-600 block"><?= htmlspecialchars($siswa['alamat'] ?: '-') ?></span>
-                                            </div>
+                                            <span class="font-bold text-slate-900 text-xs"><?= htmlspecialchars($siswa['nama']) ?></span>
                                         </div>
                                     </td>
                                     <td class="font-mono text-xs text-slate-800 whitespace-nowrap"><?= htmlspecialchars($siswa['nisn']) ?></td>
@@ -910,7 +1008,7 @@ $pesanError = $_GET['error'] ?? '';
 
             <div>
                 <label for="admin-porto-judul" class="block text-xs font-bold text-slate-700 mb-1">
-                    Judul Proyek / Artefak Karya <span class="text-rose-600">*</span>
+                    Judul Proyek / Karya <span class="text-rose-600">*</span>
                 </label>
                 <input 
                     type="text" 
@@ -1068,6 +1166,97 @@ $pesanError = $_GET['error'] ?? '';
         window.history.replaceState({}, '', url);
     }
 
+    const adminTableSortState = {
+        prestasi: { col: 'default', dir: 'desc' },
+        porto: { col: 'default', dir: 'desc' },
+        siswa: { col: 'nama', dir: 'asc' }
+    };
+
+    function compareAdminKelas(a, b) {
+        const parse = (val) => {
+            const s = String(val || '').trim().toUpperCase();
+            const m = s.match(/^(XII|XI|X)\b\s*(.*)$/);
+            if (m) {
+                const rank = m[1] === 'X' ? 10 : (m[1] === 'XI' ? 11 : 12);
+                return { rank, rest: m[2] || '' };
+            }
+            return { rank: 99, rest: s };
+        };
+        const pa = parse(a);
+        const pb = parse(b);
+        if (pa.rank !== pb.rank) return pa.rank - pb.rank;
+        return pa.rest.localeCompare(pb.rest, 'id', { numeric: true, sensitivity: 'base' });
+    }
+
+    function sortAdminTable(tableKey, colKey) {
+        const cfg = {
+            prestasi: { tbodyId: 'admin-prestasi-tbody', rowSel: '.row-prestasi' },
+            porto: { tbodyId: 'admin-porto-tbody', rowSel: '.row-porto' },
+            siswa: { tbodyId: 'admin-siswa-tbody', rowSel: '.row-siswa' }
+        }[tableKey];
+        if (!cfg) return;
+
+        const tbody = document.getElementById(cfg.tbodyId);
+        if (!tbody) return;
+
+        const state = adminTableSortState[tableKey];
+        if (state.col === colKey) {
+            state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+            state.col = colKey;
+            state.dir = (colKey === 'tanggal' || colKey === 'capaian') ? 'desc' : 'asc';
+        }
+
+        const statusRank = (s) => (s === 'pending' ? 0 : (s === 'diterima' ? 1 : 2));
+        const mul = state.dir === 'asc' ? 1 : -1;
+        const rows = Array.from(tbody.querySelectorAll(cfg.rowSel));
+
+        rows.sort((ra, rb) => {
+            const idDiff = Number(rb.dataset.id || 0) - Number(ra.dataset.id || 0);
+            if (colKey === 'tanggal') {
+                const cmp = String(ra.dataset.tanggal || '').localeCompare(String(rb.dataset.tanggal || ''));
+                return cmp !== 0 ? cmp * mul : idDiff;
+            }
+            if (colKey === 'kelas') {
+                const cmp = compareAdminKelas(ra.dataset.kelas, rb.dataset.kelas);
+                if (cmp !== 0) return cmp * mul;
+                return String(ra.dataset.nama || '').localeCompare(String(rb.dataset.nama || ''), 'id', { sensitivity: 'base' });
+            }
+            if (colKey === 'status') {
+                const cmp = statusRank(ra.dataset.status) - statusRank(rb.dataset.status);
+                return cmp !== 0 ? cmp * mul : idDiff;
+            }
+            if (colKey === 'capaian') {
+                const cmp = Number(ra.dataset.capaian || 0) - Number(rb.dataset.capaian || 0);
+                return cmp !== 0 ? cmp * mul : idDiff;
+            }
+            const va = String(ra.dataset[colKey] || '');
+            const vb = String(rb.dataset[colKey] || '');
+            const cmp = va.localeCompare(vb, 'id', { numeric: true, sensitivity: 'base' });
+            return cmp !== 0 ? cmp * mul : idDiff;
+        });
+
+        rows.forEach(r => tbody.appendChild(r));
+
+        document.querySelectorAll(`th[data-sort-table="${tableKey}"]`).forEach(th => {
+            const isActive = th.dataset.sortCol === colKey;
+            th.setAttribute('aria-sort', isActive ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+            const icon = th.querySelector('[data-sort-icon]');
+            if (icon) {
+                if (!isActive) {
+                    icon.setAttribute('class', 'w-3.5 h-3.5 text-slate-400 shrink-0');
+                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>';
+                } else if (state.dir === 'asc') {
+                    icon.setAttribute('class', 'w-3.5 h-3.5 text-slate-900 shrink-0');
+                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>';
+                } else {
+                    icon.setAttribute('class', 'w-3.5 h-3.5 text-slate-900 shrink-0');
+                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>';
+                }
+            }
+        });
+    }
+
     function filterPrestasiTable() {
         const query = (document.getElementById('admin-search-prestasi')?.value || '').toLowerCase().trim();
         const status = document.getElementById('admin-filter-status')?.value || 'semua';
@@ -1143,6 +1332,14 @@ $pesanError = $_GET['error'] ?? '';
                 tone: 'danger'
             });
             if (!accepted) return;
+        } else if (status === 'pending') {
+            const accepted = await PresPorModal.confirm({
+                title: 'Reset Status Prestasi',
+                message: 'Kembalikan status berkas prestasi ini ke Menunggu Kurasi?',
+                confirmLabel: 'Ya, Reset Status',
+                tone: 'danger'
+            });
+            if (!accepted) return;
         }
 
         try {
@@ -1170,7 +1367,7 @@ $pesanError = $_GET['error'] ?? '';
                     if (status === 'diterima' || status === 'ditolak') {
                         actions.innerHTML = `
                             <a href="validasi_prestasi.php?id=${id}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold transition">Periksa</a>
-                            <button type="button" onclick="validasiPrestasi(${id}, 'pending')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-medium transition">Reset</button>
+                            <button type="button" onclick="validasiPrestasi(${id}, 'pending')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-amber-800 text-xs font-semibold transition" title="Kembalikan status ke Menunggu Kurasi">Reset</button>
                         `;
                     } else {
                         actions.innerHTML = `
@@ -1195,6 +1392,14 @@ $pesanError = $_GET['error'] ?? '';
                 title: 'Tolak Karya Portofolio',
                 message: 'Apakah Anda yakin ingin menolak karya portofolio ini?',
                 confirmLabel: 'Ya, Tolak',
+                tone: 'danger'
+            });
+            if (!accepted) return;
+        } else if (status === 'pending') {
+            const accepted = await PresPorModal.confirm({
+                title: 'Reset Status Portofolio',
+                message: 'Kembalikan status karya portofolio ini ke Menunggu Kurasi?',
+                confirmLabel: 'Ya, Reset Status',
                 tone: 'danger'
             });
             if (!accepted) return;
@@ -1225,7 +1430,7 @@ $pesanError = $_GET['error'] ?? '';
                     if (status === 'diterima' || status === 'ditolak') {
                         actions.innerHTML = `
                             <a href="validasi_portofolio.php?id=${id}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold transition">Periksa</a>
-                            <button type="button" onclick="validasiPortofolio(${id}, 'pending')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-medium transition">Reset</button>
+                            <button type="button" onclick="validasiPortofolio(${id}, 'pending')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-amber-800 text-xs font-semibold transition" title="Kembalikan status ke Menunggu Kurasi">Reset</button>
                         `;
                     } else {
                         actions.innerHTML = `
@@ -1719,6 +1924,7 @@ $pesanError = $_GET['error'] ?? '';
 
     function closeDrawerSiswa() {
         document.getElementById('admin-drawer-siswa')?.classList.remove('drawer-open');
+        document.getElementById('admin-drawer-backdrop')?.classList.remove('backdrop-active');
     }
 
     function openDrawerPrestasi() {

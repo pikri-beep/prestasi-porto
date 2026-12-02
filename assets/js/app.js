@@ -126,6 +126,22 @@
             return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
         },
 
+        formatTanggalId(rawDate) {
+            const str = String(rawDate || '').trim();
+            if (!str) return '-';
+            const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return str;
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const mIdx = parseInt(match[2], 10) - 1;
+            const day = String(parseInt(match[3], 10)).padStart(2, '0');
+            if (mIdx < 0 || mIdx > 11) return str;
+            return `${day} ${bulan[mIdx]} ${match[1]}`;
+        },
+
+        getCurrentPageKey() {
+            return document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
+        },
+
         async init() {
             // Run synchronously on backend pages before fetch to prevent layout shift.
             const page = document.body.dataset.page || document.querySelector('main')?.dataset.page || '';
@@ -492,7 +508,7 @@
                         </div>
 
                         <a 
-                            href="${this.getPath('profil.php')}?nisn=${encodeURIComponent(student.nisn)}"
+                            href="${this.getPath('profil.php')}?nisn=${encodeURIComponent(student.nisn)}${this.getCurrentPageKey() ? '&from=' + encodeURIComponent(this.getCurrentPageKey()) : ''}"
                             class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs font-bold"
                         >
                             Lihat Profil Siswa
@@ -640,17 +656,6 @@
                 alamat: 'Siswa SMK Negeri 1'
             };
 
-            const getCategoryBadge = (kategori) => {
-                const k = (kategori || '').toLowerCase();
-                if (k.includes('teknologi') || k.includes('aplikasi')) return 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
-                if (k.includes('desain') || k.includes('multimedia')) return 'bg-[#FFE4EC] text-[#9D174D] border-[#FF8DA1]';
-                if (k.includes('jaringan') || k.includes('keamanan') || k.includes('sistem')) return 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
-                if (k.includes('keuangan') || k.includes('bisnis') || k.includes('akuntansi')) return 'bg-[#FFF275] text-[#1E293B] border-[#FDE047]';
-                return 'bg-slate-100 text-slate-700 border-slate-300';
-            };
-
-            const formatBadge = item.tipe_bukti === 'link' ? 'Tautan Web / Repositori' : (item.tipe_bukti === 'img' ? 'Berkas Gambar' : (item.tipe_bukti === 'screenshot' ? 'Tangkapan Layar' : 'Dokumen Teks'));
-
             let previewMediaHtml = '';
             if (item.tipe_bukti === 'img' || item.tipe_bukti === 'screenshot') {
                 const rawImg = item.bukti_portofolio || item.thumbnail || '';
@@ -659,7 +664,7 @@
                     <div class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-slate-900 group relative">
                         <img src="${imgSrc}" alt="${escapeHtml(item.portofolio)}" width="640" height="360" class="w-full max-h-[50vh] object-contain mx-auto">
                         <div class="p-3 bg-slate-900 flex items-center justify-between text-xs text-white">
-                            <span class="font-mono text-[11px] text-slate-300">Pratinjau Artefak Visual</span>
+                            <span class="font-mono text-[11px] text-slate-300">Pratinjau Gambar Karya</span>
                             <a href="${imgSrc}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-blue-300 hover:text-white font-bold transition">
                                 <span>Buka Ukuran Penuh (Resolusi Asli)</span>
                             </a>
@@ -696,17 +701,6 @@
 
             bodyEl.innerHTML = `
                 <div class="space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-slate-800">${escapeHtml(item.kategori || 'Portofolio Siswa')}</span>
-                            <span class="text-slate-400">&bull;</span>
-                            <span class="font-mono text-[11px] font-bold uppercase text-slate-600">${escapeHtml(formatBadge)}</span>
-                        </div>
-                        <span class="font-mono text-xs font-bold text-emerald-700">
-                            ${escapeHtml(item.tanggal || 'Terverifikasi')}
-                        </span>
-                    </div>
-
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug tracking-tight">
                         ${escapeHtml(item.portofolio)}
                     </h2>
@@ -714,9 +708,9 @@
                     ${previewMediaHtml}
 
                     <div class="space-y-2 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200">
-                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600">Narasi Proyek &amp; Artefak Kompetensi:</h4>
+                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600">Deskripsi Karya:</h4>
                         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                            ${escapeHtml(item.deskripsi || 'Artefak karya yang dihasilkan sebagai bagian dari kurikulum kejuruan dan asesmen portofolio mandiri siswa.')}
+                            ${escapeHtml(item.deskripsi || 'Karya portofolio siswa yang telah diverifikasi sekolah.')}
                         </p>
                     </div>
 
@@ -808,9 +802,97 @@
 
         homePrestasiPage: 1,
         homePrestasiPageSize: 5,
+        homeSort: { key: 'default', dir: 'desc' },
 
         prestasiPage: 1,
         prestasiPageSize: 10,
+        prestasiSort: { key: 'default', dir: 'desc' },
+
+        compareKelas(a, b) {
+            const parseKelas = (val) => {
+                const s = String(val || '').trim().toUpperCase();
+                const m = s.match(/^(XII|XI|X)\b\s*(.*)$/);
+                if (m) {
+                    const rank = m[1] === 'X' ? 10 : (m[1] === 'XI' ? 11 : 12);
+                    return { rank, rest: m[2] || '' };
+                }
+                return { rank: 99, rest: s };
+            };
+            const pa = parseKelas(a);
+            const pb = parseKelas(b);
+            if (pa.rank !== pb.rank) return pa.rank - pb.rank;
+            return pa.rest.localeCompare(pb.rest, 'id', { numeric: true, sensitivity: 'base' });
+        },
+
+        sortPrestasiItems(items, sortState) {
+            const state = sortState || { key: 'default', dir: 'desc' };
+            const mul = state.dir === 'asc' ? 1 : -1;
+            return [...items].sort((a, b) => {
+                const idDiff = Number(b.id_prestasi || 0) - Number(a.id_prestasi || 0);
+                if (state.key === 'tanggal') {
+                    const ta = String(a.tanggal || '');
+                    const tb = String(b.tanggal || '');
+                    if (ta !== tb) return ta.localeCompare(tb) * mul;
+                    return idDiff;
+                }
+                if (state.key === 'nama') {
+                    const cmp = String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
+                    return cmp !== 0 ? cmp * mul : idDiff;
+                }
+                if (state.key === 'kelas') {
+                    const cmp = this.compareKelas(a.kelas, b.kelas);
+                    if (cmp !== 0) return cmp * mul;
+                    return String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
+                }
+                if (state.key === 'prestasi') {
+                    const cmp = String(a.prestasi || '').localeCompare(String(b.prestasi || ''), 'id', { sensitivity: 'base' });
+                    return cmp !== 0 ? cmp * mul : idDiff;
+                }
+                return idDiff;
+            });
+        },
+
+        renderSortTh(label, colKey, sortState, handlerName, extraClass = '') {
+            const isActive = sortState && sortState.key === colKey;
+            const ariaSort = isActive ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+            let iconHtml = `<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>`;
+            if (isActive && sortState.dir === 'asc') {
+                iconHtml = `<svg class="w-3.5 h-3.5 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>`;
+            } else if (isActive && sortState.dir === 'desc') {
+                iconHtml = `<svg class="w-3.5 h-3.5 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>`;
+            }
+            const nextHint = colKey === 'tanggal'
+                ? (isActive && sortState.dir === 'desc' ? 'terlama ke terbaru' : 'terbaru ke terlama')
+                : (isActive && sortState.dir === 'asc' ? 'Z ke A' : 'A ke Z');
+            return `
+                <th class="${extraClass} th-sortable" aria-sort="${ariaSort}">
+                    <button type="button" onclick="PresPorApp.${handlerName}('${colKey}')" title="Urutkan ${escapeHtml(label)} (${nextHint})">
+                        <span>${escapeHtml(label)}</span>
+                        ${iconHtml}
+                    </button>
+                </th>
+            `;
+        },
+
+        toggleHomeSort(colKey) {
+            if (this.homeSort.key === colKey) {
+                this.homeSort.dir = this.homeSort.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.homeSort = { key: colKey, dir: colKey === 'tanggal' ? 'desc' : 'asc' };
+            }
+            this.homePrestasiPage = 1;
+            this.renderHomePrestasiList();
+        },
+
+        togglePrestasiSort(colKey) {
+            if (this.prestasiSort.key === colKey) {
+                this.prestasiSort.dir = this.prestasiSort.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.prestasiSort = { key: colKey, dir: colKey === 'tanggal' ? 'desc' : 'asc' };
+            }
+            this.prestasiPage = 1;
+            this.filterPrestasi(true);
+        },
 
         pokeMascot() {
             const figure = document.getElementById('pixel-mascot-figure');
@@ -837,7 +919,9 @@
             }
 
             if (bubbleText) {
-                bubbleText.textContent = 'Ketik NISN di sebelah kanan ya!';
+                bubbleText.textContent = window.innerWidth >= 768
+                    ? 'Ketik NISN di sebelah kanan ya!'
+                    : 'Ketik NISN di bawah ini ya!';
             }
 
             if (bubble) {
@@ -877,7 +961,10 @@
             const paginationContainer = document.getElementById('home-prestasi-pagination');
             if (!listContainer) return;
 
-            const validatedList = db.prestasi.filter(p => p.status === 'validated');
+            const validatedList = this.sortPrestasiItems(
+                db.prestasi.filter(p => p.status === 'validated'),
+                this.homeSort
+            );
             const totalItems = validatedList.length;
             const totalPages = Math.ceil(totalItems / this.homePrestasiPageSize) || 1;
 
@@ -899,25 +986,29 @@
                     <table class="table-excel">
                         <thead>
                             <tr>
-                                <th class="w-32 whitespace-nowrap">Tanggal</th>
-                                <th class="whitespace-nowrap">Nama Siswa</th>
-                                <th class="whitespace-nowrap">Kelas</th>
-                                <th>Capaian Prestasi</th>
+                                ${this.renderSortTh('Tanggal', 'tanggal', this.homeSort, 'toggleHomeSort', 'w-36 whitespace-nowrap')}
+                                ${this.renderSortTh('Nama Siswa', 'nama', this.homeSort, 'toggleHomeSort', 'whitespace-nowrap')}
+                                ${this.renderSortTh('Kelas', 'kelas', this.homeSort, 'toggleHomeSort', 'whitespace-nowrap')}
+                                ${this.renderSortTh('Capaian Prestasi', 'prestasi', this.homeSort, 'toggleHomeSort', '')}
                                 <th class="w-24 text-center whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${pageItems.map(p => `
                                 <tr>
-                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '-')}</td>
-                                    <td class="font-bold text-slate-900 whitespace-nowrap">${escapeHtml(p.nama)}</td>
+                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(this.formatTanggalId(p.tanggal))}</td>
+                                    <td class="font-bold text-slate-900 whitespace-nowrap">
+                                        <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || p.nama || '')}')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left" title="Lihat ringkasan profil siswa">
+                                            ${escapeHtml(p.nama)}
+                                        </button>
+                                    </td>
                                     <td class="text-slate-600 font-medium whitespace-nowrap">${escapeHtml(p.kelas)}</td>
                                     <td class="font-semibold text-slate-800">${escapeHtml(p.prestasi)}</td>
                                     <td class="text-center whitespace-nowrap">
                                         <button 
                                             type="button" 
                                             onclick="PresPorApp.openPrestasiDetail(${p.id_prestasi})" 
-                                            class="btn-tactile btn-tactile-white px-3.5 py-1 text-xs"
+                                            class="btn-tactile btn-tactile-dark px-3.5 py-1 text-xs"
                                         >
                                             Detail
                                         </button>
@@ -933,21 +1024,23 @@
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-[11px] font-semibold text-slate-600">
-                                    ${escapeHtml(p.tanggal || '-')}
+                                    ${escapeHtml(this.formatTanggalId(p.tanggal))}
                                 </span>
                             </div>
                             <h3 class="text-sm font-bold text-slate-900 leading-snug">
                                 ${escapeHtml(p.prestasi)}
                             </h3>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-                                <div class="text-xs">
-                                    <span class="font-bold text-slate-800">${escapeHtml(p.nama)}</span>
+                                <div class="text-xs truncate">
+                                    <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || p.nama || '')}')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left">
+                                        ${escapeHtml(p.nama)}
+                                    </button>
                                     <span class="text-slate-600 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
                                 </div>
                                 <button 
                                     type="button" 
                                     onclick="PresPorApp.openPrestasiDetail(${p.id_prestasi})" 
-                                    class="btn-tactile btn-tactile-white px-3 py-1 text-xs shrink-0"
+                                    class="btn-tactile btn-tactile-dark px-3 py-1 text-xs shrink-0"
                                 >
                                     Detail
                                 </button>
@@ -1088,7 +1181,7 @@
                             </div>
                             <div class="flex items-center justify-center md:justify-start gap-2 font-mono">
                                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                <span>${escapeHtml(item.tanggal || '28 Okt 2024')}</span>
+                                <span>${escapeHtml(this.formatTanggalId(item.tanggal))}</span>
                             </div>
                             ${isPrivileged ? `
                                 <div class="flex items-center justify-center md:justify-start gap-2 font-mono">
@@ -1214,6 +1307,8 @@
                 );
             }
 
+            results = this.sortPrestasiItems(results, this.prestasiSort);
+
             const container = document.getElementById('prestasi-grid-container');
             const paginationContainer = document.getElementById('prestasi-pagination');
             if (!container) return;
@@ -1246,19 +1341,19 @@
                     <table class="table-excel">
                         <thead>
                             <tr>
-                                <th class="w-32 whitespace-nowrap">Tanggal</th>
-                                <th class="whitespace-nowrap">Nama Siswa</th>
-                                <th class="whitespace-nowrap">Kelas</th>
-                                <th>Capaian Prestasi</th>
+                                ${this.renderSortTh('Tanggal', 'tanggal', this.prestasiSort, 'togglePrestasiSort', 'w-36 whitespace-nowrap')}
+                                ${this.renderSortTh('Nama Siswa', 'nama', this.prestasiSort, 'togglePrestasiSort', 'whitespace-nowrap')}
+                                ${this.renderSortTh('Kelas', 'kelas', this.prestasiSort, 'togglePrestasiSort', 'whitespace-nowrap')}
+                                ${this.renderSortTh('Capaian Prestasi', 'prestasi', this.prestasiSort, 'togglePrestasiSort', '')}
                                 <th class="w-36 text-center whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${pageItems.map(p => `
                                 <tr>
-                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(p.tanggal || '-')}</td>
+                                    <td class="font-mono text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(this.formatTanggalId(p.tanggal))}</td>
                                     <td class="font-bold text-slate-900 whitespace-nowrap">
-                                        <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold hover:text-blue-900 hover:underline">
+                                        <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left" title="Lihat ringkasan profil siswa">
                                             ${escapeHtml(p.nama)}
                                         </button>
                                     </td>
@@ -1295,7 +1390,7 @@
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-[11px] font-semibold text-slate-600">
-                                    ${escapeHtml(p.tanggal || '-')}
+                                    ${escapeHtml(this.formatTanggalId(p.tanggal))}
                                 </span>
                             </div>
                             <h3 class="text-sm font-bold text-slate-900 leading-snug">
@@ -1303,7 +1398,7 @@
                             </h3>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
                                 <div class="text-xs truncate">
-                                    <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold text-slate-800 hover:text-blue-900 hover:underline">
+                                    <button type="button" onclick="PresPorApp.searchNISN('${escapeHtml(p.nisn || '')}')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left">
                                         ${escapeHtml(p.nama)}
                                     </button>
                                     <span class="text-slate-600 font-mono text-[11px]"> &bull; ${escapeHtml(p.kelas)}</span>
@@ -1498,28 +1593,44 @@
 
             if (isLink) {
                 let host = raw;
-                try { host = new URL(raw).host || raw; } catch (e) {}
+                let urlPath = '';
+                try {
+                    const parsed = new URL(raw);
+                    host = parsed.host || raw;
+                    urlPath = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';
+                } catch (e) {}
                 return `
                     <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                        <div class="flex items-center justify-between text-slate-600">
-                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Tautan Karya Eksternal</span>
-                            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700">
+                                <svg class="w-3.5 h-3.5 text-blue-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                Tautan Proyek
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-700 transition shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         </div>
-                        <div class="space-y-1">
-                            <p class="font-mono text-xs font-bold text-slate-900 truncate">${escapeHtml(host)}</p>
-                            <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(p.deskripsi || 'Tautan repositori atau demonstrasi karya siswa.')}</p>
+                        <div class="my-auto py-2 flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-white border-2 border-slate-200 text-slate-800 flex items-center justify-center shrink-0 shadow-2xs">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-mono text-xs font-extrabold text-slate-900 truncate">${escapeHtml(host)}</p>
+                                ${urlPath ? `<p class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(urlPath)}</p>` : ''}
+                            </div>
                         </div>
+                        <p class="text-[11px] text-slate-600 line-clamp-2 pt-2 border-t border-slate-200/80">${escapeHtml(p.deskripsi || 'Tautan repositori atau demonstrasi karya siswa.')}</p>
                     </div>
                 `;
             }
 
             return `
-                <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-100 border border-slate-200 p-4 flex flex-col justify-between">
-                    <div class="flex items-center justify-between text-slate-600">
-                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Dokumentasi Karya</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <div class="w-full ${heightClass} rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700">
+                            <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Dokumentasi Karya
+                        </span>
                     </div>
-                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-3 font-medium">
+                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-4 font-medium my-auto py-2">
                         ${escapeHtml(p.deskripsi || raw || 'Ringkasan dokumentasi karya terverifikasi.')}
                     </p>
                 </div>
@@ -1553,7 +1664,7 @@
                 filterActiveIndicator.classList.toggle('hidden', !isFilterActive);
             }
 
-            let results = [...db.portofolio];
+            let results = [...db.portofolio].sort((a, b) => Number(b.id_portofolio || 0) - Number(a.id_portofolio || 0));
 
             const matchKelas = (k, target) => {
                 const up = (k || '').trim().toUpperCase();
@@ -1591,7 +1702,9 @@
 
             const countEl = document.getElementById('porto-count-badge');
             if (countEl) {
-                countEl.textContent = `Menampilkan ${results.length} portofolio`;
+                countEl.textContent = (isFilterActive || keyword)
+                    ? `Menampilkan ${results.length} dari ${db.portofolio.length} karya portofolio`
+                    : `Menampilkan ${results.length} karya portofolio terverifikasi`;
             }
 
             const container = document.getElementById('porto-grid-container');
@@ -1853,17 +1966,17 @@
                 }
             });
 
-            const activeBlueClass = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-blue-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
+            const activeTabClass = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
 
             if (target === 'prestasi') {
                 tabPrestasi?.classList.remove('hidden');
-                if (btnPrestasi) btnPrestasi.className = activeBlueClass;
+                if (btnPrestasi) btnPrestasi.className = activeTabClass;
             } else if (target === 'portofolio') {
                 tabPorto?.classList.remove('hidden');
-                if (btnPorto) btnPorto.className = activeBlueClass;
+                if (btnPorto) btnPorto.className = activeTabClass;
             } else {
                 tabRingkasan?.classList.remove('hidden');
-                if (btnRingkasan) btnRingkasan.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs shrink-0 whitespace-nowrap min-touch-target';
+                if (btnRingkasan) btnRingkasan.className = activeTabClass;
             }
         },
 

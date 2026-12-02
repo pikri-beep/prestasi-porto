@@ -75,7 +75,7 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
         }
     </script>
     
-    <link rel="stylesheet" href="assets/css/custom.css">
+    <link rel="stylesheet" href="assets/css/custom.css?v=<?= filemtime(__DIR__ . '/assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="portofolio" data-backend="true">
 
@@ -97,13 +97,13 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Home
+                    Beranda
                 </a>
                 <a href="prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Prestasi
                 </a>
                 <a href="portofolio.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-100 border border-blue-200">
-                    Portfolio
+                    Portofolio
                 </a>
                 
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
@@ -168,13 +168,13 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Home
+                Beranda
             </a>
             <a href="prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
                 Prestasi
             </a>
             <a href="portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-100">
-                Portfolio
+                Portofolio
             </a>
             <div id="mobile-role-links"></div>
         </div>
@@ -215,7 +215,7 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                     Direktori Portofolio Siswa
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-                    Daftar rekam karya, proyek kejuruan, dan artefak digital siswa tervalidasi.
+                    Daftar karya dan proyek siswa yang telah diverifikasi sekolah.
                 </p>
             </div>
             
@@ -336,6 +336,8 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                         $isImg = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $b) || str_contains($b, 'uploads/portofolio');
                         $isLink = !$isImg && (str_starts_with($b, 'http://') || str_starts_with($b, 'https://'));
                         $linkHost = $isLink ? (parse_url($b, PHP_URL_HOST) ?: $b) : '';
+                        $linkPathRaw = $isLink ? (string)(parse_url($b, PHP_URL_PATH) ?: '') : '';
+                        $linkPath = ($linkPathRaw !== '' && $linkPathRaw !== '/') ? $linkPathRaw : '';
                         $defPortoAvatar = getInitialsAvatarSvg($p['nama']);
                         $foto = !empty($p['pas_foto']) ? $p['pas_foto'] : $defPortoAvatar;
                     ?>
@@ -358,22 +360,35 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                             <?php elseif ($isLink): ?>
                                 <div class="w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                                    <div class="flex items-center justify-between text-slate-600">
-                                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Tautan Karya Eksternal</span>
-                                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700">
+                                            <svg class="w-3.5 h-3.5 text-blue-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                            Tautan Proyek
+                                        </span>
+                                        <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-700 transition shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                     </div>
-                                    <div class="space-y-1">
-                                        <p class="font-mono text-xs font-bold text-slate-900 truncate"><?= htmlspecialchars($linkHost) ?></p>
-                                        <p class="text-[11px] text-slate-600 line-clamp-2"><?= htmlspecialchars($p['deskripsi'] ?: 'Tautan repositori atau demonstrasi karya siswa.') ?></p>
+                                    <div class="my-auto py-2 flex items-center gap-3 min-w-0">
+                                        <div class="w-10 h-10 rounded-xl bg-white border-2 border-slate-200 text-slate-800 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-mono text-xs font-extrabold text-slate-900 truncate"><?= htmlspecialchars($linkHost) ?></p>
+                                            <?php if ($linkPath !== ''): ?>
+                                                <p class="font-mono text-[11px] text-slate-500 truncate"><?= htmlspecialchars($linkPath) ?></p>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
+                                    <p class="text-[11px] text-slate-600 line-clamp-2 pt-2 border-t border-slate-200/80"><?= htmlspecialchars($p['deskripsi'] ?: 'Tautan repositori atau demonstrasi karya siswa.') ?></p>
                                 </div>
                             <?php else: ?>
-                                <div class="w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 p-4 flex flex-col justify-between">
-                                    <div class="flex items-center justify-between text-slate-600">
-                                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider">Dokumentasi Karya</span>
-                                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <div class="w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700">
+                                            <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                            Dokumentasi Karya
+                                        </span>
                                     </div>
-                                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-3 font-medium">
+                                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-4 font-medium my-auto py-2">
                                         <?= htmlspecialchars($p['deskripsi'] ?: ($b ?: 'Ringkasan dokumentasi karya terverifikasi.')) ?>
                                     </p>
                                 </div>
@@ -419,6 +434,10 @@ $serverPortofolios = $stmtPorto->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
+            </div>
+
+            <div id="porto-count-badge" class="text-xs font-bold text-slate-600 font-mono pt-1">
+                Menampilkan <?= count($serverPortofolios) ?> karya portofolio terverifikasi
             </div>
         </section>
     </div>

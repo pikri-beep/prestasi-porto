@@ -14,6 +14,19 @@ function getInitialsAvatarSvg($name) {
     return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
 }
 
+function formatTanggalIdPhp($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
+}
+
 $stmtPrestasi = $pdo->query("
     SELECT p.*, 
            COALESCE(u.nisn, p.nisn) as nisn, 
@@ -23,7 +36,7 @@ $stmtPrestasi = $pdo->query("
     FROM prestasi p 
     LEFT JOIN users u ON p.id_user = u.id_user 
     WHERE p.status IN ('diterima', 'valid', 'validated') 
-    ORDER BY p.tanggal DESC
+    ORDER BY p.id_prestasi DESC
 ");
 $serverPrestasi = $stmtPrestasi->fetchAll(PDO::FETCH_ASSOC);
 
@@ -89,7 +102,7 @@ if (empty($availableYears)) {
         }
     </script>
     
-    <link rel="stylesheet" href="assets/css/custom.css">
+    <link rel="stylesheet" href="assets/css/custom.css?v=<?= filemtime(__DIR__ . '/assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="prestasi" data-backend="true">
 
@@ -111,13 +124,13 @@ if (empty($availableYears)) {
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Home
+                    Beranda
                 </a>
                 <a href="prestasi.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-100 border border-blue-200">
                     Prestasi
                 </a>
                 <a href="portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Portfolio
+                    Portofolio
                 </a>
                 
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
@@ -182,13 +195,13 @@ if (empty($availableYears)) {
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Home
+                Beranda
             </a>
             <a href="prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-100">
                 Prestasi
             </a>
             <a href="portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Portfolio
+                Portofolio
             </a>
             <div id="mobile-role-links"></div>
         </div>
@@ -340,10 +353,30 @@ if (empty($availableYears)) {
                     <table class="table-excel">
                         <thead>
                             <tr>
-                                <th class="w-32 whitespace-nowrap">Tanggal</th>
-                                <th class="whitespace-nowrap">Nama Siswa</th>
-                                <th class="whitespace-nowrap">Kelas</th>
-                                <th>Capaian Prestasi</th>
+                                <th class="w-36 whitespace-nowrap th-sortable" aria-sort="none">
+                                    <button type="button" onclick="PresPorApp.togglePrestasiSort('tanggal')" title="Urutkan berdasarkan Tanggal">
+                                        <span>Tanggal</span>
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                    </button>
+                                </th>
+                                <th class="whitespace-nowrap th-sortable" aria-sort="none">
+                                    <button type="button" onclick="PresPorApp.togglePrestasiSort('nama')" title="Urutkan berdasarkan Nama Siswa">
+                                        <span>Nama Siswa</span>
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                    </button>
+                                </th>
+                                <th class="whitespace-nowrap th-sortable" aria-sort="none">
+                                    <button type="button" onclick="PresPorApp.togglePrestasiSort('kelas')" title="Urutkan berdasarkan Kelas">
+                                        <span>Kelas</span>
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                    </button>
+                                </th>
+                                <th class="th-sortable" aria-sort="none">
+                                    <button type="button" onclick="PresPorApp.togglePrestasiSort('prestasi')" title="Urutkan berdasarkan Capaian Prestasi">
+                                        <span>Capaian Prestasi</span>
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                                    </button>
+                                </th>
                                 <th class="w-36 text-center whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
@@ -354,12 +387,12 @@ if (empty($availableYears)) {
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($serverPrestasi as $p): 
-                                    $tgl = !empty($p['tanggal']) ? date('d M Y', strtotime($p['tanggal'])) : '-';
+                                    $tgl = formatTanggalIdPhp($p['tanggal'] ?? '');
                                 ?>
                                     <tr>
                                         <td class="font-mono text-slate-600 font-semibold whitespace-nowrap"><?= htmlspecialchars($tgl) ?></td>
                                         <td class="font-bold text-slate-900 whitespace-nowrap">
-                                            <button type="button" onclick="PresPorApp.searchNISN('<?= htmlspecialchars($p['nisn']) ?>')" class="font-bold hover:text-blue-900 hover:underline">
+                                            <button type="button" onclick="PresPorApp.searchNISN('<?= htmlspecialchars($p['nisn']) ?>')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left" title="Lihat ringkasan profil siswa">
                                                 <?= htmlspecialchars($p['nama']) ?>
                                             </button>
                                         </td>
@@ -394,7 +427,7 @@ if (empty($availableYears)) {
 
                 <div class="md:hidden divide-y-2 divide-slate-100 rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden">
                     <?php foreach ($serverPrestasi as $p): 
-                        $tgl = !empty($p['tanggal']) ? date('d M Y', strtotime($p['tanggal'])) : '-';
+                        $tgl = formatTanggalIdPhp($p['tanggal'] ?? '');
                     ?>
                         <div class="p-4 space-y-2.5 hover:bg-slate-50 transition">
                             <div class="flex items-center justify-between gap-2">
@@ -407,7 +440,7 @@ if (empty($availableYears)) {
                             </h3>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
                                 <div class="text-xs truncate">
-                                    <button type="button" onclick="PresPorApp.searchNISN('<?= htmlspecialchars($p['nisn']) ?>')" class="font-bold text-slate-800 hover:text-blue-900 hover:underline">
+                                    <button type="button" onclick="PresPorApp.searchNISN('<?= htmlspecialchars($p['nisn']) ?>')" class="font-bold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-600 transition text-left">
                                         <?= htmlspecialchars($p['nama']) ?>
                                     </button>
                                     <span class="text-slate-600 font-mono text-[11px]"> &bull; <?= htmlspecialchars($p['kelas']) ?></span>

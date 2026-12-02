@@ -14,13 +14,26 @@ if (!$user) {
     die("Data siswa tidak ditemukan.");
 }
 
-$stmt_prestasi = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? ORDER BY tanggal DESC");
+$stmt_prestasi = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? ORDER BY id_prestasi DESC");
 $stmt_prestasi->execute([$id_user]);
 $data_prestasi = $stmt_prestasi->fetchAll(PDO::FETCH_ASSOC);
 
 $stmt_portofolio = $pdo->prepare("SELECT * FROM portofolio WHERE id_user = ? ORDER BY id_portofolio DESC");
 $stmt_portofolio->execute([$id_user]);
 $data_portofolio = $stmt_portofolio->fetchAll(PDO::FETCH_ASSOC);
+
+function formatTanggalIdSiswa($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
+}
 
 $total_prestasi = count($data_prestasi);
 $total_portofolio = count($data_portofolio);
@@ -72,7 +85,7 @@ foreach ($data_prestasi as $p) {
         'type' => 'Prestasi',
         'typeClass' => 'bg-slate-100 text-slate-800 border-slate-300',
         'title' => $p['prestasi'],
-        'desc' => 'Tanggal: ' . $p['tanggal'],
+        'desc' => formatTanggalIdSiswa($p['tanggal'] ?? ''),
         'status' => $isValid ? 'Disetujui' : ($isDitolak ? 'Ditolak' : 'Menunggu'),
         'statusClass' => $isValid ? 'text-emerald-700' : ($isDitolak ? 'text-rose-700' : 'text-amber-700'),
         'bukti' => $buktiP,
@@ -99,7 +112,7 @@ foreach ($data_portofolio as $porto) {
         'type' => 'Portofolio',
         'typeClass' => 'bg-slate-100 text-slate-800 border-slate-300',
         'title' => $porto['portofolio'],
-        'desc' => $porto['deskripsi'] ?: 'Artefak Portofolio Siswa',
+        'desc' => $porto['deskripsi'] ?: 'Karya Portofolio Siswa',
         'status' => $isValid ? 'Disetujui' : ($isDitolak ? 'Ditolak' : 'Menunggu'),
         'statusClass' => $isValid ? 'text-emerald-700' : ($isDitolak ? 'text-rose-700' : 'text-amber-700'),
         'bukti' => $buktiPo,
@@ -155,7 +168,7 @@ foreach ($data_portofolio as $porto) {
         }
     </script>
     
-    <link rel="stylesheet" href="../assets/css/custom.css">
+    <link rel="stylesheet" href="../assets/css/custom.css?v=<?= filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
 </head>
 <?php
 function getInitialsAvatarSvg($name) {
@@ -197,13 +210,13 @@ $fotoNavbar = !empty($user['pas_foto']) ?
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Home
+                    Beranda
                 </a>
                 <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Prestasi
                 </a>
                 <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Portfolio
+                    Portofolio
                 </a>
                 
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
@@ -247,13 +260,13 @@ $fotoNavbar = !empty($user['pas_foto']) ?
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Home
+                Beranda
             </a>
             <a href="../prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
                 Prestasi
             </a>
             <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Portfolio
+                Portofolio
             </a>
             <div id="mobile-role-links"></div>
         </div>
@@ -289,7 +302,7 @@ $fotoNavbar = !empty($user['pas_foto']) ?
 
                         <div class="min-w-0 flex-1 space-y-1">
                             <h1 class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight truncate" id="student-card-name"><?= htmlspecialchars($user['nama']) ?></h1>
-                            <div class="text-xs sm:text-sm font-mono text-slate-600 font-bold truncate" id="student-card-handle"><?= htmlspecialchars($user['gmail']) ?></div>
+                            <div class="text-xs sm:text-sm font-mono text-slate-600 font-semibold truncate" id="student-card-handle">Kelas <?= htmlspecialchars($user['kelas']) ?></div>
                             <div class="md:hidden pt-1">
                                 <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200" id="student-card-stats-mobile"><?= $total_prestasi ?> Prestasi &bull; <?= $total_portofolio ?> Karya</span>
                             </div>
@@ -319,7 +332,7 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                         </div>
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                            <span id="student-card-gmail" class="truncate break-all"><?= htmlspecialchars($user['gmail']) ?></span>
+                            <span id="student-card-gmail" class="truncate break-all font-mono text-[11px]"><?= htmlspecialchars($user['gmail']) ?></span>
                         </div>
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -348,25 +361,25 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 type="button" 
                                 id="btn-tab-prestasi"
                                 onclick="PresPorApp.switchDashboardTab('prestasi')" 
-                                class="px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 <?= $activeTab === 'prestasi' ? 'font-bold bg-blue-900 text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60' ?> shrink-0 whitespace-nowrap min-touch-target"
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'prestasi' ? 'bg-slate-900 text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60' ?> shrink-0 whitespace-nowrap min-touch-target"
                             >
-                                <svg class="w-4 h-4 shrink-0 <?= $activeTab === 'prestasi' ? 'text-white' : 'text-slate-600' ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span>Pengajuan &amp; Riwayat Prestasi</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Prestasi (<?= $total_prestasi ?>)</span>
                             </button>
 
                             <button 
                                 type="button" 
                                 id="btn-tab-portofolio"
                                 onclick="PresPorApp.switchDashboardTab('portofolio')" 
-                                class="px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 <?= $activeTab === 'portofolio' ? 'font-bold bg-blue-900 text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60' ?> shrink-0 whitespace-nowrap min-touch-target"
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'portofolio' ? 'bg-slate-900 text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60' ?> shrink-0 whitespace-nowrap min-touch-target"
                             >
-                                <svg class="w-4 h-4 shrink-0 <?= $activeTab === 'portofolio' ? 'text-white' : 'text-slate-600' ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                <span>Kelola Portofolio Mandiri</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                <span>Portofolio (<?= $total_portofolio ?>)</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="p-4 sm:p-6 lg:p-7">
+                    <div class="p-4 sm:p-6 lg:p-8">
                         
                         <div id="tab-content-ringkasan" class="space-y-6 <?= $activeTab === 'ringkasan' ? '' : 'hidden' ?>">
                             
@@ -380,55 +393,31 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                 </a>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-                                <div class="md:col-span-6 bento-card space-y-4">
-                                    <div class="bento-header">
-                                        <span class="text-xs font-black text-slate-900">Statistik &amp; Status Capaian</span>
+                            <div class="space-y-5">
+                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                        <span class="block text-[11px] font-bold text-slate-600">Total Prestasi</span>
+                                        <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= $total_prestasi ?></span>
                                     </div>
-                                    <div class="grid grid-cols-2 gap-3">
-                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <span class="block text-[11px] font-bold text-slate-600">Total Prestasi</span>
-                                            <span class="block text-xl font-black text-slate-900 font-mono mt-0.5"><?= $total_prestasi ?></span>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <span class="block text-[11px] font-bold text-slate-600">Karya Portofolio</span>
-                                            <span class="block text-xl font-black text-slate-900 font-mono mt-0.5"><?= $total_portofolio ?></span>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <span class="block text-[11px] font-bold text-slate-600">Disetujui Kurator</span>
-                                            <span class="block text-xl font-black text-emerald-700 font-mono mt-0.5"><?= $total_valid + $porto_valid ?></span>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                            <span class="block text-[11px] font-bold text-slate-600">Menunggu / Ditolak</span>
-                                            <span class="block text-xl font-black text-amber-700 font-mono mt-0.5"><?= $total_pending + $porto_pending ?> <span class="text-xs text-rose-700 font-bold">/ <?= $total_ditolak + $porto_ditolak ?></span></span>
-                                        </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                        <span class="block text-[11px] font-bold text-slate-600">Karya Portofolio</span>
+                                        <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= $total_portofolio ?></span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                        <span class="block text-[11px] font-bold text-slate-600">Disetujui Kurator</span>
+                                        <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= $total_valid + $porto_valid ?></span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                        <span class="block text-[11px] font-bold text-slate-600">Menunggu / Ditolak</span>
+                                        <span class="block text-xl font-black text-slate-900 font-mono mt-1">
+                                            <span class="<?= ($total_pending + $porto_pending) > 0 ? 'text-amber-700' : 'text-slate-900' ?>"><?= $total_pending + $porto_pending ?></span>
+                                            <span class="text-xs font-bold text-slate-400">/</span>
+                                            <span class="text-sm font-bold <?= ($total_ditolak + $porto_ditolak) > 0 ? 'text-rose-700' : 'text-slate-600' ?>"><?= $total_ditolak + $porto_ditolak ?></span>
+                                        </span>
                                     </div>
                                 </div>
 
-                                <div class="md:col-span-6 bento-card space-y-3">
-                                    <div class="bento-header">
-                                        <span class="text-xs font-black text-slate-900">Aktivitas &amp; Karya Terkini</span>
-                                    </div>
-                                    <?php if (count($featuredWorks) === 0): ?>
-                                        <p class="text-xs text-slate-600 leading-relaxed py-2">
-                                            Belum ada catatan prestasi atau portofolio. Ajukan melalui tab Prestasi atau Portofolio.
-                                        </p>
-                                    <?php else: ?>
-                                        <ul class="divide-y divide-slate-200 text-xs">
-                                            <?php foreach (array_slice($featuredWorks, 0, 3) as $latest): ?>
-                                                <li class="py-2 first:pt-0 last:pb-0 flex items-start justify-between gap-2">
-                                                    <div class="min-w-0">
-                                                        <p class="font-bold text-slate-900 truncate"><?= htmlspecialchars($latest['title']) ?></p>
-                                                        <p class="text-[11px] text-slate-600 font-mono truncate"><?= htmlspecialchars($latest['type']) ?> &bull; <?= htmlspecialchars($latest['desc']) ?></p>
-                                                    </div>
-                                                    <span class="text-[11px] font-bold <?= $latest['statusClass'] ?> shrink-0"><?= htmlspecialchars($latest['status']) ?></span>
-                                                </li>
-                                            <?php endforeach; ?>
-                                        </ul>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="md:col-span-12 bento-card space-y-4">
+                                <div class="bento-card space-y-4">
                                     <div class="bento-header">
                                         <div class="flex items-center gap-2">
                                             <span class="text-xs font-black text-slate-900">Sorotan Capaian</span>
@@ -449,10 +438,10 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                             <tbody id="student-featured-works-rows">
                                                 <?php if (count($featuredWorks) === 0): ?>
                                                     <tr>
-                                                        <td colspan="4" class="py-4 text-center text-xs text-slate-600">Belum ada data prestasi atau portofolio. Silakan ajukan melalui tab pengajuan prestasi.</td>
+                                                        <td colspan="4" class="py-6 text-center text-xs text-slate-600">Belum ada data prestasi atau portofolio. Silakan ajukan melalui tab Prestasi atau Portofolio.</td>
                                                     </tr>
                                                 <?php else: ?>
-                                                    <?php foreach (array_slice($featuredWorks, 0, 5) as $item): ?>
+                                                    <?php foreach (array_slice($featuredWorks, 0, 8) as $item): ?>
                                                         <tr>
                                                             <td class="font-bold text-slate-900">
                                                                 <div class="flex items-center gap-1.5">
@@ -573,7 +562,7 @@ $fotoNavbar = !empty($user['pas_foto']) ?
                                                 <div class="space-y-1 min-w-0 flex-1">
                                                     <div class="flex items-center gap-2">
                                                         <span class="text-[10px] text-slate-600 font-mono font-bold">
-                                                            <?= htmlspecialchars($prestasi["tanggal"]) ?>
+                                                            <?= htmlspecialchars(formatTanggalIdSiswa($prestasi["tanggal"] ?? "")) ?>
                                                         </span>
                                                         <?php if ($st === 'ditolak'): ?>
                                                             <span class="text-[10px] font-bold text-rose-700 font-mono">(Ditolak Kurator)</span>

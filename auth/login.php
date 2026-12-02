@@ -58,7 +58,7 @@ if (isset($_SESSION['id_user'])) {
         }
     </script>
     
-    <link rel="stylesheet" href="../assets/css/custom.css">
+    <link rel="stylesheet" href="../assets/css/custom.css?v=<?= filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="login">
 
@@ -80,21 +80,44 @@ if (isset($_SESSION['id_user'])) {
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    Home
+                    Beranda
                 </a>
                 <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
                     Prestasi
                 </a>
                 <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    Portfolio
+                    Portofolio
                 </a>
             </nav>
 
-            <div class="flex items-center gap-3">
-                <a href="register.php" class="btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
+            <div class="flex items-center gap-2">
+                <a href="register.php" class="hidden md:inline-flex btn-tactile btn-tactile-white px-3.5 py-1.5 text-xs font-bold">
                     Daftar Siswa Baru
                 </a>
+                <button 
+                    type="button" 
+                    onclick="document.getElementById('mobile-menu-drawer')?.classList.toggle('hidden')" 
+                    aria-label="Buka Menu Navigasi"
+                    class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
             </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+        <div class="space-y-1 text-sm font-bold">
+            <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Beranda</a>
+            <a href="../prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Prestasi</a>
+            <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Portofolio</a>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+            <a href="register.php" class="btn-tactile btn-tactile-white block w-full py-2.5 text-center text-xs">
+                Daftar Siswa Baru
+            </a>
         </div>
     </div>
 </header>
@@ -124,7 +147,7 @@ if (isset($_SESSION['id_user'])) {
                     <form id="form-login" method="POST" action="../proses/proses_login.php" data-ajax-form="true" class="space-y-4">
                         <div>
                             <label for="login-identifier" class="block text-xs font-bold text-slate-700 mb-1">
-                                Nomor NISN atau Alamat Gmail
+                                NISN atau Alamat Email
                             </label>
                             <input 
                                 type="text" 
@@ -132,27 +155,36 @@ if (isset($_SESSION['id_user'])) {
                                 name="identifier" 
                                 required 
                                 autocomplete="username"
-                                placeholder="Contoh: 0067823411 atau email..."
+                                placeholder="Contoh: 0067823411 atau email@gmail.com"
                                 class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 transition font-mono"
                             >
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label for="login-password" class="block text-xs font-bold text-slate-700">
-                                    Kata Sandi (Password)
-                                </label>
-                                <span class="text-[10px] text-slate-600 font-mono">Standar Kesiswaan</span>
+                            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">
+                                Kata Sandi (Password)
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    id="login-password" 
+                                    name="password" 
+                                    required 
+                                    autocomplete="current-password"
+                                    placeholder="Masukkan kata sandi akun..."
+                                    class="w-full pl-3.5 pr-10 py-2.5 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="togglePasswordVisibility('login-password', this)"
+                                    aria-label="Tampilkan kata sandi"
+                                    aria-pressed="false"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition"
+                                >
+                                    <svg data-eye-open class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg data-eye-closed class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
                             </div>
-                            <input 
-                                type="password" 
-                                id="login-password" 
-                                name="password" 
-                                required 
-                                autocomplete="current-password"
-                                placeholder="Masukkan kata sandi akun..."
-                                class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border-2 border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 transition"
-                            >
                         </div>
 
                         <button 
@@ -174,6 +206,18 @@ if (isset($_SESSION['id_user'])) {
     </div>
 </footer>
 
+<script>
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const showing = input.type === 'password';
+    input.type = showing ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+    btn.setAttribute('aria-label', showing ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    btn.querySelector('[data-eye-open]')?.classList.toggle('hidden', showing);
+    btn.querySelector('[data-eye-closed]')?.classList.toggle('hidden', !showing);
+}
+</script>
 <?php require_once __DIR__ . '/../includes/ui_modals.php'; ?>
 </body>
 </html>

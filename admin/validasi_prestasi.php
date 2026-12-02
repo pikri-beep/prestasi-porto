@@ -27,8 +27,24 @@ $nisn = $item['nisn'] ?: $item['u_nisn'];
 $nama = $item['nama'] ?: $item['u_nama'];
 $kelas = $item['kelas'] ?: $item['u_kelas'];
 $status = $item['status'] ?? 'pending';
+$isApproved = ($status === 'diterima' || $status === 'valid');
+$isRejected = ($status === 'ditolak');
 $bukti = $item['bukti_prestasi'] ?? '';
 $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_with($bukti, 'data:image');
+$adminNama = $_SESSION['nama'] ?? 'Administrator';
+
+function formatTanggalAdmin($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="h-full bg-slate-50">
@@ -40,6 +56,18 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="../assets/css/custom.css?v=<?= filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -47,8 +75,8 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
     <header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-4">
-                <a href="dashboard.php" class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm">
+                <a href="../index.php" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 text-white flex items-center justify-center font-black text-sm">
                         P
                     </div>
                     <div>
@@ -56,8 +84,45 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
                         <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Admin Kurator</span>
                     </div>
                 </a>
-                <a href="dashboard.php?tab=kurasi" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
-                    Kembali ke Dashboard
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Beranda</a>
+                    <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Prestasi</a>
+                    <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Portofolio</a>
+                    <a href="dashboard.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-50 border border-blue-200">Panel Admin</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-800"><?= htmlspecialchars($adminNama) ?></span>
+                        <a href="../auth/logout.php" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white border-2 border-slate-200 hover:border-rose-300 hover:text-rose-700 hover:bg-rose-50 transition">
+                            Keluar
+                        </a>
+                    </div>
+                    <button 
+                        type="button" 
+                        onclick="document.getElementById('mobile-menu-drawer')?.classList.toggle('hidden')" 
+                        aria-label="Buka Menu Navigasi"
+                        class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+            <div class="space-y-1 text-sm font-bold">
+                <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Beranda</a>
+                <a href="../prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Prestasi</a>
+                <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Portofolio</a>
+                <a href="dashboard.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-50 border border-blue-200">Panel Admin</a>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+                <a href="../auth/logout.php" class="block w-full py-2.5 text-center text-xs font-bold rounded-xl border-2 border-rose-200 text-rose-700 bg-rose-50">
+                    Keluar
                 </a>
             </div>
         </div>
@@ -65,6 +130,13 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
 
     <main class="flex-1 py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div>
+                <a href="dashboard.php?tab=kurasi" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Kembali ke Dashboard Kurasi</span>
+                </a>
+            </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
@@ -103,29 +175,52 @@ $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $bukti) || str_starts_wit
                         </div>
                         <div>
                             <span class="text-[11px] font-bold text-slate-600 block">Tanggal Diperoleh</span>
-                            <div class="font-mono font-semibold text-slate-800 text-xs mt-0.5"><?= htmlspecialchars($item['tanggal']) ?></div>
+                            <div class="font-mono font-semibold text-slate-800 text-xs mt-0.5"><?= htmlspecialchars(formatTanggalAdmin($item['tanggal'] ?? '')) ?></div>
                         </div>
                     </div>
 
                     <div class="space-y-2.5">
                         <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Keputusan Kurator</h2>
-                        <form action="proses_validasi.php" method="POST">
-                            <input type="hidden" name="aksi" value="validasi_prestasi">
-                            <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
-                            <input type="hidden" name="status" value="diterima">
-                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                Setujui Prestasi
-                            </button>
-                        </form>
+                        <?php if ($isApproved): ?>
+                            <div class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 text-xs font-bold text-center">
+                                Sudah Disetujui
+                            </div>
+                        <?php else: ?>
+                            <form action="proses_validasi.php" method="POST">
+                                <input type="hidden" name="aksi" value="validasi_prestasi">
+                                <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
+                                <input type="hidden" name="status" value="diterima">
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                    Setujui Prestasi
+                                </button>
+                            </form>
+                        <?php endif; ?>
 
-                        <form action="proses_validasi.php" method="POST" data-confirm="Apakah Anda yakin ingin menolak pengajuan prestasi ini?" data-confirm-title="Konfirmasi Penolakan" data-confirm-label="Ya, Tolak" data-confirm-tone="danger">
-                            <input type="hidden" name="aksi" value="validasi_prestasi">
-                            <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
-                            <input type="hidden" name="status" value="ditolak">
-                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-rose-300 hover:bg-rose-50 text-rose-700 text-xs font-bold transition">
-                                Tolak Pengajuan
-                            </button>
-                        </form>
+                        <?php if ($isRejected): ?>
+                            <div class="w-full py-2.5 px-4 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-800 text-xs font-bold text-center">
+                                Sudah Ditolak
+                            </div>
+                        <?php else: ?>
+                            <form action="proses_validasi.php" method="POST" data-confirm="Apakah Anda yakin ingin menolak pengajuan prestasi ini?" data-confirm-title="Konfirmasi Penolakan" data-confirm-label="Ya, Tolak" data-confirm-tone="danger">
+                                <input type="hidden" name="aksi" value="validasi_prestasi">
+                                <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
+                                <input type="hidden" name="status" value="ditolak">
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-rose-300 hover:bg-rose-50 text-rose-700 text-xs font-bold transition">
+                                    Tolak Pengajuan
+                                </button>
+                            </form>
+                        <?php endif; ?>
+
+                        <?php if ($isApproved || $isRejected): ?>
+                            <form action="proses_validasi.php" method="POST" data-confirm="Kembalikan status berkas prestasi ini ke Menunggu Kurasi?" data-confirm-title="Reset Status Prestasi" data-confirm-label="Ya, Kembalikan" data-confirm-tone="danger">
+                                <input type="hidden" name="aksi" value="validasi_prestasi">
+                                <input type="hidden" name="id_prestasi" value="<?= $id_prestasi ?>">
+                                <input type="hidden" name="status" value="pending">
+                                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-white border-2 border-amber-300 hover:bg-amber-50 text-amber-800 text-xs font-semibold transition">
+                                    Kembalikan ke Menunggu
+                                </button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
 

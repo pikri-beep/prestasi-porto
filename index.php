@@ -60,7 +60,7 @@ function getInitialsAvatarSvg($name) {
         }
     </script>
     
-    <link rel="stylesheet" href="assets/css/custom.css">
+    <link rel="stylesheet" href="assets/css/custom.css?v=<?= filemtime(__DIR__ . '/assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900" data-page="home" data-backend="true">
 
@@ -82,13 +82,13 @@ function getInitialsAvatarSvg($name) {
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-100 border border-blue-200">
-                    Home
+                    Beranda
                 </a>
                 <a href="prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Prestasi
                 </a>
                 <a href="portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Portfolio
+                    Portofolio
                 </a>
                 
                 <span id="nav-role-links" class="flex items-center gap-1"></span>
@@ -153,13 +153,13 @@ function getInitialsAvatarSvg($name) {
     <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
         <div class="space-y-1 text-sm font-bold">
             <a href="index.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-100">
-                Home
+                Beranda
             </a>
             <a href="prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
                 Prestasi
             </a>
             <a href="portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
-                Portfolio
+                Portofolio
             </a>
             <div id="mobile-role-links"></div>
         </div>
@@ -194,7 +194,7 @@ function getInitialsAvatarSvg($name) {
 <main class="flex-1 py-8 sm:py-12 space-y-8 overflow-x-hidden" data-page="home">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        <section class="max-w-4xl mx-auto py-2 sm:py-6">
+        <section class="max-w-4xl mx-auto pt-12 pb-2 md:py-6">
             <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-10">
                 
                 <div class="shrink-0 flex justify-center">
@@ -203,16 +203,16 @@ function getInitialsAvatarSvg($name) {
         id="mascot-speech-bubble"
         onclick="PresPorApp.pokeMascot()"
         class="anim-bubble-float absolute -top-11 left-1/2 whitespace-nowrap bg-white border-2 border-slate-900 rounded-xl px-2.5 py-1 text-[11px] font-mono font-bold text-slate-900 shadow-[2px_2px_0px_#0F172A] z-20 cursor-pointer transition transform hover:scale-105"
-        title="Ketik NISN di sebelah kanan ya!"
+        title="Klik maskot"
     >
-        <span id="mascot-speech-bubble-text">Ketik NISN di sebelah kanan ya!</span>
+        <span id="mascot-speech-bubble-text"><span class="hidden md:inline">Ketik NISN di sebelah kanan ya!</span><span class="md:hidden">Ketik NISN di bawah ini ya!</span></span>
         <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b-2 border-r-2 border-slate-900 rotate-45"></span>
     </div>
 
     <div 
         onclick="PresPorApp.pokeMascot()" 
         class="mascot-frame w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-[#EEF2F6] border-2 border-slate-300 p-3.5 flex items-center justify-center shadow-xs cursor-pointer transition-all duration-150 transform hover:border-blue-500 hover:shadow-md active:translate-y-1 active:border-b-2"
-        title="Ketik NISN di sebelah kanan ya!"
+        title="Klik maskot PresPor"
         role="button"
         tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' ') PresPorApp.pokeMascot()"
@@ -462,7 +462,7 @@ function getInitialsAvatarSvg($name) {
                                 <input 
                                     type="text" 
                                     id="home-nisn-input"
-                                    placeholder="Ketik NISN atau nama siswa untuk verifikasi..."
+                                    placeholder="Cari NISN atau nama siswa..."
                                     class="w-full min-w-0 py-2 text-sm font-semibold bg-transparent text-slate-900 placeholder:text-slate-500 focus:outline-none font-mono"
                                     autocomplete="off"
                                 >
@@ -496,6 +496,60 @@ function getInitialsAvatarSvg($name) {
             </div>
 
             <div id="home-prestasi-list" class="w-full">
+                <div class="hidden md:block overflow-x-auto w-full rounded-2xl border-2 border-slate-300 bg-white shadow-xs" aria-hidden="true">
+                    <table class="table-excel">
+                        <thead>
+                            <tr>
+                                <th class="w-32 whitespace-nowrap">Tanggal</th>
+                                <th class="whitespace-nowrap">Nama Siswa</th>
+                                <th class="whitespace-nowrap">Kelas</th>
+                                <th>Capaian Prestasi</th>
+                                <th class="w-24 text-center whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="animate-pulse">
+                                <td><div class="h-3.5 w-20 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-28 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-16 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-48 bg-slate-200 rounded"></div></td>
+                                <td class="text-center"><div class="h-6 w-14 bg-slate-200 rounded-lg mx-auto"></div></td>
+                            </tr>
+                            <tr class="animate-pulse">
+                                <td><div class="h-3.5 w-20 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-32 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-16 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-40 bg-slate-200 rounded"></div></td>
+                                <td class="text-center"><div class="h-6 w-14 bg-slate-200 rounded-lg mx-auto"></div></td>
+                            </tr>
+                            <tr class="animate-pulse">
+                                <td><div class="h-3.5 w-20 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-24 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-16 bg-slate-200 rounded"></div></td>
+                                <td><div class="h-3.5 w-44 bg-slate-200 rounded"></div></td>
+                                <td class="text-center"><div class="h-6 w-14 bg-slate-200 rounded-lg mx-auto"></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="md:hidden divide-y-2 divide-slate-100 rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden" aria-hidden="true">
+                    <div class="p-4 space-y-2.5 animate-pulse">
+                        <div class="h-3 w-20 bg-slate-200 rounded"></div>
+                        <div class="h-4 w-48 bg-slate-200 rounded"></div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <div class="h-3 w-32 bg-slate-200 rounded"></div>
+                            <div class="h-6 w-14 bg-slate-200 rounded-lg"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-2.5 animate-pulse">
+                        <div class="h-3 w-20 bg-slate-200 rounded"></div>
+                        <div class="h-4 w-40 bg-slate-200 rounded"></div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <div class="h-3 w-28 bg-slate-200 rounded"></div>
+                            <div class="h-6 w-14 bg-slate-200 rounded-lg"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div id="home-prestasi-pagination" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">

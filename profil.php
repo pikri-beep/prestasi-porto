@@ -37,7 +37,7 @@ if (!$student && isset($_GET['search'])) {
 $prestasi = [];
 $portofolio = [];
 if ($student) {
-    $stmtP = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? AND status IN ('diterima', 'valid', 'validated') ORDER BY tanggal DESC");
+    $stmtP = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? AND status IN ('diterima', 'valid', 'validated') ORDER BY id_prestasi DESC");
     $stmtP->execute([$student['id_user']]);
     $prestasi = $stmtP->fetchAll(PDO::FETCH_ASSOC);
 
@@ -50,6 +50,19 @@ function getInitialsAvatarSvg($name) {
     $initial = strtoupper(substr(trim($name ?: 'S'), 0, 1));
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" fill="#0F172A"/><text x="50%" y="54%" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="#F8FAFC" text-anchor="middle" dominant-baseline="middle">' . htmlspecialchars($initial) . '</text></svg>';
     return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
+}
+
+function formatTanggalIdPhp($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
 }
 
 $defaultAvatar = getInitialsAvatarSvg($student['nama'] ?? 'S');
@@ -68,7 +81,7 @@ if ($student) {
             'type' => 'Prestasi',
             'typeClass' => 'bg-slate-100 text-slate-800 border-slate-300',
             'title' => $p['prestasi'],
-            'desc' => 'Tanggal: ' . $p['tanggal'],
+            'desc' => formatTanggalIdPhp($p['tanggal'] ?? ''),
             'status' => 'Valid',
             'bukti' => $buktiP,
             'tipe_bukti' => 'img'
@@ -91,7 +104,7 @@ if ($student) {
             'type' => 'Portofolio',
             'typeClass' => 'bg-slate-100 text-slate-800 border-slate-300',
             'title' => $porto['portofolio'],
-            'desc' => $porto['deskripsi'] ?: 'Artefak Portofolio Siswa',
+            'desc' => $porto['deskripsi'] ?: 'Karya Portofolio Siswa',
             'status' => 'Valid',
             'bukti' => $buktiPo,
             'tipe_bukti' => $tipePo
@@ -125,9 +138,21 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="assets/css/custom.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/custom.css?v=<?= filemtime(__DIR__ . '/assets/css/custom.css') ?>">
 </head>
-<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 bg-slate-50">
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 bg-slate-50" data-page="profil" data-backend="true">
 
 <header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -146,36 +171,86 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
 
             <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
                 <a href="index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Home
+                    Beranda
                 </a>
                 <a href="prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
                     Prestasi
                 </a>
                 <a href="portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent">
-                    Portfolio
+                    Portofolio
                 </a>
             </nav>
 
             <div class="flex items-center gap-2">
-                <?php if ($isLoggedIn): ?>
-                    <?php if ($isAdminViewer): ?>
-                        <a href="admin/dashboard.php" class="btn-tactile btn-tactile-dark px-3.5 py-1.5 text-xs font-bold">
-                            Dashboard Admin
-                        </a>
+                <div class="hidden md:flex items-center gap-2">
+                    <?php if ($isLoggedIn): ?>
+                        <?php if ($isAdminViewer): ?>
+                            <a href="admin/dashboard.php" class="btn-tactile btn-tactile-dark px-3.5 py-1.5 text-xs font-bold">
+                                Dashboard Admin
+                            </a>
+                        <?php else: ?>
+                            <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark px-3.5 py-1.5 text-xs font-bold">
+                                Dashboard Saya
+                            </a>
+                        <?php endif; ?>
                     <?php else: ?>
-                        <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark px-3.5 py-1.5 text-xs font-bold">
-                            Dashboard Saya
+                        <a href="auth/login.php" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
+                            Masuk
+                        </a>
+                        <a href="auth/register.php" class="btn-tactile btn-tactile-white px-4 py-2 text-xs font-bold">
+                            Daftar
                         </a>
                     <?php endif; ?>
-                <?php else: ?>
-                    <a href="auth/login.php" class="btn-tactile btn-tactile-dark px-4 py-2 text-xs font-bold">
-                        Masuk
+                </div>
+
+                <button 
+                    type="button" 
+                    onclick="PresPorApp.toggleMobileMenu()" 
+                    aria-label="Buka Menu Navigasi"
+                    class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+        <div class="space-y-1 text-sm font-bold">
+            <a href="index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Beranda
+            </a>
+            <a href="prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Prestasi
+            </a>
+            <a href="portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">
+                Portofolio
+            </a>
+        </div>
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+            <?php if ($isLoggedIn): ?>
+                <?php if ($isAdminViewer): ?>
+                    <a href="admin/dashboard.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                        Dashboard Admin
                     </a>
-                    <a href="auth/register.php" class="btn-tactile btn-tactile-white px-4 py-2 text-xs font-bold hidden sm:inline-flex">
-                        Daftar
+                <?php else: ?>
+                    <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                        Dashboard Saya
                     </a>
                 <?php endif; ?>
-            </div>
+                <a href="auth/logout.php" class="btn-tactile btn-tactile-white block w-full py-2 text-center text-xs text-rose-600">
+                    Keluar
+                </a>
+            <?php else: ?>
+                <a href="auth/login.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs">
+                    Masuk ke Akun
+                </a>
+                <a href="auth/register.php" class="btn-tactile btn-tactile-white block w-full py-2.5 text-center text-xs">
+                    Daftar Siswa Baru
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 </header>
@@ -217,13 +292,27 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
 
                             <div class="min-w-0 flex-1 space-y-1">
                                 <h1 class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight truncate"><?= htmlspecialchars($student['nama']) ?></h1>
-                                <div class="text-xs sm:text-sm font-mono text-slate-600 font-bold truncate"><?= htmlspecialchars($student['gmail'] ?: 'siswa@smk.sch.id') ?></div>
+                                <div class="text-xs sm:text-sm font-mono text-slate-600 font-semibold truncate">Kelas <?= htmlspecialchars($student['kelas']) ?></div>
                                 <div class="md:hidden pt-1">
                                     <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200"><?= count($prestasi) ?> Prestasi &bull; <?= count($portofolio) ?> Karya</span>
                                 </div>
                             </div>
                         </div>
 
+                        <?php
+                        $backHref = 'prestasi.php';
+                        $backLabel = 'Kembali ke Direktori';
+                        if ($fromContext === 'portofolio') {
+                            $backHref = 'portofolio.php';
+                            $backLabel = 'Kembali ke Portofolio';
+                        } elseif ($fromContext === 'home') {
+                            $backHref = 'index.php';
+                            $backLabel = 'Kembali ke Beranda';
+                        } elseif ($fromContext === 'prestasi') {
+                            $backHref = 'prestasi.php';
+                            $backLabel = 'Kembali ke Prestasi';
+                        }
+                        ?>
                         <?php if ($isOwner): ?>
                             <a href="siswa/dashboard.php" class="btn-tactile btn-tactile-dark block w-full py-2.5 text-center text-xs font-bold min-touch-target">
                                 Buka Dashboard Saya
@@ -244,8 +333,8 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                 <?php endif; ?>
                             </div>
                         <?php else: ?>
-                            <a href="prestasi.php" class="btn-tactile btn-tactile-white block w-full py-2.5 text-center text-xs font-bold text-slate-700 min-touch-target">
-                                Kembali ke Direktori
+                            <a href="<?= htmlspecialchars($backHref) ?>" class="btn-tactile btn-tactile-white block w-full py-2.5 text-center text-xs font-bold text-slate-700 min-touch-target">
+                                <?= htmlspecialchars($backLabel) ?>
                             </a>
                         <?php endif; ?>
 
@@ -265,10 +354,10 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                             <?php if (!empty($student['gmail'])): ?>
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                                <span class="truncate break-all"><?= htmlspecialchars($student['gmail']) ?></span>
+                                <span class="truncate break-all font-mono text-[11px]"><?= htmlspecialchars($student['gmail']) ?></span>
                             </div>
                             <?php endif; ?>
-                            <?php if (!empty($student['alamat'])): ?>
+                            <?php if (!empty($student['alamat']) && ($isOwner || $isAdminViewer)): ?>
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                 <span class="truncate"><?= htmlspecialchars($student['alamat']) ?></span>
@@ -325,55 +414,27 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-                                    <div class="md:col-span-6 bento-card space-y-4">
-                                        <div class="bento-header">
-                                            <span class="text-xs font-black text-slate-900">Statistik &amp; Status Capaian</span>
+                                <div class="space-y-5">
+                                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                            <span class="block text-[11px] font-bold text-slate-600">Prestasi Terverifikasi</span>
+                                            <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= count($prestasi) ?></span>
                                         </div>
-                                        <div class="grid grid-cols-2 gap-3">
-                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                                <span class="block text-[11px] font-bold text-slate-600">Prestasi Terverifikasi</span>
-                                                <span class="block text-xl font-black text-slate-900 font-mono mt-0.5"><?= count($prestasi) ?></span>
-                                            </div>
-                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                                <span class="block text-[11px] font-bold text-slate-600">Karya Portofolio</span>
-                                                <span class="block text-xl font-black text-slate-900 font-mono mt-0.5"><?= count($portofolio) ?></span>
-                                            </div>
-                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                                <span class="block text-[11px] font-bold text-slate-600">Total Catatan Publik</span>
-                                                <span class="block text-xl font-black text-emerald-700 font-mono mt-0.5"><?= count($featuredWorks) ?></span>
-                                            </div>
-                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                                <span class="block text-[11px] font-bold text-slate-600">Kelas Terdaftar</span>
-                                                <span class="block text-sm font-black text-slate-900 mt-1.5 truncate"><?= htmlspecialchars($student['kelas']) ?></span>
-                                            </div>
+                                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                            <span class="block text-[11px] font-bold text-slate-600">Karya Portofolio</span>
+                                            <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= count($portofolio) ?></span>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                            <span class="block text-[11px] font-bold text-slate-600">Total Catatan Publik</span>
+                                            <span class="block text-xl font-black text-slate-900 font-mono mt-1"><?= count($featuredWorks) ?></span>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                            <span class="block text-[11px] font-bold text-slate-600">Kelas Terdaftar</span>
+                                            <span class="block text-sm font-black text-slate-900 mt-2 truncate"><?= htmlspecialchars($student['kelas']) ?></span>
                                         </div>
                                     </div>
 
-                                    <div class="md:col-span-6 bento-card space-y-3">
-                                        <div class="bento-header">
-                                            <span class="text-xs font-black text-slate-900">Aktivitas &amp; Karya Terkini</span>
-                                        </div>
-                                        <?php if (count($featuredWorks) === 0): ?>
-                                            <p class="text-xs text-slate-600 leading-relaxed py-2">
-                                                Belum ada catatan prestasi atau karya portofolio terverifikasi untuk siswa ini.
-                                            </p>
-                                        <?php else: ?>
-                                            <ul class="divide-y divide-slate-200 text-xs">
-                                                <?php foreach (array_slice($featuredWorks, 0, 3) as $latest): ?>
-                                                    <li class="py-2 first:pt-0 last:pb-0 flex items-start justify-between gap-2">
-                                                        <div class="min-w-0">
-                                                            <p class="font-bold text-slate-900 truncate"><?= htmlspecialchars($latest['title']) ?></p>
-                                                            <p class="text-[11px] text-slate-600 font-mono truncate"><?= htmlspecialchars($latest['type']) ?> &bull; <?= htmlspecialchars($latest['desc']) ?></p>
-                                                        </div>
-                                                        <span class="text-[11px] font-bold text-emerald-700 shrink-0"><?= htmlspecialchars($latest['status']) ?></span>
-                                                    </li>
-                                                <?php endforeach; ?>
-                                            </ul>
-                                        <?php endif; ?>
-                                    </div>
-
-                                    <div class="md:col-span-12 bento-card space-y-4">
+                                    <div class="bento-card space-y-4">
                                         <div class="bento-header">
                                             <div class="flex items-center gap-2">
                                                 <span class="text-xs font-black text-slate-900">Sorotan Capaian</span>
@@ -435,7 +496,6 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                             </table>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
 
@@ -461,7 +521,7 @@ $isAdminViewer = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
                                             <div class="p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                                                 <div class="space-y-1 min-w-0 flex-1">
                                                     <div class="text-[10px] text-slate-600 font-mono font-bold">
-                                                        <?= htmlspecialchars($item['tanggal']) ?>
+                                                        <?= htmlspecialchars(formatTanggalIdPhp($item['tanggal'] ?? '')) ?>
                                                     </div>
                                                     <h4 class="text-xs sm:text-sm font-black text-slate-900 leading-snug truncate" title="<?= htmlspecialchars($item['prestasi']) ?>">
                                                         <?= htmlspecialchars($item['prestasi']) ?>

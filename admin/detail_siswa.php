@@ -19,6 +19,21 @@ function renderCleanStatus($st) {
     return '<span class="text-xs font-bold text-amber-700">Menunggu</span>';
 }
 
+function formatTanggalAdmin($rawDate) {
+    $str = trim((string)$rawDate);
+    if ($str === '') return '-';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $str, $m)) {
+        $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $mIdx = (int)$m[2];
+        if (isset($bulan[$mIdx])) {
+            return $m[3] . ' ' . $bulan[$mIdx] . ' ' . $m[1];
+        }
+    }
+    return $str;
+}
+
+$adminNama = $_SESSION['nama'] ?? 'Administrator';
+
 $id_user = $_GET["id"] ?? "";
 if (!ctype_digit((string) $id_user) || (int) $id_user <= 0) {
     header("Location: dashboard.php?tab=siswa");
@@ -38,7 +53,7 @@ if (!$siswa) {
     exit;
 }
 
-$stmtPrestasi = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? ORDER BY tanggal DESC");
+$stmtPrestasi = $pdo->prepare("SELECT * FROM prestasi WHERE id_user = ? ORDER BY id_prestasi DESC");
 $stmtPrestasi->execute([$id_user]);
 $listPrestasi = $stmtPrestasi->fetchAll(PDO::FETCH_ASSOC);
 
@@ -63,6 +78,18 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="../assets/css/custom.css?v=<?= filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
 </head>
 <body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -70,8 +97,8 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
     <header class="sticky top-0 z-40 w-full bg-white border-b-2 border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-4">
-                <a href="dashboard.php" class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm">
+                <a href="../index.php" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950 text-white flex items-center justify-center font-black text-sm">
                         P
                     </div>
                     <div>
@@ -79,20 +106,59 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                         <span class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Admin Kurator</span>
                     </div>
                 </a>
-                <div class="flex items-center gap-2">
-                    <a href="dashboard.php?tab=siswa" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
-                        Data Siswa
-                    </a>
-                    <a href="dashboard.php" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                        Panel Admin
-                    </a>
+
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+                    <a href="../index.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Beranda</a>
+                    <a href="../prestasi.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Prestasi</a>
+                    <a href="../portofolio.php" class="px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">Portofolio</a>
+                    <a href="dashboard.php" class="px-3.5 py-2 rounded-xl transition text-blue-900 bg-blue-50 border border-blue-200">Panel Admin</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-800"><?= htmlspecialchars($adminNama) ?></span>
+                        <a href="../auth/logout.php" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white border-2 border-slate-200 hover:border-rose-300 hover:text-rose-700 hover:bg-rose-50 transition">
+                            Keluar
+                        </a>
+                    </div>
+                    <button 
+                        type="button" 
+                        onclick="document.getElementById('mobile-menu-drawer')?.classList.toggle('hidden')" 
+                        aria-label="Buka Menu Navigasi"
+                        class="md:hidden p-2 rounded-xl text-slate-700 bg-slate-100 border-2 border-slate-200 hover:bg-slate-200 transition"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
                 </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+            <div class="space-y-1 text-sm font-bold">
+                <a href="../index.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Beranda</a>
+                <a href="../prestasi.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Prestasi</a>
+                <a href="../portofolio.php" class="block px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100">Portofolio</a>
+                <a href="dashboard.php" class="block px-3.5 py-2.5 rounded-xl text-blue-900 bg-blue-50 border border-blue-200">Panel Admin</a>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+                <a href="../auth/logout.php" class="block w-full py-2.5 text-center text-xs font-bold rounded-xl border-2 border-rose-200 text-rose-700 bg-rose-50">
+                    Keluar
+                </a>
             </div>
         </div>
     </header>
 
     <main class="flex-1 py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div>
+                <a href="dashboard.php?tab=siswa" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Kembali ke Data Siswa</span>
+                </a>
+            </div>
 
             <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6">
                 <img src="<?= htmlspecialchars($fotoSiswa) ?>" alt="Foto Profil <?= htmlspecialchars($siswa['nama']) ?>" width="112" height="112" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-slate-300 shrink-0">
@@ -145,14 +211,17 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                         </thead>
                         <tbody>
                             <?php if (count($listPrestasi) > 0): ?>
-                                <?php foreach ($listPrestasi as $p): ?>
+                                <?php foreach ($listPrestasi as $p):
+                                    $pStatus = $p['status'] ?? 'pending';
+                                    $pDecided = ($pStatus === 'diterima' || $pStatus === 'valid' || $pStatus === 'ditolak');
+                                ?>
                                     <tr class="hover:bg-slate-50 transition">
-                                        <td class="text-xs text-slate-700 font-mono whitespace-nowrap"><?= htmlspecialchars($p['tanggal']) ?></td>
+                                        <td class="text-xs text-slate-700 font-mono whitespace-nowrap"><?= htmlspecialchars(formatTanggalAdmin($p['tanggal'] ?? '')) ?></td>
                                         <td class="font-bold text-slate-900 text-xs"><?= htmlspecialchars($p['prestasi']) ?></td>
-                                        <td class="whitespace-nowrap"><?= renderCleanStatus($p['status'] ?? 'pending') ?></td>
+                                        <td class="whitespace-nowrap"><?= renderCleanStatus($pStatus) ?></td>
                                         <td class="text-right whitespace-nowrap">
-                                            <a href="validasi_prestasi.php?id=<?= $p['id_prestasi'] ?>" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                                Validasi
+                                            <a href="validasi_prestasi.php?id=<?= $p['id_prestasi'] ?>" class="px-3 py-1 rounded-lg <?= $pDecided ? 'border border-slate-300 bg-white hover:bg-slate-100 text-slate-800' : 'bg-slate-900 hover:bg-slate-800 text-white' ?> text-xs font-bold transition">
+                                                <?= $pDecided ? 'Periksa' : 'Validasi' ?>
                                             </a>
                                         </td>
                                     </tr>
@@ -180,7 +249,10 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                         </thead>
                         <tbody>
                             <?php if (count($listPorto) > 0): ?>
-                                <?php foreach ($listPorto as $po): ?>
+                                <?php foreach ($listPorto as $po):
+                                    $poStatus = $po['status'] ?? 'pending';
+                                    $poDecided = ($poStatus === 'diterima' || $poStatus === 'valid' || $poStatus === 'ditolak');
+                                ?>
                                     <tr class="hover:bg-slate-50 transition">
                                         <td>
                                             <span class="font-bold text-slate-900 text-xs block"><?= htmlspecialchars($po['portofolio']) ?></span>
@@ -188,10 +260,10 @@ $fotoSiswa = !empty($siswa['pas_foto']) ?
                                                 <span class="text-[11px] text-slate-600 block line-clamp-1"><?= htmlspecialchars($po['deskripsi']) ?></span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="whitespace-nowrap"><?= renderCleanStatus($po['status'] ?? 'pending') ?></td>
+                                        <td class="whitespace-nowrap"><?= renderCleanStatus($poStatus) ?></td>
                                         <td class="text-right whitespace-nowrap">
-                                            <a href="validasi_portofolio.php?id=<?= $po['id_portofolio'] ?>" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                                Validasi
+                                            <a href="validasi_portofolio.php?id=<?= $po['id_portofolio'] ?>" class="px-3 py-1 rounded-lg <?= $poDecided ? 'border border-slate-300 bg-white hover:bg-slate-100 text-slate-800' : 'bg-slate-900 hover:bg-slate-800 text-white' ?> text-xs font-bold transition">
+                                                <?= $poDecided ? 'Periksa' : 'Validasi' ?>
                                             </a>
                                         </td>
                                     </tr>
