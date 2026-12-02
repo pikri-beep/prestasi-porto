@@ -78,4 +78,4 @@ Kalau di XAMPP Bapak/Ibu username atau password MySQL-nya berbeda, bisa disesuai
 - Username: `root`
 - Password: *(kosong)*
 
-Terima kasih Pak/Bu!
+Terima kasih Bu!
