@@ -1,8 +1,16 @@
 # PresPor - Website Prestasi & Portofolio Siswa
 
-Halo Pak/Bu, ini adalah project aplikasi web **PresPor (Prestasi dan Portofolio Siswa)** yang dibuat oleh kelompok kami dari kelas **XI PPLG — SMKN 1 Kota Bengkulu** menggunakan **PHP (PDO)** dan **MySQL**.
+Halo Pak/Bu, ini adalah project aplikasi web **PresPor (Prestasi dan Portofolio Siswa)** yang dibuat oleh kelompok kami dari kelas **XI PPLG - SMKN 1 Kota Bengkulu** menggunakan **PHP (PDO)** dan **MySQL**.
 
 Aplikasi ini dipakai untuk mendata prestasi dan karya portofolio siswa. Siswa bisa daftar akun, lalu mengunggah prestasi atau portofolio, kemudian Admin bisa memeriksa dan menyetujui (validasi) supaya tampil di halaman publik.
+
+## Anggota Kelompok
+
+| No | Nama Siswa | Peran |
+| :-: | :--- | :--- |
+| 1 | Bayu Havilah Dias | Analis Sistem & Database Developer |
+| 2 | Muhammad Rafa Fadhillah | Backend Developer & Leader of Team |
+| 3 | Ahmad Fikry Al Khair | Frontend Developer, Integrasi & QA |
 
 ---
 
